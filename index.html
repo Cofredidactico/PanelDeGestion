@@ -28011,16 +28011,17 @@ function pfDocDef(p, datos, vis) {
   const datosT = [["Área", [p.area, ...(p.areas || [])].filter(Boolean).join(" · ")], ["Ciclo y grado", [p.ciclo, p.grado].filter(Boolean).join(" · ")], ["Secuencia", p.cantidadClases + " clases" + (p.duracionClase ? " de " + p.duracionClase : "")], ["Material", datos ? datos.material : p.titulo], ["Docente", " "], ["Escuela, grado y sección", " "], ["Período", " "]];
   if (vis.tapa) images.tapa = vis.tapa;
   const chip = (t) => ({ text: "  " + t + "  ", background: "#2B3B63", color: "#FFFFFF", fontSize: 8.5, bold: true });
-  const incluye = [["Mapa del cuadernillo", "Qué hay en cada página y cuándo usarla", C.azul], [p.cantidadClases + " clases paso a paso", "Inicio, desarrollo y cierre con tiempos", C.naranja], ["Preguntas disparadoras", "Para abrir y cerrar cada clase", C.verde], ["Intervenciones docentes", "Qué observar y cómo ayudar", "#D9480F"], ["Inclusión y DUA", "Apoyos por clase y por perfil", C.violeta], ["Rúbrica y registro", "Evaluación formativa lista para usar", "#9A6B00"]];
+  const hay = (fn) => p.clases.some(fn), conT = hay((c) => pfMin(c.inicio.tiempo) || pfMin(c.desarrollo.tiempo));
+  const incluye = [p.mapa.length && ["Mapa del cuadernillo", "Qué hay en cada página y cuándo usarla", C.azul], [p.cantidadClases + " clases paso a paso", conT ? "Inicio, desarrollo y cierre con tiempos" : "Inicio, desarrollo y cierre", C.naranja], hay((c) => c.inicio.preguntas.length) && ["Preguntas disparadoras", "Para abrir y cerrar cada clase", C.verde], hay((c) => c.desarrollo.intervenciones.length) && ["Intervenciones docentes", "Qué observar y cómo ayudar", "#D9480F"], (p.inclusion.dua.length || p.inclusion.perfiles.length) && ["Inclusión" + (p.inclusion.dua.length ? " y DUA" : ""), p.inclusion.dua.length ? "Apoyos por clase y por perfil" : "Adaptaciones accesibles", C.violeta], p.evaluacion.rubrica.length ? ["Rúbrica y registro", "Evaluación formativa lista para usar", "#9A6B00"] : p.evaluacion.criterios.length && ["Evaluación", "Criterios e instrumentos", "#9A6B00"]].filter(Boolean);
   const caja = ([t, d, col]) => ({ table: { widths: [4, "*"], body: [[{ text: "", fillColor: col }, { stack: [{ text: t, bold: true, color: C.navy, fontSize: 10 }, { text: d, color: C.gris, fontSize: 8.5, margin: [0, 1, 0, 0] }], fillColor: "#F7F9FD", margin: [8, 7, 6, 7] }]] }, layout: "noBorders" });
   const content = [
     { columns: [{ width: "*", stack: [{ text: "PLANIFICACIÓN DIDÁCTICA", color: "#FFB27F", bold: true, fontSize: 9.5, characterSpacing: 2.5, margin: [0, 18, 0, 0] }, { text: p.titulo, color: "#FFFFFF", bold: true, fontSize: 28, margin: [0, 10, 0, 8], lineHeight: 1.05 }, p.subtitulo ? { text: p.subtitulo, color: "#C9D6EE", fontSize: 11.5, lineHeight: 1.3 } : { text: "" },
         { text: [chip([p.ciclo, p.grado].filter(Boolean).join(" · ")), "  ", chip(p.area)], margin: [0, 16, 0, 0], lineHeight: 1.9 }, { text: [chip(p.cantidadClases + " clases de " + (pfDurMin(p.duracionClase) || "") + " min")], lineHeight: 1.9 }] },
       vis.tapa ? { width: 168, stack: [{ canvas: [{ type: "rect", x: 6, y: 6, w: 160, h: 226, r: 6, color: "#0E1628" }] }, { image: "tapa", width: 160, margin: [0, -232, 0, 0] }] } : { width: 0, text: "" }], columnGap: 18, margin: [0, 0, 0, 0] },
-    { text: "", margin: [0, vis.tapa ? 74 : 130, 0, 0] },
+    { text: "", margin: [0, vis.tapa ? 84 : 158, 0, 0] },
     { table: { widths: [150, "*"], body: datosT.map(([k, v]) => [{ text: k, bold: true, color: C.navy, fillColor: C.suave, margin: [8, 5, 6, 5] }, { text: v || "", margin: [8, 5, 6, 5] }]) }, layout: LAY },
     { text: "Esta planificación incluye", bold: true, color: C.navy, fontSize: 12, margin: [0, 18, 0, 8] },
-    { columns: [0, 1, 2].map((j) => ({ width: "*", stack: [caja(incluye[j]), { text: "", margin: [0, 6, 0, 0] }, caja(incluye[j + 3])] })), columnGap: 8 },
+    { columns: [0, 1, 2].map((j) => ({ width: "*", stack: [incluye[j] ? caja(incluye[j]) : { text: "" }, { text: "", margin: [0, 6, 0, 0] }, incluye[j + 3] ? caja(incluye[j + 3]) : { text: "" }] })), columnGap: 8 },
     { toc: { title: { text: "Índice", bold: true, color: C.navy, fontSize: 14, margin: [0, 0, 0, 10] }, numberStyle: { color: C.gris } }, pageBreak: "before" },
     { text: "", pageBreak: "after" },
     ...sec("Fundamentación"), ...p.fundamentacion.map((t) => ({ text: t, alignment: "justify", margin: [0, 0, 0, 7] })),
@@ -28182,6 +28183,137 @@ pfNav();
     document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.view === "planif")));
     try { if (location.hash.slice(1) !== "planif") history.replaceState(null, "", "#planif"); } catch {}
     window.scrollTo(0, 0); try { navAbrir("planif"); } catch {} pfPintar(); }; }
+
+// =====================================================================
+// MOTOR CREADOR 2: generación más robusta (páginas en partes, reintento, páginas faltantes),
+// limpieza automática del resultado y planificación en PDF profesional.
+// =====================================================================
+const MO2 = { MAX_PARTE: 12 };
+// ---------- limpieza ----------
+function mo2Txt(x) { return String(x == null ? "" : typeof x === "object" ? (x.texto || x.text || "") : x).replace(/[​-‍﻿]/g, "").replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").replace(/\s+([,.;:!?)])/g, "$1").replace(/([¿¡(])\s+/g, "$1").trim(); }
+function mo2Lista(a) { return (Array.isArray(a) ? a : a ? [a] : []).map(mo2Txt).filter(Boolean); }
+function mo2Mayus(t) { return mo2Txt(t).toLocaleUpperCase("es-AR"); }
+function mo2Plan(p) {
+  p = p && typeof p === "object" ? p : {}; const o = { ...p };
+  ["titulo", "efemeride", "fecha", "nivel", "cierreSugerido"].forEach((k) => { if (o[k] != null) o[k] = mo2Txt(o[k]); });
+  ["fundamentacion", "propositos", "objetivos", "adaptaciones"].forEach((k) => (o[k] = mo2Lista(o[k])));
+  o.datos = { ...(o.datos || {}) }; o.datos.areasIntegradas = mo2Lista(o.datos.areasIntegradas);
+  o.contenidos = (Array.isArray(o.contenidos) ? o.contenidos : []).map((c) => (typeof c === "string" ? { area: "", items: [mo2Txt(c)] } : { area: mo2Txt(c && c.area), items: mo2Lista(c && c.items) })).filter((c) => c.items.length);
+  if (o.alineacion && typeof o.alineacion === "object") o.alineacion = { marco: mo2Txt(o.alineacion.marco), ejes: (Array.isArray(o.alineacion.ejes) ? o.alineacion.ejes : []).map((e) => ({ area: mo2Txt(e && e.area), eje: mo2Txt(e && e.eje), contenido: mo2Txt(e && e.contenido) })).filter((e) => e.eje || e.contenido) };
+  o.clases = (Array.isArray(o.clases) ? o.clases : []).filter((k) => k && typeof k === "object").map((k, i) => ({ ...k, numero: i + 1, titulo: mo2Mayus(k.titulo) || "CLASE " + (i + 1), intencion: mo2Txt(k.intencion), duracion: mo2Txt(k.duracion), vinculoCurricular: mo2Txt(k.vinculoCurricular),
+    inicio: mo2Lista(k.inicio), preguntas: mo2Lista(k.preguntas), desarrollo: mo2Lista(k.desarrollo), actividades: mo2Lista(k.actividades), estrategias: mo2Lista(k.estrategias), cierre: mo2Lista(k.cierre) }));
+  o.evaluacion = { criterios: mo2Lista(o.evaluacion && o.evaluacion.criterios), instrumentos: mo2Lista(o.evaluacion && o.evaluacion.instrumentos) };
+  return o; }
+const mo2Pal = (w) => mo2Txt(w).toLocaleUpperCase("es-AR").replace(/[^A-ZÁÉÍÓÚÜÑ ]/g, "").trim();
+function mo2Juego(j) {
+  if (!j || typeof j !== "object" || !j.tipo) return null; const t = String(j.tipo).toLowerCase();
+  if (t === "sopa" || t === "anagramas") { const ps = [...new Set(mo2Lista(j.palabras).map(mo2Pal).filter((w) => w.replace(/ /g, "").length >= 2 && w.length <= 16))]; return ps.length >= 2 ? { tipo: t, palabras: ps.slice(0, 14) } : null; }
+  if (t === "crucigrama") { const items = (Array.isArray(j.items) ? j.items : []).map((x) => ({ palabra: mo2Pal(x && x.palabra).replace(/ /g, ""), pista: mo2Txt(x && x.pista) })).filter((x) => x.palabra.length >= 2 && x.pista);
+    if (items.length < 2) return null; let clave = mo2Pal(j.clave || "").replace(/ /g, "");
+    // la clave sólo sirve si cada palabra contiene su letra, en orden; si no, se arma sin clave
+    if (clave && (clave.length > items.length || [...clave].some((ch, i) => !items[i].palabra.includes(ch)))) clave = "";
+    return { tipo: t, clave, items: items.slice(0, 12) }; }
+  if (t === "laberinto") return { tipo: t, inicio: mo2Txt(j.inicio) || "inicio", fin: mo2Txt(j.fin) || "llegada" };
+  if (t === "codigo") { const f = mo2Pal(j.frase); return f.length >= 3 ? { tipo: t, frase: f } : null; }
+  return null; }
+function mo2Paginas(ex) {
+  ex = ex && typeof ex === "object" ? ex : {}; const o = { ...ex };
+  const P = (Array.isArray(ex.paginas) ? ex.paginas : []).filter((g) => g && typeof g === "object");
+  P.sort((a, b) => (+a.n || 0) - (+b.n || 0));
+  o.paginas = P.map((g, i) => ({ ...g, n: i + 1, seccion: mo2Txt(g.seccion), titulo: mo2Mayus(g.titulo), consigna: mo2Txt(g.consigna), contenido: mo2Txt(g.contenido), ilustracion: mo2Txt(g.ilustracion), solucion: mo2Txt(g.solucion), diagramacion: mo2Txt(g.diagramacion), juego: mo2Juego(g.juego) }));
+  if (o.plataforma) o.plataforma = mo2Lista(o.plataforma);
+  if (o.venta && typeof o.venta === "object") o.venta = { nombre: mo2Txt(o.venta.nombre), descripcionCorta: mo2Txt(o.venta.descripcionCorta), incluye: mo2Lista(o.venta.incluye), textoWeb: String(o.venta.textoWeb || "").trim() };
+  return o; }
+
+// ---------- pedidos a Claude con reintento ----------
+async function mo2Json(sf, prompt, opts, intentos = 2) {
+  let ult; for (let i = 0; i < intentos; i++) { try { const r = await sf.json(prompt, opts); if (r && typeof r === "object") return r; ult = { code: "invalid_json" }; }
+    catch (e) { ult = e; const c = e && e.code; if (c === "aborted" || c === "abort" || (e && e.name === "AbortError") || c === "not_granted" || c === "rate_limited") throw e; }
+    if (opts && opts.signal && opts.signal.aborted) throw { code: "aborted" }; }
+  throw ult || { code: "invalid_json" }; }
+function mo2Parte(base, desde, hasta, total, previas) {
+  const ya = previas.length ? `\nYa están escritas estas páginas (no las repitas; seguí la numeración y el orden):\n${previas.map((g) => `${g.n}. ${g.seccion || ""} · ${g.titulo || ""}`).join("\n")}\n` : "";
+  return `${base}\n\nIMPORTANTE: el cuadernillo tiene ${total} páginas en total, pero en ESTA respuesta escribí SOLO las páginas ${desde} a ${hasta} (con "n" de ${desde} a ${hasta}), completas y con el mismo nivel de detalle.${ya}${hasta < total ? ' En esta parte no incluyas "venta" ni "plataforma".' : ""}`; }
+async function mo2Paginas3(sf, req, plan, label) {
+  const total = Math.max(1, +req.pags || 18), base = promptPages(req, plan), opts = { cache: false, modelTier: "complex", signal: MZL.ctl.signal }, L = label ? label + " · " : "";
+  const partes = total > MO2.MAX_PARTE ? Math.ceil(total / MO2.MAX_PARTE) : 1, tam = Math.ceil(total / partes); let todas = [], extra = {};
+  for (let k = 0; k < partes; k++) {
+    const desde = k * tam + 1, hasta = Math.min(total, (k + 1) * tam), previas = todas.slice();
+    motorProgress(true, L + (partes > 1 ? `Escribiendo las páginas ${desde} a ${hasta} de ${total}… (2 de 2)` : "Escribiendo el contenido de cada página… (2 de 2)"));
+    const onT = mzOnText("pags"); const on = ({ text, delta }) => { onT({ text, delta }); if (previas.length) { MZL.pags = [...previas.map((g) => g.titulo), ...MZL.pags]; mzLiveRender(); } };
+    const r = await mo2Json(sf, partes > 1 ? mo2Parte(base, desde, hasta, total, previas) : base, { ...opts, onText: on });
+    const P = Array.isArray(r.paginas) ? r.paginas : []; if (!P.length && !todas.length) throw { code: "invalid_json", partial: true };
+    todas = todas.concat(P.slice(0, hasta - desde + 1).map((g, i) => ({ ...g, n: previas.length + i + 1 }))); ["venta", "plataforma"].forEach((x) => { if (r[x]) extra[x] = r[x]; }); }
+  // si faltan páginas, se piden una vez más
+  if (todas.length && todas.length < total - 1) { try { motorProgress(true, L + `Completando las páginas que faltan (${todas.length + 1} a ${total})…`);
+      const r = await mo2Json(sf, mo2Parte(base, todas.length + 1, total, total, todas), { ...opts, onText: mzOnText("pags") }, 1);
+      todas = todas.concat((Array.isArray(r.paginas) ? r.paginas : []).map((g, i) => ({ ...g, n: todas.length + i + 1 }))); ["venta", "plataforma"].forEach((x) => { if (r[x] && !extra[x]) extra[x] = r[x]; }); } catch (e) { if (e && (e.code === "aborted" || e.name === "AbortError")) throw e; } }
+  return mo2Paginas({ ...extra, paginas: todas.slice(0, total) }); }
+
+// ---------- motor (reemplaza la versión anterior) ----------
+runMotor = async function (r, o = {}) {
+  const sf = await getSample(); if (!sf) return false;
+  motorBusy = true; $("#moGo").disabled = true; const L = o.label ? o.label + " · " : ""; let cur = null; mzLiveStart(r, o.label);
+  try {
+    const req = { ...r, ctx: o.ctx || "" };
+    motorProgress(true, L + "Planificando la secuencia didáctica… (1 de 2)");
+    let plan = await mo2Json(sf, promptPlan(req), { cache: false, modelTier: "complex", onText: mzOnText("plan"), signal: MZL.ctl.signal });
+    plan = mo2Plan(plan); if (!plan.clases.length) throw { code: "invalid_json" };
+    const { ctx, ...reqSave } = req;
+    cur = { titulo: plan.titulo || r.efe, efe: r.efe, nivel: r.nivel, req: reqSave, plan, extra: null, creado: new Date().toISOString(), modelos: pickEjemplos(r).map((b) => b.titulo) }; if (o.grupo) cur.grupo = o.grupo;
+    motorCur = cur; motorTab = "sec"; $("#moSec").classList.add("mz-fresh"); renderMotorDoc(); setTimeout(() => $("#moSec").classList.remove("mz-fresh"), 1500); mzLiveFase("pags");
+    const extra = await mo2Paginas3(sf, req, plan, o.label);
+    if (!extra.paginas.length) throw { code: "invalid_json", partial: true };
+    cur.extra = extra; if (motorCur === cur) renderMotorDoc(); mzLiveFase("qa"); const dt = $("#mzPrevDot"); if (dt) dt.hidden = false;
+    await saveMotor(cur); mzLiveEnd(true);
+    if (!o.label) motorProgress(false, `Listo: ${plan.clases.length} clases y ${extra.paginas.length} páginas. Quedó guardado en “Materiales planificados”. Mirá el control de calidad arriba del documento.`);
+    return true;
+  } catch (e) { mzLiveEnd(false); motorProgress(false, L + (cur && cur.plan && !cur.extra ? "La secuencia quedó lista, pero falló el contenido de las páginas. Tocá «Completar las páginas» para reintentar. " : "") + sampleErr(e)); if (cur && cur.plan) { await saveMotor(cur); if (motorCur === cur) renderMotorDoc(); } return false; }
+  finally { motorBusy = false; $("#moGo").disabled = false; }
+};
+// reintentar sólo las páginas cuando falló la segunda parte
+async function mo2CompletarPaginas(btn) {
+  const c = motorCur; if (!c || !c.plan || motorBusy) return; const sf = await getSample(); if (!sf) return;
+  motorBusy = true; if (btn) btn.disabled = true; mzLiveStart({ ...(c.req || {}), clases: c.plan.clases.length }, ""); mzLiveFase("pags");
+  try { const extra = await mo2Paginas3(sf, { ...(c.req || {}), ctx: "" }, c.plan, ""); if (!extra.paginas.length) throw { code: "invalid_json" }; c.extra = extra; await saveMotor(c); mzLiveEnd(true); renderMotorDoc(); motorProgress(false, `Listo: ${extra.paginas.length} páginas.`); }
+  catch (e) { mzLiveEnd(false); motorProgress(false, sampleErr(e)); if (btn) btn.disabled = false; }
+  finally { motorBusy = false; } }
+// los cambios pedidos también se limpian
+{ const _ad = applyAdjust; applyAdjust = async function (ins) { const r = await _ad.apply(this, arguments); if (motorCur && motorCur.plan) { motorCur.plan = mo2Plan(motorCur.plan); if (motorCur.extra) motorCur.extra = mo2Paginas(motorCur.extra); renderMotorDoc(); } return r; }; }
+
+// ---------- planificación en PDF profesional (mismo diseño que Planificaciones) ----------
+function mo2APlanif(c) {
+  const p = mo2Plan(c.plan), pags = (c.extra && c.extra.paginas) || [], req = c.req || {};
+  const oracion = (t) => { const x = String(t || "").toLocaleLowerCase("es-AR"); const i = x.search(/[a-záéíóúñü0-9]/i); return i < 0 ? x : x.slice(0, i) + x.charAt(i).toLocaleUpperCase("es-AR") + x.slice(i + 1); };
+  const norm = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  // relaciona cada actividad de la clase con la página del cuadernillo que la resuelve
+  const paginaDe = (act) => { const a = norm(act).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 4); let mejor = null, pt = 0;
+    pags.forEach((g) => { const h = norm([g.titulo, g.seccion, g.consigna].join(" ")); const s = a.filter((w) => h.includes(w)).length; if (s > pt) { pt = s; mejor = g; } }); return pt >= 1 ? mejor : null; };
+  const dur = p.datos && p.datos.duracion || "";
+  const clases = p.clases.map((k) => { const usadas = []; const pasos = [...k.desarrollo.map((t) => ({ texto: t, paginas: "" })), ...k.actividades.map((a) => { const g = paginaDe(a); if (g) usadas.push(g.n); return { texto: "Actividad del cuadernillo: " + a, paginas: g ? "Página " + g.n : "" }; })];
+    const u = [...new Set(usadas)].sort((a, b) => a - b);
+    return { titulo: oracion(k.titulo), duracion: k.duracion, paginas: u.length ? (u.length === 1 ? "Página " + u[0] : "Páginas " + u.slice(0, -1).join(", ") + " y " + u[u.length - 1]) : "", objetivo: k.intencion, agrupamiento: k.estrategias.join(" · "), materiales: [],
+      inicio: { tiempo: "", texto: k.inicio.join(" "), preguntas: k.preguntas }, desarrollo: { tiempo: "", texto: "", pasos, intervenciones: [] }, cierre: { tiempo: "", texto: k.cierre.join(" "), preguntas: [] }, evidencia: k.actividades.length ? "Producciones del cuadernillo: " + k.actividades.join("; ") + "." : "", apoyos: [], desafio: "" }; });
+  const grupos = []; pags.forEach((g) => { const last = grupos[grupos.length - 1]; if (last && last.seccion === g.seccion) { last.hasta = g.n; last.titulos.push(g.titulo); } else grupos.push({ seccion: g.seccion, desde: g.n, hasta: g.n, titulos: [g.titulo] }); });
+  const mapa = grupos.map((x) => ({ paginas: x.desde === x.hasta ? "Página " + x.desde : `Páginas ${x.desde} a ${x.hasta}`, actividad: `${x.seccion ? x.seccion + ": " : ""}${x.titulos.map(oracion).join(" · ")}`, uso: (() => { const cl = clases.filter((k) => pfRango(k.paginas).some((n) => n >= x.desde && n <= x.hasta)).map((k, i) => "Clase " + (clases.indexOf(k) + 1)); return cl.length ? cl.join(", ") : /portada|cierre/i.test(x.seccion) ? "Presentación y cierre del cuadernillo" : ""; })() }));
+  const plan = pfLimpiarPlan({ titulo: p.titulo || c.titulo, subtitulo: [p.efemeride || c.efe, p.fecha].filter(Boolean).join(" · "), area: p.datos && p.datos.areaPrincipal || "", areas: (p.datos && p.datos.areasIntegradas) || [], ciclo: (p.nivel || c.nivel || "").replace(/^Primaria – /, ""), grado: req.grado || (p.datos && p.datos.destinatarios) || "", duracionClase: (clases[0] && clases[0].duracion) || dur,
+    fundamentacion: p.fundamentacion, propositos: p.propositos, objetivos: p.objetivos, contenidos: p.contenidos.map((x) => ({ eje: x.area, items: x.items })), mapa, clases,
+    inclusion: p.adaptaciones.length ? { dua: [], perfiles: [{ perfil: "Adaptaciones accesibles", apoyos: p.adaptaciones }] } : { dua: [], perfiles: [] },
+    evaluacion: { criterios: p.evaluacion.criterios, instrumentos: p.evaluacion.instrumentos, rubrica: [] }, proyeccion: p.cierreSugerido ? [p.cierreSugerido] : [],
+    recursos: [], referencias: [p.alineacion && p.alineacion.marco ? p.alineacion.marco : "Núcleos de Aprendizaje Prioritarios. Ministerio de Educación de la Nación."].concat(req.jur && !/NAP/.test(req.jur) ? ["Diseño Curricular de " + req.jur + "."] : []) }, pags.length);
+  return plan; }
+async function mo2PDF(btn) {
+  const c = motorCur; if (!c || !c.plan) return; const t0 = btn.textContent; btn.disabled = true; btn.textContent = "Armando el PDF…";
+  try { const plan = mo2APlanif(c), datos = { material: c.titulo || plan.titulo }; const pm = await pfPdfmake();
+    const blob = await new Promise((ok, ko) => { try { pm.createPdf(pfDocDef(plan, datos, {})).getBlob(ok); } catch (e) { ko(e); } });
+    const ok = await saveFile("Planificación - " + String(datos.material).replace(/[\\/:*?"<>|]+/g, "") + ".pdf", blob, "application/pdf"); if (ok !== false) toast("📄 Planificación lista", "ok"); }
+  catch (e) { toast((e && e.message) || "No se pudo armar el PDF.", "warn"); }
+  btn.disabled = false; btn.textContent = t0; }
+function mo2Botones() {
+  const docx = $("#moDocx"); if (docx && !$("#moPdf")) { const b = document.createElement("button"); b.className = "btn small"; b.type = "button"; b.id = "moPdf"; b.textContent = "📄 Planificación PDF"; b.title = "La secuencia con diseño profesional, lista para presentar"; b.addEventListener("click", () => mo2PDF(b)); docx.insertAdjacentElement("beforebegin", b); }
+  let mc = null; try { mc = motorCur; } catch (_) { return; } const pag = $("#moPag"); if (pag && mc && motorCur.plan && !motorCur.extra && !motorBusy && !pag.querySelector("[data-mo2comp]")) { pag.insertAdjacentHTML("beforeend", `<div class="actions" style="margin-top:10px"><button class="btn primary small" type="button" data-mo2comp>✍️ Completar las páginas</button><span class="muted">Escribe el contenido de las ${(motorCur.req && motorCur.req.pags) || 18} páginas con la secuencia que ya está lista.</span></div>`); pag.querySelector("[data-mo2comp]").addEventListener("click", (e) => mo2CompletarPaginas(e.currentTarget)); } }
+{ const _rd = renderMotorDoc; renderMotorDoc = function () { const r = _rd.apply(this, arguments); try { mo2Botones(); } catch (_) {} return r; }; }
+setTimeout(() => { try { mo2Botones(); } catch (_) {} }, 0);
 
 // ---------- (2) GENERADOR DE MENSAJES ----------
 let sampleFn=null, genBusy=false;
