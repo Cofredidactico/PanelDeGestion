@@ -1829,6 +1829,12 @@ textarea.bb-inp{resize:vertical;line-height:1.45}
 /* encabezado fijo del kit: opaco para que no se superponga al bajar */
 .kt-top{background:color-mix(in srgb,var(--solid,#161d2b) 97%,transparent)!important;backdrop-filter:blur(10px)}
 
+/* ===== El cuadernillo en niveles ===== */
+.ac2-vs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
+.ac2-v{display:flex;gap:8px;align-items:flex-start;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;font-size:12.5px}
+.ac2-v.on{border-color:var(--orange,#E8743B);background:color-mix(in srgb,var(--orange,#E8743B) 10%,var(--surface-2))}
+.ac2-v input{margin-top:2px;accent-color:var(--orange,#E8743B)}.ac2-v .ic{font-size:15px}.ac2-v b{display:block}.ac2-v small{color:var(--muted);font-size:11.5px}
+
 /* ===== mis imágenes (elementos propios) ===== */
 #isDlg .me{display:grid;gap:10px;padding:14px;margin-bottom:12px;border-radius:18px;border:1.5px dashed color-mix(in srgb,#F2B705 60%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,#F2B705 9%,var(--surface)),var(--surface));transition:border-color .15s,background .15s}
 #isDlg .me.drag{border-style:solid;border-color:#F2A100;background:color-mix(in srgb,#F2B705 18%,var(--surface))}
@@ -28496,6 +28502,54 @@ function mo3Galeria() { const r = mzReq(), tipo = r.efeKey && r.efeKey !== "otra
 { const _pr = mzPasoRender; mzPasoRender = function () { const r = _pr.apply(this, arguments); try { if (WZ.paso === 1) { const vie = document.querySelector("#mzWiz .mz-plant"); if (vie) vie.outerHTML = mo3Galeria(); } } catch (e) { console.warn("mo3", e); } return r; }; }
 { const _pl = mzPlantilla; mzPlantilla = function (id) { const r = _pl.apply(this, arguments); const p = MZ_PLANTILLAS.find((x) => x.id === id); if (p && p.tema) { try { mzElegirFecha("otra", p.tema); } catch (_) { const s = $("#moEfe"); if (s) { s.value = "otra"; $("#moOtra").value = p.tema; $("#moOtraWrap").hidden = false; } } } return r; }; }
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#mzWiz [data-mo3cat]"); if (!b) return; e.preventDefault(); e.stopPropagation(); WZ.mo3cat = b.dataset.mo3cat; mzPasoRender(); }, true);
+
+// =====================================================================
+// ESTUDIO DE ACTIVIDADES 2:
+//  · Cuadernillo por niveles: el cuadernillo entero en Fácil, Media, Difícil, Inclusiva y Baja visión, un PDF por versión.
+// =====================================================================
+const AC2 = { busy: false, prog: "", niv: { v: { f: true, m: true, d: true, i: false, b: false } } };
+const AC2_VERS = [["f", "⭐", "Fácil", "Menos elementos, más grandes y con ayudas"], ["m", "⭐⭐", "Media", "La del nivel elegido"], ["d", "⭐⭐⭐", "Difícil", "Más elementos y más desafío"], ["i", "♿", "Inclusiva", "Letra grande, consignas cortas y apoyos"], ["b", "👁️", "Baja visión", "Más contraste y trazos más gruesos"]];
+// el cuadernillo entero en otra versión (nivel, inclusiva o baja visión)
+async function ac2Version(G, v, tema) { const items0 = IS.cuad.items.length, fallas = [];
+  for (const g of G) { const x = g[0], t = x.tipoAct || (x.cfg && x.cfg.tipo);
+    if (!x.cfg || !t || (typeof AC_SIN_RETEMA === "function" && AC_SIN_RETEMA(t))) { IS.cuad.items.push(...acClon(g.map((y) => ({ ...y, grupo: y.grupo + v })))); continue; }
+    acRestaurar(x.cfg, tema); IS.dis.inclusivo = v === "i" || v === "b"; AC.bv = v === "b"; AC.etq = { f: "fácil", m: "media", d: "difícil", i: "inclusiva", b: "baja visión" }[v];
+    if (typeof dfElegir === "function" && typeof dfAplica === "function" && dfAplica(t)) dfElegir(v === "f" ? 0 : v === "d" ? 2 : v === "i" || v === "b" ? 0 : 1, t);
+    try { isRender(); await acEspera(40); await isCuadAgregar(); } catch (e) { fallas.push(x.act); } finally { AC.bv = false; AC.etq = null; } }
+  return { n: IS.cuad.items.length - items0, fallas }; }
+async function ac2Niveles() { if (AC2.busy || AC.busy) return; const C0 = IS.cuad, G = acGrupos(C0.items.filter((x) => !x.sol || true)), sel = AC2_VERS.filter(([k]) => AC2.niv.v[k]);
+  if (!G.length) { toast("El cuadernillo está vacío.", "warn"); return; } if (!sel.length) { toast("Elegí al menos una versión.", "warn"); return; }
+  if (!G.some((g) => g[0].cfg)) { toast("Volvé a agregar las hojas del cuadernillo para poder hacer sus niveles.", "warn"); return; }
+  // se toma una sola hoja por actividad (si ya había varias versiones, se usa la estándar)
+  const base = []; const vistos = new Set(); G.forEach((g) => { const key = (g[0].tipoAct || (g[0].cfg && g[0].cfg.tipo) || g[0].act) + "|" + (g[0].args ? g[0].args[0] : ""); if (vistos.has(key)) return; vistos.add(key); base.push(g); });
+  AC2.busy = true; AC.busy = true; const prev = acSnap(), tema = IS.tema, prevInc = !!IS.dis.inclusivo, hechos = [];
+  try { for (const [k, ic, nom] of sel) { AC2.prog = `Armando la versión ${nom}…`; ac2Pintar();
+      IS.cuad = { ...acClon({ ...C0, sel: null }), items: [], misId: null, titulo: `${C0.titulo || isEscena(tema).nombre} · ${nom}` };
+      const r = await ac2Version(base, k, tema); if (!r.n) continue;
+      AC2.prog = `Armando el PDF de la versión ${nom}…`; ac2Pintar();
+      const b = await isCuadPDF(); const nf = `${(IS.cuad.titulo || "Cuadernillo").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w ().·-]/g, "").replace(/·/g, "-").trim()} - Cofre Didactico.pdf`;
+      const ok = await saveFile(nf, b, "application/pdf"); if (ok !== false) hechos.push(nom);
+      IS.cuad.items = []; try { isMiniaturas.clear(); } catch (_) {} await acEspera(400); }
+    toast(hechos.length ? `🎚️ Listo: ${hechos.join(", ")} (un PDF por versión)` : "No se descargó ninguna versión.", hechos.length ? "ok" : "warn"); }
+  catch (e) { console.error(e); toast(e.message || "No se pudieron armar las versiones.", "warn"); }
+  finally { IS.cuad = C0; try { await isCuadGuardar(); } catch (_) {} acRestaurar(prev, tema); IS.dis.inclusivo = prevInc; AC2.busy = false; AC.busy = false; AC2.prog = ""; IS.tab = "cuad"; try { isRender(); } catch (_) {} } }
+// ---------- interfaz ----------
+function ac2Pintar() { const d = $("#isDlg"); if (!d) return; const nb = d.querySelector("[data-ac2niveles-prog]"); if (nb) nb.textContent = "⏳ " + AC2.prog; }
+function ac2NivelesHtml() { const C = IS.cuad; if (!C.items.length) return "";
+  return `<div class="ac-cu ac2-niv"><div class="ds-h"><b>🎚️ El cuadernillo en niveles</b><small>Arma el cuadernillo completo en cada versión y descarga un PDF por versión, para darle a cada chico el suyo</small></div>
+    ${AC2.busy && AC2.prog ? `<p class="ac-busy" data-ac2niveles-prog>⏳ ${esc(AC2.prog)}</p>` : `<div class="ac2-vs">${AC2_VERS.map(([k, ic, n, d]) => `<label class="ac2-v${AC2.niv.v[k] ? " on" : ""}"><input type="checkbox" data-ac2v="${k}" ${AC2.niv.v[k] ? "checked" : ""}><span class="ic">${ic}</span><span><b>${n}</b><small>${d}</small></span></label>`).join("")}</div>
+    <div class="actions"><button type="button" class="btn small primary" data-ac2niveles>🎚️ Armar y descargar las versiones</button><small class="muted">Las hojas con imagen de IA se copian igual en todas las versiones.</small></div>`}</div>`; }
+{ const _rc = isRenderCuad; isRenderCuad = function () { let h = _rc.apply(this, arguments); try { const extra = ac2NivelesHtml(); if (extra) { const i = h.indexOf('<div class="ac-cu">'); h = i >= 0 ? h.slice(0, i) + extra + h.slice(i) : h.replace(/<\/section><\/div>$/, extra + "</section></div>"); } } catch (e) { console.warn("ac2", e); } return h; }; }
+document.addEventListener("click", async (e) => { const d = $("#isDlg"); if (!d || !d.contains(e.target)) return; const t = e.target, c = (s) => t.closest(s); let b;
+  if (!c(".ac2-niv")) return;
+  if (c("[data-ac2niveles]")) { e.stopPropagation(); await ac2Niveles(); return; } }, true);
+document.addEventListener("change", (e) => { const t = e.target; if (!t || !t.closest) return;
+  if (t.matches("[data-ac2v]")) { AC2.niv.v[t.dataset.ac2v] = t.checked; const l = t.closest(".ac2-v"); if (l) l.classList.toggle("on", t.checked); } }, true);
+// ---------- Cuadernillo en un clic: otra combinación de actividades cada vez ----------
+try { if (typeof ccCandidatos === "function") { const _cc = ccCandidatos; ccCandidatos = function (area) { const L = _cc.apply(this, arguments); if (!IS.cc || !IS.cc.variar) return L; const pref = L.slice(0, 2), resto = L.slice(2); return [...pref, ...isMezclar(resto, (IS.cc.semilla || 1) + area.length * 7)]; }; }
+  if (typeof ccArmar === "function") { const _ca = ccArmar; ccArmar = async function () { if (IS.cc && IS.cc.variar) IS.cc.semilla = (Date.now() % 100000) + 1; return _ca.apply(this, arguments); }; }
+  if (typeof ccCard === "function") { const _cd = ccCard; ccCard = function () { const h = _cd.apply(this, arguments), K = IS.cc || {}; return h.replace('<div class="jk-b">', `<label class="check"><input type="checkbox" data-ccvariar ${K.variar ? "checked" : ""}> Variar las actividades <small class="muted">(cada vez que lo armás sale otra combinación, para que no se repitan entre materiales)</small></label><div class="jk-b">`).replace(/<\/div><\/div>\s*$/, (IS.cuad.items.length ? `<p class="muted" style="font-size:12px;margin:8px 0 0">🎚️ Más abajo podés armarlo entero en Fácil, Difícil, Inclusiva y Baja visión, en «El cuadernillo en niveles».</p>` : "") + "</div></div>"); }; }
+  document.addEventListener("change", (e) => { const t = e.target; if (t && t.matches && t.matches("[data-ccvariar]")) { IS.cc.variar = t.checked; } }, true); } catch (e) { console.warn("ac2 cc", e); }
 
 // ---------- (2) GENERADOR DE MENSAJES ----------
 let sampleFn=null, genBusy=false;
