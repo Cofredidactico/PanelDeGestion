@@ -1835,6 +1835,25 @@ textarea.bb-inp{resize:vertical;line-height:1.45}
 .ac2-v.on{border-color:var(--orange,#E8743B);background:color-mix(in srgb,var(--orange,#E8743B) 10%,var(--surface-2))}
 .ac2-v input{margin-top:2px;accent-color:var(--orange,#E8743B)}.ac2-v .ic{font-size:15px}.ac2-v b{display:block}.ac2-v small{color:var(--muted);font-size:11.5px}
 
+/* ===== Cartelera mensual ===== */
+.cr-ms{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.cr-ms button{border:1px solid var(--line);background:var(--surface);color:var(--muted);font:800 11.5px/1 inherit;padding:8px 0;border-radius:9px;cursor:pointer;letter-spacing:.04em}
+.cr-ms button.on{background:var(--orange,#E8743B);border-color:var(--orange,#E8743B);color:#fff}
+.cr-y{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
+.cr-y b{font-size:15px;min-width:44px;text-align:center}
+.cr-tg{font-size:12px;margin:-2px 0 8px;color:var(--muted)}
+.cr-fl{display:grid;gap:6px;margin-bottom:10px;max-height:420px;overflow:auto;padding-right:2px}
+.cr-f{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--surface);opacity:.7;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px}
+.cr-f.on{opacity:1;border-color:color-mix(in srgb,var(--orange,#E8743B) 40%,var(--line))}
+.cr-f>label{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
+.cr-f input[type=checkbox]{flex:none}
+.cr-d{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:800 14px/1 inherit;color:#fff;background:var(--cc)}
+.cr-n{display:grid;min-width:0}.cr-n b{font-size:12.5px;line-height:1.25}.cr-n small{font-size:11px;color:var(--muted)}
+.cr-ed{grid-column:1/-1;display:grid;gap:6px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
+.cr-ed .field{margin:0}
+@media (max-width:760px){.cr-ms{grid-template-columns:repeat(4,1fr)}.cr-fl{max-height:none}}
+.cr .kt-side,.cr .kt-top,.cr .kt-g header{text-align:left}
+
 /* ===== mis imágenes (elementos propios) ===== */
 #isDlg .me{display:grid;gap:10px;padding:14px;margin-bottom:12px;border-radius:18px;border:1.5px dashed color-mix(in srgb,#F2B705 60%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,#F2B705 9%,var(--surface)),var(--surface));transition:border-color .15s,background .15s}
 #isDlg .me.drag{border-style:solid;border-color:#F2A100;background:color-mix(in srgb,#F2B705 18%,var(--surface))}
@@ -28550,6 +28569,217 @@ try { if (typeof ccCandidatos === "function") { const _cc = ccCandidatos; ccCand
   if (typeof ccArmar === "function") { const _ca = ccArmar; ccArmar = async function () { if (IS.cc && IS.cc.variar) IS.cc.semilla = (Date.now() % 100000) + 1; return _ca.apply(this, arguments); }; }
   if (typeof ccCard === "function") { const _cd = ccCard; ccCard = function () { const h = _cd.apply(this, arguments), K = IS.cc || {}; return h.replace('<div class="jk-b">', `<label class="check"><input type="checkbox" data-ccvariar ${K.variar ? "checked" : ""}> Variar las actividades <small class="muted">(cada vez que lo armás sale otra combinación, para que no se repitan entre materiales)</small></label><div class="jk-b">`).replace(/<\/div><\/div>\s*$/, (IS.cuad.items.length ? `<p class="muted" style="font-size:12px;margin:8px 0 0">🎚️ Más abajo podés armarlo entero en Fácil, Difícil, Inclusiva y Baja visión, en «El cuadernillo en niveles».</p>` : "") + "</div></div>"); }; }
   document.addEventListener("change", (e) => { const t = e.target; if (t && t.matches && t.matches("[data-ccvariar]")) { IS.cc.variar = t.checked; } }, true); } catch (e) { console.warn("ac2 cc", e); }
+
+// =====================================================================
+// CARTELERA MENSUAL DE EFEMÉRIDES: todas las fechas del mes listas para la cartelera escolar
+//  · Título gigante, guirnalda del mes, calendario ilustrado, línea de tiempo, tarjeta por fecha,
+//    rótulos y fichas para los chicos. Textos editables o escritos con Claude.
+// =====================================================================
+const CR_MESES = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"];
+const CR_PREG = { patria: "¿Qué pasó en esta fecha y por qué la recordamos?", memoria: "¿Por qué es importante recordar y cuidar la democracia?", cultura: "¿Qué tradiciones compartimos en nuestra familia?", escuela: "¿Qué nos gusta aprender y leer en la escuela?", ambiente: "¿Qué podemos hacer desde el aula para cuidar el ambiente?", salud: "¿Qué hábitos nos ayudan a crecer sanos?", derechos: "¿Cómo podemos tratarnos con respeto todos los días?", inclusion: "¿Qué podemos hacer para que todos puedan participar?", ciencia: "¿Qué nos gustaría investigar o descubrir?", america: "¿Qué sabemos de los pueblos de nuestro continente?", familia: "¿Qué momentos lindos compartimos en familia?" };
+const CR_EMO_CAT = { patria: "🎗️", memoria: "🕊️", cultura: "🎭", escuela: "📚", ambiente: "🌱", salud: "🩺", derechos: "🤝", inclusion: "♿", ciencia: "🔬", america: "🌎", familia: "💛" };
+const CR_EMO_KW = [["agua", "💧"], ["humedal", "💧"], ["océano", "🐋"], ["mar", "🌊"], ["libro", "📚"], ["lectura", "📖"], ["biblioteca", "📚"], ["animal", "🐾"], ["árbol", "🌳"], ["bosque", "🌳"], ["tierra", "🌍"], ["ambiente", "🌱"], ["abeja", "🐝"], ["salud", "🩺"], ["música", "🎵"], ["danza", "💃"], ["teatro", "🎭"], ["folklore", "🪕"], ["tradición", "🧉"], ["maestro", "🍎"], ["estudiante", "🎓"], ["educación", "🏫"], ["mujer", "💜"], ["niña", "👧"], ["infancia", "🧒"], ["padre", "👨‍👧"], ["madre", "👩‍👧"], ["abuel", "👵"], ["familia", "👨‍👩‍👧"], ["paz", "🕊️"], ["memoria", "🕊️"], ["democracia", "🗳️"], ["voto", "🗳️"], ["trabaj", "🛠️"], ["braille", "⠿"], ["autismo", "🧩"], ["discapacidad", "♿"], ["síndrome", "💙"], ["inmigrante", "🧳"], ["antártida", "🐧"], ["malvinas", "⚓"], ["soberanía", "⚓"], ["bandera", "FLAG"], ["escarapela", "🎗️"], ["himno", "🎶"], ["escudo", "🛡️"], ["independencia", "📜"], ["revolución", "🏛️"], ["san martín", "🐴"], ["güemes", "🐴"], ["belgrano", "FLAG"], ["sarmiento", "✏️"], ["ciencia", "🔬"], ["astronom", "🔭"], ["tecnolog", "💻"], ["diversidad", "🌍"], ["pueblos", "🪶"], ["indígena", "🪶"], ["américa", "🌎"], ["amistad", "🤝"], ["derechos", "🤝"], ["alimenta", "🍎"], ["pan", "🥖"], ["leche", "🥛"], ["tango", "🎻"], ["poesía", "📜"], ["navidad", "🎄"], ["primavera", "🌸"], ["invierno", "❄️"], ["otoño", "🍂"], ["deporte", "⚽"], ["bombero", "🚒"], ["policía", "🚓"], ["médic", "🩺"], ["enfermer", "💉"], ["mate", "🧉"], ["empanada", "🥟"], ["periodis", "📰"], ["radio", "📻"], ["cine", "🎬"], ["sol", "☀️"]];
+const CR_PIEZAS = [["tit", "🪧", "Título de la cartelera", "Gigante, en varias hojas que se unen"], ["guirn", "🎏", "Guirnalda del mes", "Un banderín por letra, 2 por hoja"], ["cal", "📅", "Calendario ilustrado", "El mes completo con cada fecha y su dibujo"], ["tira", "🧭", "Línea de tiempo del mes", "Tira larga para el borde de la cartelera"], ["tarj", "🗂️", "Una tarjeta por fecha", "Qué se recuerda, ¿sabías que…? y pregunta para pensar"], ["rot", "🏷️", "Rótulos de fechas", "Para poner junto a los trabajos de los chicos"], ["uni", "✏️", "Ficha: uní cada fecha con su dibujo", "Para trabajar en el aula"], ["mia", "🖍️", "Ficha: mi efeméride", "Investigo, escribo y dibujo"]];
+const CR = (() => { const h = new Date(), m = h.getDate() > 20 ? (h.getMonth() + 1) % 12 : h.getMonth(), y = h.getDate() > 20 && h.getMonth() === 11 ? h.getFullYear() + 1 : h.getFullYear();
+  const base = { m, y, estilo: "auto", ciclo: 1, letra: "auto", int: true, pick: {}, tx: {}, sel: [], mosTit: "3x2", mosCal: "1x1", mosTira: "4x1", porHoja: 1, escuela: "", grado: "", sub: "", open: null };
+  try { const s = JSON.parse(localStorage.getItem("cofre-cr-v1") || "null"); if (s) { ["estilo", "ciclo", "letra", "int", "pick", "tx", "sel", "mosTit", "mosCal", "mosTira", "porHoja", "escuela", "grado", "sub"].forEach((k) => { if (s[k] != null) base[k] = s[k]; }); } } catch {}
+  return base; })();
+const crGuardar = () => { try { const { m, y, open, cache, busy, ...r } = CR; localStorage.setItem("cofre-cr-v1", JSON.stringify(r)); } catch {} };
+const crMay = () => (CR.letra === "auto" ? +CR.ciclo === 1 : CR.letra === "may");
+const crU = (s) => (crMay() ? String(s || "").toLocaleUpperCase("es-AR") : String(s || ""));
+const crMes = () => CR_MESES[CR.m];
+const crMesMin = () => CR_MESES[CR.m].toLowerCase();
+
+// ---------- datos del mes ----------
+function crTodas() { let L = []; try { L = caFechas(CR.y).filter((e) => (e.t === "ar" || e.t === "int") && e.f.getMonth() === CR.m); } catch (e) { console.warn("cr", e); }
+  const vistos = new Set(); L = L.filter((e) => { const k = e.k + "|" + fold(e.n).slice(0, 30); if (vistos.has(k)) return false; vistos.add(k); return true; });
+  return L.sort((a, b) => a.f - b.f || (a.t === "ar" ? -1 : 1)); }
+const crEscolar = (e) => e.t === "ar" || (typeof EFEMERIDES !== "undefined" && EFEMERIDES.some((x) => x[0] === e.k && fold(x[1]).slice(0, 18) === fold(e.n).slice(0, 18))) || !!KT_KB[e.k] && fold(e.n).includes(fold((KT_KB[e.k][1] || "").replace(/^(el|la|un nuevo aniversario de la) /, "")).slice(0, 12));
+const crOn = (e) => (CR.pick[e.id] != null ? CR.pick[e.id] : e.t === "ar" ? true : CR.int && crEscolar(e));
+function crKB(e) { const b = KT_KB[e.k]; if (!b || e.mov) return null; const n = fold(e.n), n2 = fold(b[1]); return e.t === "ar" || n2.includes(n.slice(4, 22)) || n.includes(n2.replace(/^(el|la|un nuevo aniversario de la) /, "").slice(0, 14)) ? b : null; }
+const crFrases = (t, n) => (String(t || "").match(/[^.!?]+[.!?]+(\s|$)/g) || [String(t || "")]).slice(0, n).join("").trim();
+function crTexto(e) { const o = CR.tx[e.id] || {}, b = crKB(e), c1 = +CR.ciclo === 1;
+  return { titulo: o.titulo || e.n, corto: o.corto || crCorto(e.n), texto: o.texto || (b ? crFrases(b[5], c1 ? 2 : 3) : e.d), dato: o.dato != null ? o.dato : b ? b[6][0] : "", preg: o.preg || (e.cat === "familia" && !/padre|madre|infanc|famil|abuel|niñ/i.test(e.n) ? "¿Cómo cuidan y ayudan estas personas a nuestra comunidad?" : CR_PREG[e.cat]) || "¿Qué aprendimos de esta fecha?", emoji: o.emoji || "" }; }
+function crCorto(n) { let s = String(n).replace(/^Día (Mundial|Internacional|Nacional) (de la |del |de los |de las |de )?/i, (m, a, b) => "Día " + (b || "de ")).replace(/^Día de (Conmemoración del|la Conmemoración del)/i, "").replace(/ por la Verdad y la Justicia/, "").replace(/^Paso a la Inmortalidad del? /, "").replace(/^Aniversario de la /, ""); return s.length > 72 ? s.slice(0, 70).replace(/\s+\S*$/, "") + "…" : s; }
+// íconos sin repetir dentro del mes (la bandera se dibuja)
+function crIconos(L) { const usados = new Set(), M = {};
+  L.forEach((e) => { const t = crTexto(e), b = crKB(e), n = fold(e.n), cand = [];
+    if (t.emoji) cand.push(t.emoji); const mz = typeof MZ_ICON !== "undefined" && crKB(e) ? MZ_ICON[e.k] : null; if (mz) cand.push(mz === "🇦🇷" ? "FLAG" : mz);
+    if (b) b[4].forEach((x) => cand.push(x === "🇦🇷" ? "FLAG" : x)); CR_EMO_KW.forEach(([kw, em]) => { if (n.includes(fold(kw))) cand.push(em); }); cand.push(CR_EMO_CAT[e.cat] || "⭐", "⭐", "📌", "✨", "🌟", "🎈");
+    const ic = cand.find((c) => !usados.has(c)) || cand[0]; usados.add(ic); M[e.id] = ic; });
+  return M; }
+const crElegidas = () => { const L = crTodas().filter(crOn); CR.ic = crIconos(L); return L; };
+function crEst() { const k = CR.estilo !== "auto" && KT_EST[CR.estilo] ? CR.estilo : crTodas().filter(crOn).some((e) => e.cat === "patria") && [4, 5, 6, 7].includes(CR.m) ? "patrio" : "vivo"; return { k, ...KT_EST[k] }; }
+const crPack = (k) => { try { return acBancoListo(k) ? (IS.bancos[k].items || []).filter((it) => it && it.url) : []; } catch { return []; } };
+// usa las funciones del kit con el estilo y la fecha de la cartelera, y deja todo como estaba
+function crCon(tema, fn) { const e0 = KT.c.estilo, t0 = IS.tema, a0 = KT.a; KT.c.estilo = crEst().k; if (tema) IS.tema = tema; try { return fn(); } finally { KT.c.estilo = e0; IS.tema = t0; KT.a = a0; } }
+
+// ---------- dibujo ----------
+function crBandera(cx, cy, w, E) { const h = w * 0.64, x = cx - w / 2, y = cy - h / 2, c = E.bn ? "#fff" : "#74ACDF", st = E.bn ? `stroke="#111" stroke-width="1.4"` : `stroke="#4F86BA" stroke-width="1"`;
+  return `<g><rect x="${j2f(x - w * 0.04)}" y="${j2f(y - h * 0.08)}" width="${j2f(w * 0.035)}" height="${j2f(h * 1.5)}" rx="2" fill="${E.bn ? "#fff" : "#8A6A4A"}" ${E.bn ? st : ""}/><rect x="${j2f(x)}" y="${j2f(y)}" width="${j2f(w)}" height="${j2f(h)}" rx="${j2f(w * 0.04)}" fill="#fff" ${st}/><rect x="${j2f(x)}" y="${j2f(y)}" width="${j2f(w)}" height="${j2f(h / 3)}" fill="${c}" ${E.bn ? st : ""}/><rect x="${j2f(x)}" y="${j2f(y + (2 * h) / 3)}" width="${j2f(w)}" height="${j2f(h / 3)}" fill="${c}" ${E.bn ? st : ""}/><rect x="${j2f(x)}" y="${j2f(y)}" width="${j2f(w)}" height="${j2f(h)}" rx="${j2f(w * 0.04)}" fill="none" ${st}/>${ktSol(cx, cy, h * 0.1, E)}</g>`; }
+function crIcon(e, cx, cy, s, E, conPack = true) { const ic = (CR.ic || {})[e.id] || CR_EMO_CAT[e.cat] || "⭐", P = conPack ? crPack(e.k) : [];
+  if (P.length) { const src = P[0]; let u = src.url; if (E.bn && typeof psLineArt === "function" && src.cv) { try { u = psLineArt(src); } catch {} } return j2im(u, cx - s / 2, cy - s / 2, s, s); }
+  if (ic === "FLAG") return crBandera(cx, cy, s * 0.95, E);
+  let u = ktEmojiSrc(ic); if (E.bn && typeof psLineArt === "function" && u.cv) { try { return j2im(psLineArt(u), cx - s / 2, cy - s / 2, s, s); } catch {} } return j2im(u.url, cx - s / 2, cy - s / 2, s, s); }
+const crCirc = (cx, cy, r, col, E, op = 0.18) => `<circle cx="${j2f(cx)}" cy="${j2f(cy)}" r="${j2f(r)}" fill="${E.bn ? "#fff" : col}" opacity="${E.bn ? 1 : op}" ${E.bn ? `stroke="#111" stroke-width="1.2" stroke-dasharray="4 3"` : ""}/>`;
+const crFecha = (e) => crU(`${e.f.getDate()} de ${crMesMin()}`);
+function crLin(t, x, y, maxW, fs, lh, maxL, o = {}) { const fam = o.f === "t" ? "Fredoka" : "Nunito", ww = o.w || 600, r0 = lh / fs, ancho = (L, f) => Math.max(0, ...L.map((l) => isMedir(l, f, fam, ww))); let L = ktWrap(crU(t), maxW, fs, fam, ww); while ((L.length > maxL || ancho(L, fs) > maxW) && fs > (o.min || 8)) { fs -= 0.5; lh = fs * r0; L = ktWrap(crU(t), maxW, fs, fam, ww); } if (L.length > maxL) { L = L.slice(0, maxL); L[maxL - 1] = L[maxL - 1].replace(/\s*\S*$/, "") + "…"; }
+  return { s: ktLineas(L, x, y, fs, lh, { a: o.a, w: o.w, c: o.c, f: o.f }), n: L.length, fs, lh }; }
+const crPie = (w, h, E) => ktCredito(w, h, E);
+
+// 1 · Título gigante
+function crTitulo() { const E = crEst(), L = crElegidas(), [cols, rows] = ktMos(CR.mosTit), l3 = [CR.escuela, CR.grado].filter(Boolean).join(" · ") || CR.sub || "Fechas para recordar, pensar y celebrar";
+  return ktMosaico(`Título · Efemérides de ${crMesMin()}`, cols, rows, (W, H) => { const u = Math.min(W / 798, H / 551); let s = ktPapel(W, H, E) + `<rect x="${8 * u}" y="${8 * u}" width="${W - 16 * u}" height="${H - 16 * u}" rx="${30 * u}" fill="none" stroke="${E.bn ? "#111" : ktCol(E, 0)}" stroke-width="${7 * u}"/>`;
+    s += ktBunting(20 * u, W - 20 * u, 22 * u, Math.round(W / (62 * u)), E, 16 * u) + ktConfeti(17 + CR.m, 30 * u, 70 * u, W - 60 * u, H - 100 * u, Math.round(55 * (W * H) / (798 * 551 * u * u)), E, [[W * 0.1, H * 0.28, W * 0.8, H * 0.52]]);
+    s += ktT(W / 2, H * 0.4, crU("Efemérides de"), ktFit(crU("Efemérides de"), W * 0.6, 34 * u, "Nunito", 900), { a: "middle", f: "b", w: 900, c: E.bn ? "#111" : ktCol(E, 3), ls: ".16em" }) + ktTit(crMes(), W / 2, H * 0.63, W * 0.8, 150 * u, E, E.ink) + ktT(W / 2, H * 0.75, crU(l3), ktFit(crU(l3), W * 0.74, 26 * u, "Nunito", 800), { a: "middle", f: "b", w: 800, c: "#4A5468" });
+    const pos = [[95, 125], [W / u - 95, 125], [95, H / u - 95], [W / u - 95, H / u - 95]].map(([x, y]) => [x * u, y * u]); if (W / H > 2) pos.push([W * 0.3, H - 70 * u], [W * 0.7, H - 70 * u]);
+    pos.slice(0, Math.max(2, Math.min(pos.length, L.length || 2))).forEach(([x, y], i) => { const e = L[i % Math.max(1, L.length)]; s += crCirc(x, y, 58 * u, ktCol(E, i), E) + (e ? crIcon(e, x, y, 82 * u, E) : ktEstrella(x, y, 36 * u, ktCol(E, i), E)); });
+    return s; }); }
+// 2 · Guirnalda con el nombre del mes
+function crGuirn() { const L = crElegidas(), t = (L.find((e) => KT_KB[e.k]) || L[0] || {}).k; return crCon(t, () => { KT.a = { ...KT.a, porHoja: 2 }; return ktGuirnalda(`Guirnalda ${crMes()}`, crMes()); }); }
+// 3 · Calendario ilustrado
+function crCal() { const E = crEst(), L = crElegidas(), [cols, rows] = ktMos(CR.mosCal), y = CR.y, m = CR.m, sh = (new Date(y, m, 1).getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate(), nf = Math.ceil((sh + nd) / 7), D = {};
+  L.forEach((e) => { (D[e.f.getDate()] = D[e.f.getDate()] || []).push(e); });
+  return ktMosaico(`Calendario de ${crMesMin()}`, cols, rows, (W, H) => { const u = Math.min(W / 798, H / 551); let s = ktPapel(W, H, E);
+    s += `<rect x="${6 * u}" y="${6 * u}" width="${W - 12 * u}" height="${H - 12 * u}" rx="${22 * u}" fill="none" stroke="${E.bn ? "#111" : ktCol(E, 0)}" stroke-width="${4 * u}"/>`;
+    s += ktCinta(W / 2, 18 * u, 330 * u, 44 * u, ktCol(E, 3), crU(`${crMesMin()} ${y}`), E) + ktT(W / 2, 82 * u, crU("Efemérides del mes"), 12 * u, { a: "middle", f: "b", w: 800, c: E.bn ? "#555" : ktOsc(E.ink, 1), ls: ".2em", op: 0.8 });
+    const gx = 22 * u, gy = 96 * u, gw = W - 44 * u, cw = gw / 7, hh = 24 * u, ch = (H - gy - hh - 22 * u) / nf;
+    ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"].forEach((d, i) => { const x = gx + i * cw; s += `<rect x="${j2f(x + 2 * u)}" y="${j2f(gy)}" width="${j2f(cw - 4 * u)}" height="${j2f(hh - 3 * u)}" rx="${j2f(7 * u)}" fill="${E.bn ? "#fff" : i > 4 ? ktOsc(ktCol(E, 0), 0.9) : ktCol(E, 0)}" ${E.bn ? `stroke="#111" stroke-width="1"` : ""}/>` + ktT(x + cw / 2, gy + hh * 0.62, crU(d), ktFit(crU(d), cw - 10 * u, 11 * u, "Nunito", 800), { a: "middle", f: "b", w: 800, c: E.bn ? "#111" : "#fff" }); });
+    for (let i = 0; i < nf * 7; i++) { const dia = i - sh + 1, x = gx + (i % 7) * cw, yy = gy + hh + Math.floor(i / 7) * ch, fuera = dia < 1 || dia > nd, Ls = fuera ? [] : D[dia] || [], fin = i % 7 > 4, fer = Ls.some((e) => e.fer), col = Ls.length ? ktCol(E, L.indexOf(Ls[0]) + 1) : null;
+      s += `<rect x="${j2f(x + 2 * u)}" y="${j2f(yy + 2 * u)}" width="${j2f(cw - 4 * u)}" height="${j2f(ch - 4 * u)}" rx="${j2f(8 * u)}" fill="${fuera ? "none" : E.bn ? "#fff" : Ls.length ? col : fin ? E.suave : "#fff"}" ${Ls.length && !E.bn ? `fill-opacity=".16"` : ""} stroke="${fuera ? "none" : E.bn ? "#111" : Ls.length ? col : "#D5DCE8"}" stroke-width="${j2f((Ls.length ? 2 : 1) * u)}"/>`;
+      if (fuera) continue; s += ktT(x + 9 * u, yy + 19 * u, String(dia), 15 * u, { f: "t", w: 700, c: E.bn ? "#111" : Ls.length ? ktOsc(col, 0.6) : fin ? "#8A94A6" : E.ink });
+      if (fer) s += `<rect x="${j2f(x + cw - 54 * u)}" y="${j2f(yy + 8 * u)}" width="${j2f(46 * u)}" height="${j2f(13 * u)}" rx="${j2f(6.5 * u)}" fill="${E.bn ? "#fff" : "#E5484D"}" ${E.bn ? `stroke="#111" stroke-width=".8"` : ""}/>` + ktT(x + cw - 31 * u, yy + 17.6 * u, "FERIADO", 7 * u, { a: "middle", f: "b", w: 900, c: E.bn ? "#111" : "#fff" });
+      if (!Ls.length) continue; const e = Ls[0], isz = Math.min(ch * 0.4, cw * 0.32), txt = Ls.map((x) => crTexto(x).corto).join(" · "), r = crLin(txt, x + 8 * u, yy + 33 * u, cw - 16 * u, 8.8 * u, 10 * u, Math.max(2, Math.floor((ch - 12 * u - isz - 24 * u) / (10 * u)) + 1), { w: 800, c: E.ink, min: 5.5 * u });
+      s += r.s + crIcon(e, x + cw - 6 * u - isz / 2, yy + ch - 6 * u - isz / 2, isz, E, false); }
+    return s + crPie(W, H, E); }); }
+// 4 · Línea de tiempo
+function crTira() { const E = crEst(), L = crElegidas(), [cols, rows] = ktMos(CR.mosTira);
+  return ktMosaico(`Línea de tiempo de ${crMesMin()}`, cols, rows, (W, H) => { const u = H / 551; let s = ktPapel(W, H, E) + `<rect x="${8 * u}" y="${8 * u}" width="${W - 16 * u}" height="${H - 16 * u}" rx="${30 * u}" fill="none" stroke="${E.bn ? "#111" : ktCol(E, 0)}" stroke-width="${6 * u}"/>`;
+    const x0 = 250 * u, x1 = W - 70 * u, yl = H * 0.5, n = Math.max(1, L.length), paso = (x1 - x0) / n;
+    s += ktTit(crMes(), 135 * u, H * 0.45, 210 * u, 64 * u, E, E.ink) + ktT(135 * u, H * 0.56, crU("Línea de tiempo"), ktFit(crU("Línea de tiempo"), 200 * u, 20 * u, "Nunito", 800), { a: "middle", f: "b", w: 800, c: E.bn ? "#111" : ktCol(E, 3) });
+    s += `<path d="M${j2f(x0 - 30 * u)} ${j2f(yl)}H${j2f(x1 + 20 * u)}" stroke="${E.bn ? "#111" : ktOsc(E.ink, 1)}" stroke-width="${6 * u}" stroke-linecap="round" opacity=".85"/><path d="M${j2f(x1 + 10 * u)} ${j2f(yl - 16 * u)}L${j2f(x1 + 38 * u)} ${j2f(yl)}L${j2f(x1 + 10 * u)} ${j2f(yl + 16 * u)}Z" fill="${E.bn ? "#111" : ktOsc(E.ink, 1)}"/>`;
+    if (!L.length) s += ktT((x0 + x1) / 2, yl - 40 * u, crU("Elegí las fechas del mes"), 30 * u, { a: "middle", c: "#8A94A6" });
+    L.forEach((e, i) => { const cx = x0 + paso * (i + 0.5), col = ktCol(E, i + 1), arriba = i % 2 === 0, r = Math.min(46 * u, paso * 0.3), t = crTexto(e), iy = arriba ? yl - 150 * u : yl + 150 * u, ty = arriba ? yl + 72 * u : yl - 150 * u;
+      s += `<line x1="${j2f(cx)}" y1="${j2f(yl)}" x2="${j2f(cx)}" y2="${j2f(iy)}" stroke="${E.bn ? "#111" : col}" stroke-width="${2.5 * u}" stroke-dasharray="${6 * u} ${5 * u}"/>`;
+      s += crCirc(cx, iy, Math.min(84 * u, paso * 0.42), col, E, 0.22) + crIcon(e, cx, iy, Math.min(118 * u, paso * 0.6), E);
+      s += `<circle cx="${j2f(cx)}" cy="${j2f(yl)}" r="${j2f(r)}" fill="${E.bn ? "#fff" : col}" stroke="#fff" stroke-width="${5 * u}"/>` + (E.bn ? `<circle cx="${j2f(cx)}" cy="${j2f(yl)}" r="${j2f(r)}" fill="none" stroke="#111" stroke-width="${2 * u}"/>` : "") + ktT(cx, yl + r * 0.36, String(e.f.getDate()), r, { a: "middle", f: "t", c: E.bn ? "#111" : "#fff" });
+      s += crLin(t.corto, cx, ty + 26 * u, Math.min(paso - 18 * u, 300 * u), 22 * u, 26 * u, 3, { a: "middle", w: 800, c: E.ink, min: 11 * u }).s; });
+    return s + crPie(W, H, E); }); }
+// 5 · Tarjeta por fecha (A4 vertical, o 2 por hoja)
+function crTarjetaSvg(e, i, E) { const [w, h] = KT_P, col = ktCol(E, i + 1), t = crTexto(e), c1 = +CR.ciclo === 1, oc = E.bn ? "#111" : ktOsc(col, 0.55); let s = ktPapel(w, h, E) + ktMarco(18, 18, w - 36, h - 36, col, E, 26);
+  s += `<path d="M18 44a26 26 0 0 1 26-26h${w - 88}a26 26 0 0 1 26 26v170H18Z" fill="${E.bn ? "#fff" : col}" ${E.bn ? `stroke="#111" stroke-width="2"` : ""}/>` + (E.bn ? "" : `<g opacity=".55">${ktConfeti(40 + i, 26, 26, w - 52, 182, 46, { ...E, pal: ["#ffffff"] }, [[36, 40, 152, 152], [200, 46, 360, 120]])}</g>`);
+  s += `<circle cx="112" cy="116" r="74" fill="#fff" ${E.bn ? `stroke="#111" stroke-width="2"` : ""}/><circle cx="112" cy="116" r="66" fill="none" stroke="${E.bn ? "#111" : col}" stroke-width="2" stroke-dasharray="4 4"/>` + ktT(112, 128, String(e.f.getDate()), 62, { a: "middle", f: "t", c: oc }) + ktT(112, 158, crMes(), ktFit(crMes(), 100, 15, "Nunito", 900), { a: "middle", f: "b", w: 900, c: oc, ls: ".08em" });
+  const chip = crU(CA_CAT[e.cat] ? CA_CAT[e.cat][0] : "Efeméride") + (e.t === "int" ? crU(" · Día internacional") : ""), cw = isMedir(chip, 9.5, "Nunito", 900) + 22;
+  s += `<rect x="208" y="52" width="${j2f(cw)}" height="20" rx="10" fill="#fff" opacity="${E.bn ? 1 : 0.92}" ${E.bn ? `stroke="#111" stroke-width="1"` : ""}/>` + ktT(208 + cw / 2, 65.5, chip, 9.5, { a: "middle", f: "b", w: 900, c: oc, ls: ".06em" });
+  if (e.fer) s += `<rect x="${j2f(214 + cw)}" y="52" width="66" height="20" rx="10" fill="${E.bn ? "#fff" : "#E5484D"}" ${E.bn ? `stroke="#111" stroke-width="1"` : `stroke="#fff" stroke-width="1.5"`}/>` + ktT(247 + cw, 65.5, "FERIADO", 9.5, { a: "middle", f: "b", w: 900, c: E.bn ? "#111" : "#fff" });
+  const ti = crLin(t.titulo, 208, 112, 340, 30, 33, 3, { f: "t", w: 700, c: E.bn ? "#111" : "#fff", min: 16 }); s += ti.s;
+  const dos = !!t.dato, bw = dos ? 255 : 535, bfs = c1 ? 15 : 13.5, blh = c1 ? 20 : 18.5, m0 = crLin(t.texto, 0, 0, 480, c1 ? 18.5 : 16, c1 ? 25 : 22, c1 ? 5 : 6, { a: "middle", w: 700, min: 11 }), mb = [dos ? t.dato : "", t.preg].map((x) => (x ? crLin(x, 0, 0, bw - 32, bfs, blh, 5, { w: 700, min: 9 }) : { n: 0, lh: 0 }));
+  const bh = Math.max(104, 66 + Math.max(...mb.map((m) => (m.n - 1) * m.lh)) + 22), th = (m0.n - 1) * m0.lh + m0.fs, libre = Math.max(0, 808 - 236 - 200 - 30 - th - 30 - bh), extra = Math.min(70, libre * 0.5), gap = (libre - extra) / 3, r = 100 + extra / 2, cy = 236 + gap * 0.6 + r, y0 = cy + r + 30 + gap, by = Math.min(808 - bh, y0 + th + 30 + gap);
+  s += crCirc(w / 2, cy, r, col, E, 0.16) + crIcon(e, w / 2, cy, r * 1.46, E);
+  s += crLin(t.texto, w / 2, y0 + m0.fs * 0.8, 480, c1 ? 18.5 : 16, c1 ? 25 : 22, c1 ? 5 : 6, { a: "middle", w: 700, c: E.ink, min: 11 }).s;
+  const caja = (x, ic, tit, txt, cc) => `<rect x="${x}" y="${j2f(by)}" width="${bw}" height="${j2f(bh)}" rx="18" fill="${E.bn ? "#fff" : cc}" fill-opacity="${E.bn ? 1 : 0.1}" stroke="${E.bn ? "#111" : cc}" stroke-width="2"/>` + j2im(ktEmojiSrc(ic).url, x + 14, by + 12, 26, 26) + ktT(x + 46, by + 31, crU(tit), 12.5, { f: "b", w: 900, c: E.bn ? "#111" : ktOsc(cc, 0.6), ls: ".04em" }) + crLin(txt, x + 16, by + 62, bw - 32, bfs, blh, 5, { w: 700, c: E.ink, min: 9 }).s;
+  s += dos ? caja(30, "💡", "¿Sabías que…?", t.dato, ktCol(E, i + 2)) + caja(w - 30 - bw, "💭", "Pensamos juntos", t.preg, ktCol(E, i + 3)) : caja(30, "💭", "Pensamos juntos", t.preg, ktCol(E, i + 3));
+  return s + ktCredito(w, h, E); }
+function crTarjetas() { const E = crEst(), L = crElegidas(), [w, h] = KT_P, out = [];
+  if (+CR.porHoja === 2) { for (let i = 0; i < L.length; i += 2) { const [lw, lh] = KT_L; let s = `<rect width="${lw}" height="${lh}" fill="#fff"/>`; [L[i], L[i + 1]].forEach((e, q) => { if (e) s += `<svg x="${q * lw / 2}" y="0" width="${lw / 2}" height="${lh}" viewBox="0 0 ${w} ${h}">${crTarjetaSvg(e, i + q, E)}</svg>`; }); s += ktCorte(lw / 2, 10, lw / 2, lh - 10); out.push({ w: lw, h: lh, n: `Tarjetas · ${L[i].f.getDate()}${L[i + 1] ? " y " + L[i + 1].f.getDate() : ""} de ${crMesMin()}`, svg: ktSvg(lw, lh, s) }); } return out; }
+  return L.map((e, i) => ({ w, h, n: `Tarjeta · ${e.f.getDate()} de ${crMesMin()} · ${crCorto(e.n)}`, svg: ktSvg(w, h, crTarjetaSvg(e, i, E)) })); }
+// 6 · Rótulos (8 por hoja)
+function crRotulos() { const E = crEst(), L = crElegidas(), [w, h] = KT_P, out = [], cw = (w - 60) / 2, chh = (h - 70) / 4;
+  for (let p = 0; p < L.length; p += 8) { let s = ktPapel(w, h, E); L.slice(p, p + 8).forEach((e, q) => { const i = p + q, x = 30 + (q % 2) * cw, y = 35 + Math.floor(q / 2) * chh, col = ktCol(E, i + 1), t = crTexto(e);
+      s += `<rect x="${j2f(x + 8)}" y="${j2f(y + 8)}" width="${j2f(cw - 16)}" height="${j2f(chh - 16)}" rx="18" fill="#fff" stroke="${E.bn ? "#111" : col}" stroke-width="3"/><path d="M${j2f(x + 8)} ${j2f(y + 26)}a18 18 0 0 1 18-18h${j2f(cw - 52)}a18 18 0 0 1 18 18v32H${j2f(x + 8)}Z" fill="${E.bn ? "#fff" : col}" ${E.bn ? `stroke="#111" stroke-width="1.5"` : ""}/>`;
+      s += ktT(x + 24, y + 47, crFecha(e), ktFit(crFecha(e), cw - 60, 17, "Fredoka", 700), { f: "t", c: E.bn ? "#111" : "#fff" }) + crIcon(e, x + cw - 56, y + chh / 2 + 22, 64, E, false);
+      s += crLin(t.titulo, x + 24, y + 92, cw - 120, 15, 19, 4, { f: "t", w: 700, c: E.ink, min: 9 }).s; });
+    for (let r = 1; r < 4; r++) s += ktCorte(20, 35 + r * chh, w - 20, 35 + r * chh); s += ktCorte(w / 2, 25, w / 2, h - 30); out.push({ w, h, n: `Rótulos ${p / 8 + 1}`, svg: ktSvg(w, h, s + ktCredito(w, h, E)) }); }
+  return out; }
+// 7 · Ficha: uní cada fecha con su dibujo
+function crUni() { const E = crEst(), L0 = crElegidas(), [w, h] = KT_P; if (L0.length < 2) return []; const L = L0.slice(0, 6), c1 = +CR.ciclo === 1, ord = isMezclar(L.map((_, i) => i), 7 + CR.m * 13);
+  if (ord.every((v, i) => v === i)) ord.push(ord.shift());
+  const y0 = 196, paso = (h - y0 - 60) / L.length; let b = `<rect x="40" y="148" width="${w - 80}" height="34" rx="12" fill="${E.bn ? "#fff" : E.suave}" stroke="${E.bn ? "#111" : ktCol(E, 0)}" stroke-width="1.5"/>` + ktT(w / 2, 170, crU("Uní con una flecha cada fecha con su dibujo."), 13, { a: "middle", f: "b", w: 800, c: E.ink });
+  L.forEach((e, i) => { const y = y0 + i * paso, col = ktCol(E, i + 1), cy = y + paso / 2; b += `<rect x="40" y="${j2f(y + 8)}" width="270" height="${j2f(paso - 16)}" rx="14" fill="#fff" stroke="${E.bn ? "#111" : col}" stroke-width="2.5"/>` + ktT(56, y + 34, crFecha(e), 15, { f: "t", c: E.bn ? "#111" : ktOsc(col, 0.6) }) + crLin(crTexto(e).corto, 56, y + 56, 230, c1 ? 13 : 12, c1 ? 16 : 15, Math.max(1, Math.floor((paso - 60) / 16)), { w: 700, c: E.ink, min: 8 }).s + `<circle cx="322" cy="${j2f(cy)}" r="6" fill="${E.bn ? "#111" : ktOsc(col, 0.7)}"/>`;
+    const ej = L[ord[i]], r = Math.min(46, paso / 2 - 10); b += `<circle cx="438" cy="${j2f(cy)}" r="6" fill="${E.bn ? "#111" : "#5A6478"}"/>` + crCirc(500, cy, r + 6, ktCol(E, ord[i] + 1), E, 0.15) + crIcon(ej, 500, cy, r * 1.6, E); });
+  b += ktT(w / 2, h - 34, crU("Nombre: ............................................................   Fecha: ......................"), 11, { a: "middle", f: "b", w: 700, c: "#5A6478" });
+  return [{ w, h, n: "Ficha · Uní cada fecha", svg: ktDoc(crU(`Efemérides de ${crMesMin()}`), crU("Fechas para recordar"), b, E) }]; }
+// 8 · Ficha: mi efeméride
+function crMia() { const E = crEst(), [w, h] = KT_P, c1 = +CR.ciclo === 1, lin = (y, n, x = 56, ww = w - 112) => Array.from({ length: n }, (_, k) => `<line x1="${x}" y1="${j2f(y + k * 30)}" x2="${x + ww}" y2="${j2f(y + k * 30)}" stroke="#B8C1D1" stroke-width="1" stroke-dasharray="${c1 ? "0" : "0"}"/>`).join("");
+  const tt = (y, t, col) => ktT(56, y, crU(t), 14, { f: "b", w: 900, c: E.bn ? "#111" : col });
+  let b = tt(170, "La fecha que elegí es:", ktOsc(ktCol(E, 0), 0.6)) + lin(198, 1) + tt(236, "La dibujo:", ktOsc(ktCol(E, 1), 0.6)) + `<rect x="56" y="248" width="${w - 112}" height="${c1 ? 330 : 250}" rx="18" fill="#fff" stroke="${E.bn ? "#111" : ktCol(E, 1)}" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+  const y2 = c1 ? 612 : 532; b += tt(y2, c1 ? "Escribo lo que aprendí:" : "¿Qué se recuerda en esta fecha?", ktOsc(ktCol(E, 2), 0.6)) + lin(y2 + 30, c1 ? 3 : 3); if (!c1) b += tt(y2 + 140, "¿Por qué es importante recordarla?", ktOsc(ktCol(E, 3), 0.6)) + lin(y2 + 170, 2);
+  b += ktT(w / 2, h - 34, crU("Nombre: ............................................................   Fecha: ......................"), 11, { a: "middle", f: "b", w: 700, c: "#5A6478" });
+  return [{ w, h, n: "Ficha · Mi efeméride", svg: ktDoc(crU("Mi efeméride"), crU(`Investigo una fecha de ${crMesMin()}`), b, E) }]; }
+const CR_FN = { tit: crTitulo, guirn: crGuirn, cal: crCal, tira: crTira, tarj: crTarjetas, rot: crRotulos, uni: crUni, mia: crMia };
+const crSelOn = (k) => !CR.sel.includes(k);
+function crGrupos() { return CR_PIEZAS.map(([k, ic, n, d]) => { let P = []; try { P = CR_FN[k]() || []; } catch (e) { console.warn("cartelera", k, e); } return { k, ic, n, d, P }; }); }
+
+// ---------- Claude escribe los textos ----------
+async function crClaude(btn) { const sf = await getSample(); if (!sf) { toast("“Escribir con Claude” funciona en el panel dentro de Claude. Ya tenés textos de base que podés editar.", "warn"); return; }
+  const L = crElegidas(); if (!L.length) { toast("Elegí al menos una fecha.", "warn"); return; } const c1 = +CR.ciclo === 1; btn.disabled = true; const t0 = btn.textContent; btn.textContent = "✨ Escribiendo…";
+  try { const r = await sf.json(`Sos docente de primaria en la Argentina, especialista en efemérides escolares y rigurosa con la historia. Escribí los textos de la cartelera mensual de ${crMesMin()} para ${c1 ? "primer ciclo (1.º a 3.º grado): frases muy cortas, palabras simples" : "segundo ciclo (4.º a 7.º grado): claro y con un poco más de contexto"}.
+Usá solo datos verificados. Español rioplatense con voseo, cálido, inclusivo y respetuoso. Nada de emojis en los textos.
+Fechas (id · día · nombre · referencia):
+${L.map((e) => `${e.id} · ${e.f.getDate()} de ${crMesMin()} · ${e.n} · ${(crKB(e) ? crKB(e)[5] : e.d).slice(0, 320)}`).join("\n")}
+Devolvé SOLO un JSON válido: {"fechas":[{"id": el id tal cual,"titulo": nombre de la fecha para el cartel (máx. 8 palabras),"corto": versión cortísima para el calendario (máx. 4 palabras),"texto": qué se recuerda y por qué (${c1 ? "2 frases, máx. 30 palabras" : "2 o 3 frases, máx. 50 palabras"}),"dato": un dato curioso y verdadero para "¿Sabías que…?" (máx. 22 palabras),"pregunta": una pregunta para pensar en el aula (máx. 14 palabras),"emoji": un solo emoji que la represente (no uses banderas)}]}`, { modelTier: "default" });
+    const F = (r && Array.isArray(r.fechas) ? r.fechas : []); let n = 0;
+    F.forEach((f) => { const e = L.find((x) => x.id === f.id); if (!e) return; const s = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max); CR.tx[e.id] = { ...(CR.tx[e.id] || {}), titulo: s(f.titulo, 80) || undefined, corto: s(f.corto, 40) || undefined, texto: s(f.texto, 400) || undefined, dato: s(f.dato, 200), preg: s(f.pregunta, 160) || undefined, emoji: /\p{Extended_Pictographic}/u.test(f.emoji || "") && !/[\u{1F1E6}-\u{1F1FF}]/u.test(f.emoji) ? [...String(f.emoji).trim()].slice(0, 2).join("") : undefined }; n++; });
+    if (!n) throw new Error("Claude no devolvió los textos. Probá de nuevo."); crGuardar(); toast(`✨ Listo: textos para ${n} fecha${n === 1 ? "" : "s"}. Revisalos y editá lo que quieras.`, "ok"); }
+  catch (e) { toast(e.message || "No se pudo escribir con Claude.", "warn"); } finally { btn.disabled = false; btn.textContent = t0; isRender(); } }
+
+// ---------- interfaz ----------
+const crPill = (attr, L, cur) => `<div class="is-opts">${L.map(([k, n]) => `<button type="button" class="${String(cur) === String(k) ? "on" : ""}" data-${attr}="${k}">${n}</button>`).join("")}</div>`;
+function crLado() { const T = crTodas(), E = crEst();
+  const fila = (e) => { const on = crOn(e), t = crTexto(e), id = esc(e.id), edit = CR.open === e.id; return `<div class="cr-f${on ? " on" : ""}"><label><input type="checkbox" data-crpick="${id}" ${on ? "checked" : ""}><span class="cr-d" style="--cc:${CA_CAT[e.cat] ? CA_CAT[e.cat][2] : "#888"}">${e.f.getDate()}</span><span class="cr-n"><b>${esc(e.n)}</b><small>${e.t === "ar" ? "🇦🇷 Argentina" : "🌎 Internacional"}${e.fer ? " · Feriado" : ""}${CR.tx[e.id] ? " · ✏️ textos propios" : ""}</small></span></label>${on ? `<button type="button" class="linkish" data-cropen="${id}">${edit ? "Cerrar" : "Textos"}</button>` : ""}
+    ${on && edit ? `<div class="cr-ed"><div class="field"><label>Título del cartel</label><input data-crtx="${id}|titulo" value="${esc(t.titulo)}"></div><div class="field"><label>Corto, para el calendario</label><input data-crtx="${id}|corto" value="${esc(t.corto)}"></div><div class="field"><label>Qué se recuerda</label><textarea data-crtx="${id}|texto" rows="4">${esc(t.texto)}</textarea></div><div class="field"><label>¿Sabías que…? <small>(vacío = no se muestra)</small></label><textarea data-crtx="${id}|dato" rows="2">${esc(t.dato)}</textarea></div><div class="field"><label>Pensamos juntos</label><input data-crtx="${id}|preg" value="${esc(t.preg)}"></div>${CR.tx[e.id] ? `<button type="button" class="linkish" data-crreset="${id}">Volver a los textos de base</button>` : ""}</div>` : ""}</div>`; };
+  const nOn = T.filter(crOn).length;
+  return `<section class="kt-card"><h4>🗓️ Mes</h4><div class="cr-ms">${CR_MESES.map((m, i) => `<button type="button" class="${CR.m === i ? "on" : ""}" data-crmes="${i}">${m.slice(0, 3)}</button>`).join("")}</div><div class="cr-y"><button type="button" class="btn small" data-cryear="-1" aria-label="Año anterior">‹</button><b>${CR.y}</b><button type="button" class="btn small" data-cryear="1" aria-label="Año siguiente">›</button></div></section>
+  <section class="kt-card"><div class="kt-ch"><h4>📌 Fechas de ${crMesMin()} <small class="muted">${nOn} de ${T.length}</small></h4></div><div class="cr-tg"><button type="button" class="linkish" data-crtodas="1">Todas</button> · <button type="button" class="linkish" data-crtodas="ar">Solo Argentina</button> · <button type="button" class="linkish" data-crtodas="esc">Las escolares</button></div>
+    <div class="cr-fl">${T.length ? T.map(fila).join("") : `<p class="muted">Este mes no tiene efemérides cargadas.</p>`}</div>
+    <button type="button" class="btn primary kt-ia" data-crclaude ${nOn ? "" : "disabled"}>✨ Escribir los textos con Claude</button><small class="muted">Título, qué se recuerda, un ¿sabías que…? y una pregunta para pensar en cada fecha, adaptados al ciclo. Ya tenés textos de base listos y podés editar todo.</small></section>
+  <section class="kt-card"><h4>👧 Para quién</h4><div class="field"><label>Ciclo</label>${crPill("crciclo", [[1, "Primer ciclo"], [2, "Segundo ciclo"]], CR.ciclo)}</div><div class="field"><label>Letra</label>${crPill("crletra", [["auto", "Automática"], ["may", "IMPRENTA MAYÚSCULA"], ["min", "Minúscula"]], CR.letra)}</div></section>
+  <section class="kt-card"><h4>🎨 Estilo</h4><div class="kt-est">${[["auto", { n: `Automático (${KT_EST[CR.estilo === "auto" ? E.k : "vivo"].n.toLowerCase()})`, pal: KT_EST[CR.estilo === "auto" ? E.k : "vivo"].pal }], ...Object.entries(KT_EST)].map(([k, X]) => `<button type="button" class="${CR.estilo === k ? "on" : ""}" data-crest="${k}"><span class="kt-sw">${(X.bn ? ["#fff", "#fff", "#fff", "#fff"] : X.pal.slice(0, 4)).map((c) => `<i style="background:${c}"></i>`).join("")}</span><b>${esc(X.n)}</b></button>`).join("")}</div></section>
+  <section class="kt-card"><h4>🏫 Datos y tamaños</h4><div class="kt-2"><div class="field"><label>Escuela</label><input data-crc="escuela" value="${esc(CR.escuela)}" placeholder="Ej.: Escuela N.º 12"></div><div class="field"><label>Grado</label><input data-crc="grado" value="${esc(CR.grado)}" placeholder="Ej.: 3.º A"></div></div><div class="field"><label>Frase del título <small>(si no ponés escuela)</small></label><input data-crc="sub" value="${esc(CR.sub)}" placeholder="Fechas para recordar, pensar y celebrar"></div>
+    <div class="field"><label>Título</label>${crPill("crmostit", [["2x1", "2 hojas"], ["4x1", "4 en tira"], ["2x2", "4 hojas"], ["3x2", "6 hojas"]], CR.mosTit)}</div><div class="field"><label>Calendario</label>${crPill("crmoscal", [["1x1", "1 hoja"], ["2x2", "4 hojas (gigante)"]], CR.mosCal)}</div><div class="field"><label>Línea de tiempo</label>${crPill("crmostira", [["2x1", "2 hojas"], ["4x1", "4 hojas"]], CR.mosTira)}</div><div class="field"><label>Tarjetas</label>${crPill("crpor", [[1, "1 por hoja (A4)"], [2, "2 por hoja (A5)"]], CR.porHoja)}</div></section>`; }
+function crMain() { const G = crGrupos(), on = G.filter((g) => crSelOn(g.k)), nH = on.reduce((a, g) => a + g.P.length, 0), nF = crElegidas().length; KT.cache = { tab: "mensual", G };
+  return `<div class="kt-top"><div><h3>📌 Cartelera de ${crMesMin()} ${CR.y}</h3><small>${nF} fecha${nF === 1 ? "" : "s"} · ${on.length} de ${G.length} piezas · ${nH} hojas listas para imprimir</small></div><div class="kt-ta"><button type="button" class="btn primary" data-crpdf="*" ${nH ? "" : "disabled"}>⬇ Todo en PDF</button><button type="button" class="btn" data-crzip ${nH ? "" : "disabled"}>⬇ SVG para Corel (ZIP)</button></div></div>
+    ${nF ? "" : `<p class="jk-w">⚠️ Elegí al menos una fecha a la izquierda para armar la cartelera.</p>`}
+    <div class="kt-gs">${G.map((g) => { const sel = crSelOn(g.k); return `<article class="kt-g${sel ? "" : " off"}"><header><label class="kt-ck"><input type="checkbox" data-crsel="${g.k}" ${sel ? "checked" : ""}><span class="kt-gi">${g.ic}</span><span class="kt-gt"><b>${esc(g.n)}</b><small>${esc(g.d)}</small></span></label><em>${g.P.length} ${g.P.length === 1 ? "hoja" : "hojas"}</em><div class="kt-ga"><button type="button" class="btn small" data-crpdf="${g.k}" ${g.P.length ? "" : "disabled"}>⬇ PDF</button></div></header>
+      <div class="kt-th">${g.P.length ? g.P.map((p, i) => `<button type="button" class="kt-pg${p.w > p.h ? " l" : ""}" data-crzoom="${g.k}|${i}" title="${esc(p.n)}"><img data-crimg="${g.k}|${i}" alt="${esc(p.n)}"></button>`).join("") : `<p class="muted">${g.k === "uni" ? "Necesita al menos 2 fechas." : "Sin hojas para mostrar."}</p>`}</div></article>`; }).join("")}</div>`; }
+async function crMiniaturas() { const tok = (CR.tok = (CR.tok || 0) + 1), G = (KT.cache && KT.cache.tab === "mensual" && KT.cache.G) || []; for (const g of G) for (let i = 0; i < g.P.length; i++) { if (tok !== CR.tok) return; const img = document.querySelector(`[data-crimg="${g.k}|${i}"]`); if (!img) continue; try { img.src = isMiniatura(g.P[i].svg); } catch {} await acEspera(0); } }
+function crRefrescar() { clearTimeout(CR.rt); CR.rt = setTimeout(() => { const m = document.getElementById("crMain"); if (!m || IS.tab !== "mensual") return; m.innerHTML = crMain(); crMiniaturas(); }, 380); }
+const crNom = (k) => `Cartelera ${crMesMin()} ${CR.y}${k && k !== "*" ? ` - ${(CR_PIEZAS.find((p) => p[0] === k) || [])[2] || ""}` : ""}`;
+function crAbrir(m, y) { if (m != null) CR.m = m; if (y != null) CR.y = y; isOpen("mensual"); }
+
+try { const g = IS_NAV.find((x) => x[0] === "Crear") || IS_NAV[0]; if (!g[1].some((x) => x[0] === "mensual")) { const i = g[1].findIndex((x) => x[0] === "aula"); g[1].splice(i >= 0 ? i + 1 : g[1].length, 0, ["mensual", "📌", "Cartelera mensual", "Efemérides del mes: título, calendario, tarjetas y fichas"]); } } catch (e) { console.warn(e); }
+{ const _crRender = isRender; isRender = function () { if (IS.tab !== "mensual") return _crRender.apply(this, arguments); IS.tab = "estilo"; try { _crRender.apply(this, arguments); } finally { IS.tab = "mensual"; }
+    const d = $("#isDlg"); if (!d) return; d.querySelectorAll("[data-istab]").forEach((b) => b.getAttribute("aria-pressed") != null && b.setAttribute("aria-pressed", String(b.dataset.istab === "mensual")));
+    const h = d.querySelector("#isT"); if (h) h.textContent = "Cartelera mensual"; d.dataset.vista = "mensual|"; const body = d.querySelector(".is-body"), sc = body ? body.scrollTop : 0, ss = d.querySelector(".kt-side") ? d.querySelector(".kt-side").scrollTop : 0;
+    if (body) { body.innerHTML = `<div class="kt cr" data-kttab="mensual"><aside class="kt-side">${crLado()}</aside><section class="kt-main" id="crMain">${crMain()}</section></div>`; body.scrollTop = sc; const ns = body.querySelector(".kt-side"); if (ns) ns.scrollTop = ss; }
+    crMiniaturas(); ktZoomPintar(); }; }
+document.addEventListener("click", async (e) => { const d = $("#isDlg"); if (!d || !d.contains(e.target) || IS.tab !== "mensual") return; const t = e.target, c = (s) => t.closest(s); let b; const re = () => { crGuardar(); isRender(); };
+  if ((b = c("[data-crmes]"))) { CR.m = +b.dataset.crmes; CR.open = null; return re(); }
+  if ((b = c("[data-cryear]"))) { CR.y += +b.dataset.cryear; return re(); }
+  if ((b = c("[data-crest]"))) { CR.estilo = b.dataset.crest; return re(); }
+  if ((b = c("[data-crciclo]"))) { CR.ciclo = +b.dataset.crciclo; return re(); }
+  if ((b = c("[data-crletra]"))) { CR.letra = b.dataset.crletra; return re(); }
+  if ((b = c("[data-crmostit]"))) { CR.mosTit = b.dataset.crmostit; return re(); } if ((b = c("[data-crmoscal]"))) { CR.mosCal = b.dataset.crmoscal; return re(); } if ((b = c("[data-crmostira]"))) { CR.mosTira = b.dataset.crmostira; return re(); } if ((b = c("[data-crpor]"))) { CR.porHoja = +b.dataset.crpor; return re(); }
+  if ((b = c("[data-crtodas]"))) { const v = b.dataset.crtodas; crTodas().forEach((x) => { CR.pick[x.id] = v === "1" ? true : v === "ar" ? x.t === "ar" : x.t === "ar" || crEscolar(x); }); return re(); }
+  if ((b = c("[data-cropen]"))) { CR.open = CR.open === b.dataset.cropen ? null : b.dataset.cropen; return re(); }
+  if ((b = c("[data-crreset]"))) { delete CR.tx[b.dataset.crreset]; return re(); }
+  if (c("[data-crclaude]")) { e.stopPropagation(); await crClaude(c("[data-crclaude]")); return; }
+  if ((b = c("[data-crpdf]"))) { e.stopPropagation(); const k = b.dataset.crpdf, G = KT.cache.G, P = k === "*" ? G.filter((g) => crSelOn(g.k)).flatMap((g) => g.P) : (G.find((g) => g.k === k) || { P: [] }).P; b.disabled = true; await ktPdf(P, crNom(k), b); b.disabled = false; return; }
+  if (c("[data-crzip]")) { e.stopPropagation(); await ktZip(KT.cache.G.filter((g) => crSelOn(g.k)).flatMap((g) => g.P), crNom()); return; }
+  if ((b = c("[data-crzoom]"))) { const [k, i] = b.dataset.crzoom.split("|"); KT.zoom = { k, i: +i }; ktZoomPintar(); return; }
+  if (c("[data-ktzx]") || (t.classList && t.classList.contains("kt-z"))) { KT.zoom = null; ktZoomPintar(); return; }
+  if ((b = c("[data-ktzgo]"))) { const L = KT.cache.G.flatMap((x) => x.P.map((_, i) => [x.k, i])), pos = L.findIndex(([k, i]) => k === KT.zoom.k && i === KT.zoom.i), n = L[pos + +b.dataset.ktzgo]; if (n) KT.zoom = { k: n[0], i: n[1] }; ktZoomPintar(); return; }
+  if ((b = c("[data-ktdl]"))) { const g = KT.cache.G.find((x) => x.k === KT.zoom.k), p = g.P[KT.zoom.i]; if (b.dataset.ktdl === "svg") await saveFile(`${ktArch(p.n)}.svg`, new Blob([isSvgFinal(p.svg)], { type: "image/svg+xml" })); else { b.disabled = true; await saveFile(`${ktArch(p.n)}.png`, await ktPng(p)); b.disabled = false; } return; }
+}, true);
+document.addEventListener("change", (e) => { const t = e.target; if (!t.closest || !t.closest("#isDlg") || IS.tab !== "mensual") return; const ds = t.dataset || {};
+  if (ds.crpick) { CR.pick[ds.crpick] = t.checked; if (!t.checked && CR.open === ds.crpick) CR.open = null; crGuardar(); isRender(); return; }
+  if (ds.crsel) { CR.sel = CR.sel.filter((x) => x !== ds.crsel); if (!t.checked) CR.sel.push(ds.crsel); crGuardar(); crRefrescar(); return; } }, true);
+document.addEventListener("input", (e) => { const t = e.target; if (!t.closest || !t.closest("#isDlg") || IS.tab !== "mensual") return; const ds = t.dataset || {};
+  if (ds.crc) { CR[ds.crc] = t.value; crGuardar(); crRefrescar(); return; }
+  if (ds.crtx) { const [id, k] = ds.crtx.split("|"), o = (CR.tx[id] = CR.tx[id] || {}); o[k] = t.value; crGuardar(); crRefrescar(); } }, true);
+// acceso desde el Calendario (vista Mes)
+try { if (typeof caMes === "function") { const _caMes = caMes; caMes = function () { const h = _caMes.apply(this, arguments); return h.replace('<span class="ca-sp"></span>', '<button type="button" class="btn small primary" data-crabrir>📌 Armar la cartelera del mes</button><span class="ca-sp"></span>'); };
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-crabrir]"); if (!b) return; e.stopPropagation(); const M = typeof CA !== "undefined" && CA.mes ? CA.mes : new Date(); crAbrir(M.getMonth(), M.getFullYear()); }, true); } } catch (e) { console.warn("cr cal", e); }
 
 // ---------- (2) GENERADOR DE MENSAJES ----------
 let sampleFn=null, genBusy=false;
