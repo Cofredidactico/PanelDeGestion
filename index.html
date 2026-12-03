@@ -28781,6 +28781,227 @@ document.addEventListener("input", (e) => { const t = e.target; if (!t.closest |
 try { if (typeof caMes === "function") { const _caMes = caMes; caMes = function () { const h = _caMes.apply(this, arguments); return h.replace('<span class="ca-sp"></span>', '<button type="button" class="btn small primary" data-crabrir>📌 Armar la cartelera del mes</button><span class="ca-sp"></span>'); };
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-crabrir]"); if (!b) return; e.stopPropagation(); const M = typeof CA !== "undefined" && CA.mes ? CA.mes : new Date(); crAbrir(M.getMonth(), M.getFullYear()); }, true); } } catch (e) { console.warn("cr cal", e); }
 
+// =====================================================================
+// GRAFOMOTRICIDAD · trazo y motricidad fina (seguí la línea, grafismos, repasá las figuras, recortá, copiá en la cuadrícula)
+// =====================================================================
+(() => {
+const MT_INFO = {
+  seguir: ["〰️", "Seguí la línea", "Del punto verde al dibujo sin levantar el lápiz", "motri", [4, 5, 6], [2, 7], [2, 3, 4, 5, 6, 7], 0, ""],
+  grafismos: ["➰", "Grafismos en renglones", "Trazos que se repiten: ondas, puentes, rulos…", "motri", [5, 6, 7], [3, 8], [3, 4, 5, 6, 7, 8], 0, ""],
+  figuras: ["⭐", "Repasá las figuras", "Figuras y dibujos punteados para repasar o punzar", "motri", [3, 4, 5], [1, 6], [1, 2, 3, 4, 5, 6], 0, ""],
+  recorte: ["✂️", "Recortá por la línea", "Líneas y figuras para usar la tijera", "motri", [4, 5, 6], [2, 8], [2, 3, 4, 5, 6, 8], 0, ""],
+  copia: ["🔲", "Copiá en la cuadrícula", "Copiá el dibujo o completá la otra mitad", "motri", [2, 2, 3], [1, 3], [1, 2, 3], 0, ""],
+};
+const MT_VAR = {
+  seguir: [["linea", "✏️", "Línea punteada", "De un dibujo al otro"], ["camino", "🛣️", "Por el caminito", "Sin salirse de los bordes"], ["flechas", "➡️", "Con flechas", "Punto de inicio y dirección"]],
+  grafismos: [["repasar", "✏️", "Repasá y seguí", "Modelo y línea punteada"], ["continuar", "➡️", "Continuá solo", "Modelo y renglón libre"], ["mixto", "🔀", "Mitad y mitad", "Punteado y después libre"]],
+  figuras: [["geometricas", "🔷", "Figuras geométricas", "Círculo, cuadrado, triángulo…"], ["dibujos", "🌼", "Dibujos para repasar", "Sol, casa, flor, pez…"], ["punzar", "📍", "Para punzar", "Contorno de puntos grandes"]],
+  recorte: [["rectas", "📏", "Líneas rectas", "El primer paso con la tijera"], ["curvas", "〰️", "Curvas y zigzag", "Ondas, picos y almenas"], ["figuras", "⭐", "Recortá las figuras", "Contornos para recortar"]],
+  copia: [["puntos", "⚫", "Uní los puntos igual", "Copiá el dibujo en la otra grilla"], ["cuadros", "🟦", "Pintá los cuadraditos", "Copiá los cuadros pintados"], ["espejo", "🪞", "Completá la mitad", "Dibujá el reflejo"]],
+};
+const MT_CONS = {
+  seguir: { linea: "SEGUÍ la línea punteada con el lápiz, sin levantarlo, desde el punto verde hasta el dibujo.", camino: "LLEVÁ cada dibujo hasta su compañero: TRAZÁ una línea por el medio del camino, sin tocar los bordes.", flechas: "EMPEZÁ en el punto verde y SEGUÍ la dirección de la flecha. REPASÁ toda la línea sin levantar el lápiz." },
+  grafismos: { repasar: "REPASÁ el modelo con el dedo y después con el lápiz. SEGUÍ la línea punteada hasta el final del renglón.", continuar: "MIRÁ el modelo y CONTINUÁ el mismo trazo hasta el final del renglón, sin salirte de las líneas.", mixto: "REPASÁ la parte punteada y CONTINUÁ el trazo solo hasta el final del renglón." },
+  figuras: { geometricas: "REPASÁ cada figura siguiendo los puntitos, desde el punto verde. Después PINTALAS del color que quieras.", dibujos: "REPASÁ los dibujos siguiendo los puntitos, desde el punto verde, sin levantar el lápiz. Después PINTALOS.", punzar: "APOYÁ la hoja sobre un paño o una plancha de telgopor. PICÁ con el punzón sobre cada punto del contorno y RETIRÁ la figura con cuidado." },
+  recorte: { rectas: "RECORTÁ por la línea, desde la tijera hasta el dibujo. Abrí y cerrá la tijera despacito.", curvas: "RECORTÁ siguiendo la línea, desde la tijera hasta el dibujo. Girá la hoja con la otra mano cuando la línea dobla.", figuras: "RECORTÁ cada figura siguiendo la línea punteada. Después PEGALAS en tu cuaderno o armá una escena." },
+  copia: { puntos: "MIRÁ el dibujo de la izquierda y COPIALO en la grilla de la derecha, uniendo los mismos puntos con regla o a mano alzada.", cuadros: "PINTÁ en la cuadrícula de la derecha los mismos cuadraditos que en el modelo.", espejo: "COMPLETÁ la otra mitad del dibujo: tiene que quedar igual del otro lado de la línea, como en un espejo." },
+};
+const X0 = 40, X1 = 555, Y0 = 178, Y1 = 772, TINTA = "#1A2744", GUIA = "#5E6E8A", VERDE = "#2E9E5B";
+const nk = () => isNivK();
+const fx = (n) => j2f(n);
+const R = (salt) => isRand(IS.seed * 97 + salt);
+// ---------- dibujos: los del pack (si hay) y si no, íconos propios ----------
+function mtDibujos(n, r) {
+  const pack = (typeof nwImgsOpc === "function" ? nwImgsOpc() : []).map((it) => ({ url: it.url, n: it.n }));
+  const ics = (typeof BN_IC !== "undefined" ? Object.keys(BN_IC) : []).map((k) => ({ ic: k }));
+  const mez = (L) => { L = L.slice(); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
+  const L = [...mez(pack), ...mez(ics)]; const out = []; for (let i = 0; i < n; i++) out.push(L[i % Math.max(1, L.length)]); return out;
+}
+function mtDib(d, x, y, s, o = {}) {
+  if (!d) return "";
+  if (d.url) return j2im(d.url, x, y, s, s);
+  const I = BN_IC[d.ic]; if (!I) return ""; const k = 100 / s;
+  const st = o.punteado ? `fill="none" stroke="${GUIA}" stroke-width="${fx((o.sw || 2.6) * k)}" stroke-dasharray="0.01 ${fx((o.gap || 6) * k)}" stroke-linecap="round" stroke-linejoin="round"`
+    : `fill="${o.relleno === false ? "none" : I[1] + "40"}" stroke="${TINTA}" stroke-width="${fx((o.sw || 2.4) * k)}" stroke-linecap="round" stroke-linejoin="round"`;
+  return `<svg x="${fx(x)}" y="${fx(y)}" width="${fx(s)}" height="${fx(s)}" viewBox="0 0 100 100" overflow="visible"><g ${st}>${I[0]}</g></svg>`;
+}
+// ---------- trazos ----------
+const PUNTEADO = () => `fill="none" stroke="${GUIA}" stroke-width="${[3.4, 2.8, 2.4][nk()]}" stroke-dasharray="0.01 ${[7.5, 6.5, 5.5][nk()]}" stroke-linecap="round" stroke-linejoin="round"`;
+const MODELO = () => `fill="none" stroke="${TINTA}" stroke-width="${[3.2, 2.8, 2.4][nk()]}" stroke-linecap="round" stroke-linejoin="round"`;
+const MT_PAT_NIV = [["recta", "ondas", "montanas", "puentes", "guirnaldas", "castillo"], ["ondas", "montanas", "zigzag", "puentes", "guirnaldas", "castillo", "rulos", "escalera"], ["zigzag", "rulos", "castillo", "ondas", "escalera", "puentes", "guirnaldas", "montanas", "rulos"]];
+const MT_PAT_N = { recta: "Recta", ondas: "Ondas", montanas: "Montañas", zigzag: "Zigzag", puentes: "Puentes", guirnaldas: "Guirnaldas", castillo: "Almenas", rulos: "Rulos", escalera: "Escalera" };
+// devuelve el "d" de un trazo de x0 a x1 alrededor de y (A = alto, P = largo de cada repetición)
+function mtPat(tipo, x0, x1, y, A, P) {
+  const L = x1 - x0, n = Math.max(1, Math.round(L / P)), p = L / n; let d = `M${fx(x0)} ${fx(y)}`;
+  if (tipo === "recta") return d + `H${fx(x1)}`;
+  if (tipo === "ondas") { for (let x = 0; x <= L + 0.01; x += Math.max(1.5, p / 24)) d += `L${fx(x0 + x)} ${fx(y - A * Math.sin((x / p) * 2 * Math.PI))}`; return d; }
+  if (tipo === "montanas" || tipo === "zigzag") { const q = tipo === "zigzag" ? p / 2 : p; const m = Math.max(1, Math.round(L / q)), w = L / m; d = `M${fx(x0)} ${fx(y + A * 0.5)}`; for (let i = 0; i < m; i++) d += `L${fx(x0 + w * i + w / 2)} ${fx(y - A * (tipo === "zigzag" ? 0.75 : 1))}L${fx(x0 + w * (i + 1))} ${fx(y + A * 0.5)}`; return d; }
+  if (tipo === "castillo") { d = `M${fx(x0)} ${fx(y + A * 0.5)}`; for (let i = 0; i < n; i++) { const a = x0 + p * i; d += `H${fx(a + p * 0.25)}V${fx(y - A * 0.7)}H${fx(a + p * 0.75)}V${fx(y + A * 0.5)}H${fx(a + p)}`; } return d; }
+  if (tipo === "puentes" || tipo === "guirnaldas") { const yb = tipo === "puentes" ? y + A * 0.5 : y - A * 0.5, rx = p / 2, ry = A * 1.1; d = `M${fx(x0)} ${fx(yb)}`; for (let i = 0; i < n; i++) d += `A${fx(rx)} ${fx(ry)} 0 0 ${tipo === "puentes" ? 1 : 0} ${fx(x0 + p * (i + 1))} ${fx(yb)}`; return d; }
+  if (tipo === "rulos") { // cicloide con rulos
+    const pts = []; for (let t = 0; t <= n * 2 * Math.PI + 0.001; t += 0.12) pts.push([t * (p / (2 * Math.PI)) - Math.sin(t) * p * 0.32, -A * 0.25 - Math.cos(t) * A * 0.85]);
+    const minx = Math.min(...pts.map((q) => q[0])), maxx = Math.max(...pts.map((q) => q[0])), sc = L / (maxx - minx);
+    return pts.map((q, i) => `${i ? "L" : "M"}${fx(x0 + (q[0] - minx) * sc)} ${fx(y + q[1] + A * 0.25)}`).join("");
+  }
+  if (tipo === "escalera") { const esc = 3, w = p / (esc + 0.5), h = (A * 1.5) / esc, yb = y + A * 0.75; d = `M${fx(x0)} ${fx(yb)}`; for (let i = 0; i < n; i++) { const a = x0 + p * i; let yy = yb; for (let k = 0; k < esc; k++) { d += `H${fx(a + w * (k + 0.5))}V${fx(yy -= h)}`; } d += `H${fx(a + p - w * 0.25)}V${fx(yb)}H${fx(a + p)}`; } return d; }
+  return d + `H${fx(x1)}`;
+}
+const mtPunto = (x, y, r = [7, 6, 5][nk()]) => `<circle cx="${fx(x)}" cy="${fx(y)}" r="${r}" fill="${VERDE}" stroke="#fff" stroke-width="1.6"/>`;
+const mtFlecha = (x, y, w = 26) => `<g stroke="${VERDE}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M${fx(x)} ${fx(y)}h${w}"/><path d="M${fx(x + w - 6)} ${fx(y - 5)}l6 5-6 5"/></g>`;
+const mtPrimerPunto = (d) => { const m = /M\s*([\d.-]+)[ ,]([\d.-]+)/.exec(d); return m ? [+m[1], +m[2]] : null; };
+const mtFila = (x, y, w, h, i) => `<rect x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}" rx="14" fill="${i % 2 ? "#EEF6FF" : "#FFF6E8"}"/>`;
+const mtTij = (x, y, s = 1.4) => (typeof NW_TIJ === "function" ? NW_TIJ(x, y, s, TINTA) : "");
+const mtTipos = (n, r) => { const base = MT_PAT_NIV[nk()], L = []; let off = Math.floor(r() * base.length); for (let i = 0; i < n; i++) L.push(base[(off + i) % base.length]); return L; };
+const solo = (tit, cons, act) => [["actividad", "Actividad", isMarco(tit, cons, act, "")]];
+
+// ---------- 1 · seguí la línea ----------
+function mtSeguir() {
+  const c = nvCfg(), n = c.n, r = R(11), rh = (Y1 - Y0) / n, s = Math.min(rh - 18, [92, 78, 66][nk()]), tipos = mtTipos(n, r), dib = mtDibujos(n * 2, r); let o = "";
+  tipos.forEach((tp, i) => {
+    const y = Y0 + rh * i, cy = y + rh / 2, xa = X0 + 10 + s + 14, xb = X1 - 10 - s - 14, A = Math.min(rh * 0.3, [26, 22, 18][nk()]) * (c.v === "camino" ? 0.85 : 1), P = c.v === "camino" ? [130, 110, 92][nk()] : [86, 66, 50][nk()];
+    o += mtFila(X0, y + 4, X1 - X0, rh - 8, i) + mtDib(dib[i * 2], X0 + 10, cy - s / 2, s) + mtDib(dib[i * 2 + 1], X1 - 10 - s, cy - s / 2, s);
+    const d = mtPat(tp === "rulos" && c.v === "camino" ? "ondas" : tp === "castillo" && c.v === "camino" ? "puentes" : tp, xa, xb, cy, A, P);
+    if (c.v === "camino") { const ancho = [30, 24, 18][nk()]; o += `<path d="${d}" fill="none" stroke="${TINTA}" stroke-width="${ancho + 3}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="${ancho}" stroke-linecap="round" stroke-linejoin="round"/>`; if (nk() === 0) o += `<path d="${d}" ${PUNTEADO()} stroke-opacity="0.45"/>`; }
+    else o += `<path d="${d}" ${PUNTEADO()}/>`;
+    const p0 = mtPrimerPunto(d); if (p0) o += mtPunto(p0[0], p0[1]);
+    if (c.v === "flechas" && p0) o += mtFlecha(p0[0] + 2, y + 18);
+  });
+  return solo(`Seguí la línea${c.v === "camino" ? " por el caminito" : ""}`, MT_CONS.seguir[c.v], o);
+}
+
+// ---------- 2 · grafismos en renglones ----------
+function mtGrafismos() {
+  const c = nvCfg(), n = c.n, r = R(23), rh = (Y1 - Y0) / n, tipos = mtTipos(n, r); let o = "";
+  tipos.forEach((tp, i) => {
+    const y = Y0 + rh * i, cy = y + rh / 2, A = Math.min(rh * 0.24, [24, 19, 15][nk()]), P = [58, 44, 34][nk()], sup = cy - A * 1.35, inf = cy + A * 1.25;
+    o += `<line x1="${X0}" y1="${fx(sup)}" x2="${X1}" y2="${fx(sup)}" stroke="#B9C6DA" stroke-width="1"/><line x1="${X0}" y1="${fx(inf)}" x2="${X1}" y2="${fx(inf)}" stroke="#7F90AB" stroke-width="1.3"/>`;
+    const mx = X0 + 12 + P * 2, d1 = mtPat(tp, X0 + 12, mx, cy, A, P); o += `<path d="${d1}" ${MODELO()}/>`; const p0 = mtPrimerPunto(d1); if (p0) o += mtPunto(p0[0], p0[1], 4.5);
+    o += `<line x1="${fx(mx + 12)}" y1="${fx(sup - 2)}" x2="${fx(mx + 12)}" y2="${fx(inf + 2)}" stroke="#D7263D" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+    const xs = mx + 24, xe = X1 - 8, P2 = P;
+    if (c.v === "repasar") o += `<path d="${mtPat(tp, xs, xe, cy, A, P2)}" ${PUNTEADO()}/>`;
+    else if (c.v === "mixto") { const xm = xs + (xe - xs) * 0.5; o += `<path d="${mtPat(tp, xs, xm, cy, A, P2)}" ${PUNTEADO()}/>`; const q = mtPrimerPunto(mtPat(tp, xm, xe, cy, A, P2)); if (q) o += mtPunto(q[0], q[1], 3.5); }
+    else { const q = mtPrimerPunto(mtPat(tp, xs, xe, cy, A, P2)); if (q) o += mtPunto(q[0], q[1], 4); }
+    o += `<text x="${X1}" y="${fx(sup - 5)}" font-size="9" font-weight="700" fill="#8A95A8" text-anchor="end" ${J2B}>${svgEsc(MT_PAT_N[tp])}</text>`;
+  });
+  return solo("Grafismos en renglones", MT_CONS.grafismos[c.v], o);
+}
+
+// ---------- 3 · repasá las figuras ----------
+const MT_GEO = {
+  circulo: ['<circle cx="50" cy="50" r="42"/>', [50, 8], "#74ACDF"], cuadrado: ['<rect x="10" y="10" width="80" height="80"/>', [10, 10], "#F28C28"],
+  triangulo: ['<polygon points="50,8 92,88 8,88"/>', [50, 8], "#4AAE4F"], rectangulo: ['<rect x="4" y="24" width="92" height="52"/>', [4, 24], "#7B4FD0"],
+  rombo: ['<polygon points="50,4 92,50 50,96 8,50"/>', [50, 4], "#E0457B"], ovalo: ['<ellipse cx="50" cy="50" rx="46" ry="30"/>', [50, 20], "#0EA5A4"],
+  estrella: ['<polygon points="50,6 61,38 95,38 67,58 78,92 50,71 22,92 33,58 5,38 39,38"/>', [50, 6], "#F6B40E"], corazon: ['<path d="M50 88 C20 66 6 48 10 30 C14 13 36 10 50 28 C64 10 86 13 90 30 C94 48 80 66 50 88Z"/>', [50, 28], "#D7263D"],
+  hexagono: ['<polygon points="27,10 73,10 96,50 73,90 27,90 4,50"/>', [27, 10], "#1E5BB8"], pentagono: ['<polygon points="50,6 94,38 77,92 23,92 6,38"/>', [50, 6], "#F28C28"],
+};
+const MT_GEO_NIV = [["circulo", "cuadrado", "triangulo", "rectangulo", "corazon", "estrella"], ["circulo", "cuadrado", "triangulo", "rombo", "ovalo", "estrella", "corazon", "rectangulo"], ["rombo", "hexagono", "pentagono", "estrella", "ovalo", "corazon", "triangulo", "rectangulo"]];
+const MT_DIB_NIV = [["sol", "casa", "nube", "manzana", "globo", "pelota", "gota", "corazon"], ["flor", "arbol", "pez", "barco", "hongo", "luna", "estrella", "barrilete", "taza"], ["mariposa", "pajaro", "gato", "paraguas", "campana", "llave", "libro", "lapiz", "hoja"]];
+function mtFig(k, x, y, s, modo) { // modo: "modelo" | "punteado" | "punzar" | "corte"
+  const G = MT_GEO[k], esIc = !G && BN_IC[k]; const svg = G ? G[0] : esIc ? BN_IC[k][0] : ""; if (!svg) return ""; const col = G ? G[2] : BN_IC[k][1], z = 100 / s;
+  const st = modo === "modelo" ? `fill="${col}38" stroke="${TINTA}" stroke-width="${fx(2.6 * z)}"` : modo === "punzar" ? `fill="none" stroke="${TINTA}" stroke-width="${fx(5.5 * z)}" stroke-dasharray="0.01 ${fx(11 * z)}"` : modo === "corte" ? `fill="#fff" stroke="${TINTA}" stroke-width="${fx(2.4 * z)}" stroke-dasharray="${fx(9 * z)} ${fx(6 * z)}"` : `fill="none" stroke="${GUIA}" stroke-width="${fx([3.2, 2.8, 2.4][nk()] * z)}" stroke-dasharray="0.01 ${fx([7, 6, 5.4][nk()] * z)}"`;
+  let o = `<svg x="${fx(x)}" y="${fx(y)}" width="${fx(s)}" height="${fx(s)}" viewBox="0 0 100 100" overflow="visible"><g ${st} stroke-linecap="round" stroke-linejoin="round">${svg}</g></svg>`;
+  if (modo === "punteado" || modo === "punzar") { let p = G ? G[1] : null; if (!p) { const m = /(?:M|points=")\s*([\d.]+)[ ,]([\d.]+)/.exec(svg) || /cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/.exec(svg); if (m) p = m[3] ? [+m[1], +m[2] - +m[3]] : [+m[1], +m[2]]; } if (p) o += mtPunto(x + (p[0] / 100) * s, y + (p[1] / 100) * s, modo === "punzar" ? 7 : [6, 5, 4.5][nk()]); }
+  return o;
+}
+function mtFiguras() {
+  const c = nvCfg(), r = R(37);
+  if (c.v === "punzar") {
+    const n = Math.min(c.n, 6), set = [...MT_GEO_NIV[nk()].slice(0, 4), ...MT_DIB_NIV[nk()]].filter((k) => MT_GEO[k] || BN_IC[k]), L = []; let off = Math.floor(r() * set.length); for (let i = 0; i < n; i++) L.push(set[(off + i * 3) % set.length]);
+    const cols = n <= 1 ? 1 : 2, rows = Math.ceil(n / cols), cw = (X1 - X0) / cols, ch = (Y1 - Y0) / rows, s = Math.min(cw, ch) - 46; let o = "";
+    L.forEach((k, i) => { const cx = X0 + cw * (i % cols) + cw / 2, cy = Y0 + ch * Math.floor(i / cols) + ch / 2; o += `<rect x="${fx(cx - cw / 2 + 6)}" y="${fx(cy - ch / 2 + 6)}" width="${fx(cw - 12)}" height="${fx(ch - 12)}" rx="16" fill="#F7F9FC" stroke="#D5DDEA" stroke-width="1.2"/>` + mtFig(k, cx - s / 2, cy - s / 2, s, "punzar"); });
+    return solo("Para punzar", MT_CONS.figuras.punzar, o);
+  }
+  const base = c.v === "geometricas" ? MT_GEO_NIV[nk()] : MT_DIB_NIV[nk()].filter((k) => BN_IC[k]), n = c.n, rh = (Y1 - Y0) / n, s = Math.min(rh - 26, [118, 100, 86][nk()]); let o = "", off = Math.floor(r() * base.length);
+  for (let i = 0; i < n; i++) {
+    const k = base[(off + i) % base.length], y = Y0 + rh * i, cy = y + rh / 2; o += mtFila(X0, y + 4, X1 - X0, rh - 8, i) + mtFig(k, X0 + 14, cy - s / 2, s, "modelo");
+    o += `<line x1="${fx(X0 + 28 + s)}" y1="${fx(y + 16)}" x2="${fx(X0 + 28 + s)}" y2="${fx(y + rh - 16)}" stroke="#C9D3E3" stroke-width="1.2" stroke-dasharray="3 4"/>`;
+    const libre = X1 - (X0 + 42 + s), copias = Math.max(1, Math.min(4, Math.floor((libre + 14) / (s + 18)))), paso = libre / copias;
+    for (let q = 0; q < copias; q++) o += mtFig(k, X0 + 42 + s + paso * q + (paso - s) / 2, cy - s / 2, s, "punteado");
+  }
+  return solo(c.v === "geometricas" ? "Repasá las figuras" : "Repasá los dibujos", MT_CONS.figuras[c.v], o);
+}
+
+// ---------- 4 · recortá por la línea ----------
+function mtRecorte() {
+  const c = nvCfg(), r = R(41);
+  if (c.v === "figuras") {
+    const set = [...MT_GEO_NIV[nk()], ...MT_DIB_NIV[nk()].filter((k) => BN_IC[k])], n = c.n, cols = n <= 2 ? 1 : n <= 6 ? 2 : 3, rows = Math.ceil(n / cols), cw = (X1 - X0) / cols, ch = (Y1 - Y0) / rows, s = Math.min(cw, ch) - [30, 36, 40][nk()]; let o = "", off = Math.floor(r() * set.length);
+    for (let i = 0; i < n; i++) { const k = set[(off + i * 2) % set.length], cx = X0 + cw * (i % cols) + cw / 2, cy = Y0 + ch * Math.floor(i / cols) + ch / 2; o += mtFig(k, cx - s / 2, cy - s / 2, s, "corte") + mtTij(cx - s / 2 - 2, cy - s / 2 - 4, 1.2); }
+    return solo("Recortá las figuras", MT_CONS.recorte.figuras, o);
+  }
+  const n = c.n, rh = (Y1 - Y0) / n, s = Math.min(rh - 22, [70, 60, 52][nk()]), dib = mtDibujos(n, r), tipos = c.v === "rectas" ? Array(n).fill("recta") : mtTipos(n, r).map((t) => (t === "recta" ? "ondas" : t === "rulos" ? "zigzag" : t === "escalera" ? "castillo" : t)); let o = "";
+  tipos.forEach((tp, i) => {
+    const y = Y0 + rh * i, cy = y + rh / 2, xa = X0 + 34, xb = X1 - 14 - s - 8, A = Math.min(rh * 0.26, [22, 18, 15][nk()]), P = [120, 90, 70][nk()], d = mtPat(tp, xa, xb, cy, A, P);
+    if (i) o += `<line x1="${X0}" y1="${fx(y)}" x2="${X1}" y2="${fx(y)}" stroke="#E3E8F1" stroke-width="1"/>`;
+    o += `<path d="${d}" fill="none" stroke="${TINTA}" stroke-width="${[3, 2.6, 2.3][nk()]}" stroke-dasharray="10 7" stroke-linecap="round" stroke-linejoin="round"/>` + mtTij(X0 + 14, cy - 1, 1.5) + mtDib(dib[i], X1 - 10 - s, cy - s / 2, s);
+  });
+  return solo(c.v === "rectas" ? "Recortá por la línea recta" : "Recortá las curvas", MT_CONS.recorte[c.v], o);
+}
+
+// ---------- 5 · copiá en la cuadrícula ----------
+function mtCamino(N, M, largo, diag, r, limite) { // camino al azar sobre una grilla N columnas × M filas
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]].concat(diag ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : []);
+  for (let intento = 0; intento < 200; intento++) {
+    let p = limite ? [limite.x, Math.floor(r() * M)] : [Math.floor(r() * N), Math.floor(r() * M)]; const L = [p], vis = new Set([p.join()]);
+    const diags = new Set(), cruza = (a, b) => { if (a[0] === b[0] || a[1] === b[1]) return false; const c1 = [b[0], a[1]], c2 = [a[0], b[1]]; return diags.has(c1.join() + ">" + c2.join()) || diags.has(c2.join() + ">" + c1.join()); };
+    while (L.length < largo + 1) { const ops = DIRS.map(([dx, dy]) => [p[0] + dx, p[1] + dy]).filter(([x, y]) => x >= 0 && y >= 0 && x < N && y < M && (!limite || (x <= limite.x && !(x === limite.x && p[0] === limite.x))) && !vis.has(x + "," + y) && !cruza(p, [x, y])); if (!ops.length) break; const q = ops[Math.floor(r() * ops.length)]; if (q[0] !== p[0] && q[1] !== p[1]) diags.add(p.join() + ">" + q.join()); p = q; L.push(p); vis.add(p.join()); }
+    if (L.length < largo + 1) continue;
+    if (limite) { let q = L[L.length - 1]; let ok = true; while (q[0] < limite.x) { const nx = [q[0] + 1, q[1]]; if (vis.has(nx.join())) { ok = false; break; } L.push(nx); vis.add(nx.join()); q = nx; } if (!ok || L.filter((z) => z[0] === limite.x).length < 2) continue; if (!L.some((z) => z[0] < limite.x - 1)) continue; }
+    // que no sea una línea recta sola
+    const xs = new Set(L.map((z) => z[0])), ys = new Set(L.map((z) => z[1])); if (xs.size < 2 || ys.size < 2) continue; return L;
+  } return null;
+}
+function mtGrilla(x, y, N, M, paso, o = {}) { let s = ""; if (o.cuadros) { for (let i = 0; i <= N; i++) s += `<line x1="${fx(x + i * paso)}" y1="${fx(y)}" x2="${fx(x + i * paso)}" y2="${fx(y + M * paso)}" stroke="#9AA6BA" stroke-width="1"/>`; for (let j = 0; j <= M; j++) s += `<line x1="${fx(x)}" y1="${fx(y + j * paso)}" x2="${fx(x + N * paso)}" y2="${fx(y + j * paso)}" stroke="#9AA6BA" stroke-width="1"/>`; return s; }
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) s += `<circle cx="${fx(x + i * paso)}" cy="${fx(y + j * paso)}" r="${[4, 3.4, 3][nk()]}" fill="${TINTA}"/>`; return s; }
+const mtLinea = (L, x, y, paso, col = TINTA, sw = 3.2) => `<polyline points="${L.map(([a, b]) => `${fx(x + a * paso)},${fx(y + b * paso)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`;
+function mtCopia() {
+  const c = nvCfg(), r = R(53), pares = c.n, rh = (Y1 - Y0) / pares; let act = "", sol = "";
+  for (let i = 0; i < pares; i++) {
+    const y = Y0 + rh * i, cy = y + rh / 2;
+    if (c.v === "espejo") {
+      const M = [4, 5, 6][nk()], N = M * 2 - 1, ax = M - 1, paso = Math.min((X1 - X0 - 60) / (N - 1), (rh - 40) / (M - 1), 62), gx = X0 + (X1 - X0 - paso * (N - 1)) / 2, gy = cy - (paso * (M - 1)) / 2;
+      const L = mtCamino(N, M, [4, 6, 8][nk()], nk() > 0, r, { x: ax }); if (!L) continue; const esp = L.map(([a, b]) => [2 * ax - a, b]);
+      const eje = `<line x1="${fx(gx + ax * paso)}" y1="${fx(gy - 18)}" x2="${fx(gx + ax * paso)}" y2="${fx(gy + paso * (M - 1) + 18)}" stroke="#D7263D" stroke-width="2" stroke-dasharray="7 5"/>`;
+      const base = mtFila(X0, y + 4, X1 - X0, rh - 8, i) + mtGrilla(gx, gy, N, M, paso) + eje + mtLinea(L, gx, gy, paso);
+      act += base; sol += mtLinea(esp, gx, gy, paso, "#D7263D", 3.2);
+    } else {
+      const N = [4, 5, 6][nk()] + (pares === 1 ? 1 : 0), w = (X1 - X0 - 50) / 2, paso = Math.min((w - 30) / (c.v === "cuadros" ? N : N - 1), (rh - 36) / (c.v === "cuadros" ? N : N - 1), 64), lado = paso * (c.v === "cuadros" ? N : N - 1), g1 = X0 + (w - lado) / 2, g2 = X0 + w + 50 + (w - lado) / 2, gy = cy - lado / 2;
+      act += mtFila(X0, y + 4, X1 - X0, rh - 8, i) + `<text x="${fx(g1 + lado / 2)}" y="${fx(gy - 10)}" font-size="10" font-weight="800" fill="#8A95A8" text-anchor="middle" ${J2B}>MODELO</text><text x="${fx(g2 + lado / 2)}" y="${fx(gy - 10)}" font-size="10" font-weight="800" fill="#8A95A8" text-anchor="middle" ${J2B}>TU DIBUJO</text>`;
+      act += `<path d="M${fx(X0 + w + 12)} ${fx(cy)}h24m-7 -7l7 7-7 7" fill="none" stroke="${VERDE}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+      if (c.v === "cuadros") {
+        const k = [5, 8, 12][nk()] + (pares === 1 ? 3 : 0), cel = new Set(); let p = [Math.floor(N / 2), Math.floor(N / 2)]; cel.add(p.join()); let g = 0; while (cel.size < Math.min(k, N * N - 2) && g++ < 400) { const C = [...cel].map((z) => z.split(",").map(Number))[Math.floor(r() * cel.size)], dd = [[1, 0], [-1, 0], [0, 1], [0, -1]][Math.floor(r() * 4)], q = [C[0] + dd[0], C[1] + dd[1]]; if (q[0] >= 0 && q[1] >= 0 && q[0] < N && q[1] < N) cel.add(q.join()); }
+        const col = ["#1E5BB8", "#D7263D", "#4AAE4F", "#F28C28"][i % 4], pinta = (gx) => [...cel].map((z) => { const [a, b] = z.split(",").map(Number); return `<rect x="${fx(gx + a * paso)}" y="${fx(gy + b * paso)}" width="${fx(paso)}" height="${fx(paso)}" fill="${col}"/>`; }).join("");
+        act += pinta(g1) + mtGrilla(g1, gy, N, N, paso, { cuadros: true }) + mtGrilla(g2, gy, N, N, paso, { cuadros: true }); sol += pinta(g2) + mtGrilla(g2, gy, N, N, paso, { cuadros: true });
+      } else {
+        const L = mtCamino(N, N, [4, 6, 9][nk()] + (pares === 1 ? 2 : 0), nk() > 0, r); if (!L) continue;
+        act += mtGrilla(g1, gy, N, N, paso) + mtLinea(L, g1, gy, paso) + mtPunto(g1 + L[0][0] * paso, gy + L[0][1] * paso, 5) + mtGrilla(g2, gy, N, N, paso) + mtPunto(g2 + L[0][0] * paso, gy + L[0][1] * paso, 5);
+        sol += mtLinea(L, g2, gy, paso, "#D7263D", 3.2);
+      }
+    }
+  }
+  if (!act) throw new Error("No se pudo armar la cuadrícula: probá con otra cantidad.");
+  const tit = { puntos: "Copiá el dibujo", cuadros: "Copiá los cuadraditos", espejo: "Completá la otra mitad" }[c.v];
+  return nvPag(tit, MT_CONS.copia[c.v], act, sol, "Así tiene que quedar cada dibujo.");
+}
+
+// ---------- registro en el Estudio de actividades ----------
+const GEN = { seguir: mtSeguir, grafismos: mtGrafismos, figuras: mtFiguras, recorte: mtRecorte, copia: mtCopia };
+Object.entries(MT_INFO).forEach(([k, I]) => {
+  NW_INFO[k] = I; NW_VAR[k] = MT_VAR[k]; NW_GEN[k] = GEN[k];
+  IS_J2[k] = [I[0], I[1], I[2]]; IS_TIPO_INFO[k] = [I[0], I[1], I[2]]; IS_TIPO_CAT[k] = I[3];
+  try { IS_ACT_N[k] = I[1]; IS_ORIENT_DEF[k] = "v"; IS_TXT_DEF[k] = false; NV_VAR[k] = MT_VAR[k]; } catch (e) {}
+});
+if (!IS_CATS.some((c) => c[0] === "motri")) { const i = IS_CATS.findIndex((c) => c[0] === "mate"); IS_CATS.splice(i >= 0 ? i : IS_CATS.length, 0, ["motri", "✏️ Grafomotricidad"]); }
+window.MT_INFO = MT_INFO;
+})();
+// el contador de actividades del menú
+try { const it = IS_NAV[0][1].find((x) => x[0] === "act"); if (it) it[3] = `${Object.keys(IS_TIPO_INFO).length} actividades: lengua, matemática, grafomotricidad, juegos, arte y más`; } catch (e) {}
+// textos del panel para estas actividades
+(() => { const LBL = (t, v) => ({ seguir: "Cantidad de líneas", grafismos: "Cantidad de renglones", figuras: v === "punzar" ? "Cantidad de figuras" : "Cantidad de filas", recorte: v === "figuras" ? "Cantidad de figuras" : "Cantidad de líneas", copia: "Dibujos para copiar" }[t]);
+  const _op = isJ2Opciones; isJ2Opciones = function () { const h = _op.apply(this, arguments), t = IS.tipo; if (!window.MT_INFO || !MT_INFO[t] || typeof h !== "string") return h; const c = (IS.nv || {})[t] || {}; return h.replace("Cantidad de dibujos</label>", `${LBL(t, c.v)}</label>`); };
+  const _r = isRender; isRender = function () { const x = _r.apply(this, arguments); try { const t = IS.tipo; if (window.MT_INFO && MT_INFO[t] && t !== "copia") document.querySelectorAll("#isDlg div").forEach((el) => { if (el.childElementCount <= 2 && /Sale en hoja/.test(el.textContent) && /con su página de soluciones/.test(el.innerHTML)) el.innerHTML = el.innerHTML.replace(", con su página de soluciones", t === "recorte" ? " y recortar" : " (sin hoja de soluciones: es para practicar)"); }); } catch (e) {} return x; };
+})();
+
 // ---------- (2) GENERADOR DE MENSAJES ----------
 let sampleFn=null, genBusy=false;
 function adForMat(m){ return autodm.find(a=>{ const x=matForAd(a); return x&&x.k===m.k; })||null; }
