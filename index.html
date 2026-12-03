@@ -29002,6 +29002,87 @@ try { const it = IS_NAV[0][1].find((x) => x[0] === "act"); if (it) it[3] = `${Ob
   const _r = isRender; isRender = function () { const x = _r.apply(this, arguments); try { const t = IS.tipo; if (window.MT_INFO && MT_INFO[t] && t !== "copia") document.querySelectorAll("#isDlg div").forEach((el) => { if (el.childElementCount <= 2 && /Sale en hoja/.test(el.textContent) && /con su página de soluciones/.test(el.innerHTML)) el.innerHTML = el.innerHTML.replace(", con su página de soluciones", t === "recorte" ? " y recortar" : " (sin hoja de soluciones: es para practicar)"); }); } catch (e) {} return x; };
 })();
 
+// =====================================================================
+// PACKS DE RECURSOS 2 · que el pack elegido funcione de verdad en cada actividad
+//  · palabra corta para las actividades de palabras ("Bandera argentina" → "bandera", "Martín Miguel de Güemes" → "Güemes")
+//  · usar cualquier pack guardado desde el paso "Tu pack", aunque sea de otra fecha
+// =====================================================================
+(() => {
+  try { const st = document.createElement("style"); st.textContent = `.pk2{margin:12px 0;text-align:left;width:100%}.pk2-h{display:grid;gap:2px;margin-bottom:8px}.pk2-h b{font-size:14px}.pk2-h small{color:var(--muted,#8A95A8);font-size:12px}.pk2-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}.pk2-p{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line,#2C3648);background:var(--surface,#161D2B);color:inherit;text-align:left;cursor:pointer;transition:border-color .15s,transform .12s}.pk2-p:hover{border-color:#8B5CF6;transform:translateY(-1px)}.pk2-i{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:44px;height:44px;flex:none;border-radius:9px;overflow:hidden;background:#fff}.pk2-i img{width:100%;height:100%;object-fit:contain}.pk2-t{display:grid;gap:1px;min-width:0;flex:1}.pk2-t b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk2-t small{font-size:11.5px;color:var(--muted,#8A95A8)}.pk2-p em{font-style:normal;font-size:12px;font-weight:800;color:#8B5CF6;flex:none}.pk2-otros{margin:10px 0;font-size:13px}.pk2-otros summary{cursor:pointer;font-weight:800;color:#8B5CF6}.pk2-nota{margin:8px 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,#8B5CF6 9%,transparent);font-size:12.5px;line-height:1.45}`; document.head.appendChild(st); } catch (e) {}
+  const ART = /^(el|la|los|las|un|una|unos|unas)\s+/i, MENOR = new Set(["de", "del", "y", "e", "la", "el", "los", "las", "en", "a", "al", "con"]);
+  const DIC = (() => { try { return new Set(String(NW_DIC).split(/\s+/).filter(Boolean).map((w) => fold(w))); } catch (e) { return new Set(); } })();
+  const may = (w) => /^[A-ZÁÉÍÓÚÜÑ]/.test(w);
+  // la palabra que usan las actividades de lengua (una sola, sin artículo; común en minúscula, propia con mayúscula)
+  const NOMBRES = new Set("jose juan manuel martin miguel mariano domingo bernardino cornelio mariquita remedios antonio francisco gregorio hipolito ana maria eva pedro cristobal nicolas juana manuela macacha guillermo esteban justo julio bartolome carlos luis gabriela alfonsina rosario fernando simon tomas vicente lola azucena".split(" "));
+  const PROPIOS = new Set("argentina salta jujuy tucuman cordoba mendoza buenos aires rosario parana misiones corrientes chaco formosa catamarca rioja sanjuan sanluis neuquen chubut tierra fuego malvinas patagonia andes america europa espana inglaterra peru chile bolivia uruguay paraguay brasil guemes belgrano sarmiento moreno saavedra castelli azurduy pueyrredon rivadavia urquiza roca peron colon cabildo french beruti".split(" "));
+  const ADJ = new Set(["primera", "primer", "gran", "nuevo", "nueva", "viejo", "vieja", "pequeno", "pequena", "grande"]);
+  function pkPalabra(n) {
+    let s = String(n || "").replace(/[_\-]+/g, " ").replace(/\.(png|jpe?g|webp)$/i, "").replace(/\s+/g, " ").trim(); if (!s) return s;
+    s = s.replace(ART, ""); const W = s.split(" ").filter(Boolean); if (!W.length) return s;
+    const sig = W.filter((w) => !MENOR.has(w.toLowerCase())), f = (w) => fold(w).replace(/[^a-z]/g, "");
+    const comun = (w) => w.toLocaleLowerCase("es"), propia = (w) => w.charAt(0).toLocaleUpperCase("es") + w.slice(1);
+    if (W.length === 1) { const w = W[0]; return PROPIOS.has(f(w)) || NOMBRES.has(f(w)) ? propia(w) : comun(w); }
+    if (PROPIOS.has(f(W[0]))) return propia(W[0]);
+    if (ADJ.has(f(W[0])) && W[1]) return comun(W[1]);
+    // nombre de persona: empieza con un nombre de pila → el apellido (o "San Martín")
+    if (NOMBRES.has(f(W[0])) && sig.length > 1) { const k = sig.length - 1; if (/^(San|Santa|Santo)$/i.test(sig[k - 1] || "")) return `${sig[k - 1]} ${sig[k]}`; return propia(sig[k]); }
+    // nombres propios conocidos dentro de la frase ("Casa de Tucumán" → casa; "Manuel Belgrano" ya se resolvió arriba)
+    if (sig.length > 1 && sig.every(may) && !DIC.has(f(W[0])) && PROPIOS.has(f(sig[sig.length - 1])) && !W.some((w) => MENOR.has(w.toLowerCase()))) return propia(sig[sig.length - 1]);
+    return comun(W[0]);
+  }
+  window.pkPalabra = pkPalabra;
+  // cada banco de un pack: nombre largo guardado en "nl" y la palabra corta en "n" (una sola vez; respeta lo que la docente editó)
+  function pkNormalizar(B) {
+    if (!B || !B.items || B._pk2) return B;
+    const rec = B.pack && RP.packs ? RP.packs.find((p) => p.id === B.pack) : null;
+    B.items.forEach((it, i) => { if (!it) return; const r = rec && rec.items && rec.items[i]; it.nl = it.nl || (r && r.n) || it.n; const w = r && r.w ? r.w : pkPalabra(it.nl); if (w) it.n = w; });
+    B.nombres = B.items.map((it) => it.n); B._pk2 = true; return B;
+  }
+  const _ban = isBanco;
+  isBanco = function () { const B = _ban.apply(this, arguments); try { if (B && B.pack) pkNormalizar(B); } catch (e) {} return B; };
+  // al guardar nombres, se conserva el nombre largo original y la palabra elegida
+  vfGuardarPack = function () { try { const B = isBanco(); if (!B.pack || !RP.packs) return; const p = RP.packs.find((x) => x.id === B.pack); if (!p) return;
+    p.items = B.items.map((it) => ({ n: it.nl || it.n, w: it.n, url: it.url })); rpIDB().then((db) => { const tx = db.transaction("pk", "readwrite"); tx.objectStore("pk").put(p); }).catch(() => {}); } catch (e) {} };
+  // cuando se activa un pack, el banco nuevo se vuelve a normalizar
+  const _act = rpActivar;
+  rpActivar = async function (p) { const B = await _act.apply(this, arguments); try { if (B) { B._pk2 = false; pkNormalizar(B); } } catch (e) {} IS.j2Ver = 0; return B; };
+
+  // ---------- paso "Tu pack": usar cualquier pack guardado ----------
+  const fecha = (t) => new Date(t).toLocaleDateString("es-AR", { day: "numeric", month: "short" });
+  function pkLista(excluir) {
+    const P = (RP.packs || []).filter((p) => p.id !== excluir); if (!P.length) return "";
+    return `<div class="pk2"><div class="pk2-h"><b>📦 Tus packs guardados</b><small>Tocá uno para usarlo en esta actividad${IS.tipo && IS_TIPO_INFO[IS.tipo] ? ` (${esc(IS_TIPO_INFO[IS.tipo][1])})` : ""}</small></div>
+      <div class="pk2-l">${P.slice(0, 12).map((p) => `<button type="button" class="pk2-p" data-pk2usar="${esc(p.id)}"><span class="pk2-i">${p.items.slice(0, 4).map((x) => `<img src="${x.url}" alt="">`).join("")}</span><span class="pk2-t"><b>${typeof mzIcon === "function" ? mzIcon(p.tema) || "📌" : "📌"} ${esc(p.temaN)}</b><small>${p.items.length} dibujos · ${esc(fecha(p.at))}</small></span><em>Usar →</em></button>`).join("")}</div></div>`;
+  }
+  const _card = elPackCard;
+  elPackCard = function () {
+    let h = _card.apply(this, arguments); const B = isBanco(), n = (B.items || []).length;
+    if (!n) { const L = pkLista(); if (L) h = h.replace(/(<div class="el-vb">)/, `${L}$1`).replace("<b>Esta actividad usa los dibujos de tu pack</b>", "<b>Elegí el pack para esta actividad</b>"); return h; }
+    const otros = (RP.packs || []).filter((p) => p.id !== B.pack && p.tema !== IS.tema);
+    if (otros.length) h = h.replace(/(<div class="el-vb">)/, `<details class="pk2-otros"><summary>Usar un pack de otra fecha (${otros.length})</summary>${pkLista(B.pack)}</details>$1`);
+    return h;
+  };
+  async function pkUsar(id) {
+    const p = (RP.packs || []).find((x) => x.id === id); if (!p) return;
+    const tipo = IS.tipo, paso = IS.paso; toast(`Cargando el pack de ${p.temaN}…`);
+    if (p.tema !== IS.tema) { IS.tema = p.tema; IS.esc = null; }
+    try { await rpActivar(p); } catch (e) { toast("No se pudo abrir el pack. Probá de nuevo.", "warn"); return; }
+    IS.tipo = tipo; RP.usado = true; IS.paso = Math.max(4, paso || 4); IS.j2Ver = 0; IS.j2Err = "";
+    const B = isBanco(); toast(`✓ Usando ${B.items.length} dibujos del pack de ${p.temaN}`, "ok"); isRender();
+  }
+  document.addEventListener("click", (e) => { const d = $("#isDlg"); if (!d || !d.contains(e.target)) return; const b = e.target.closest("[data-pk2usar]"); if (!b) return; e.stopPropagation(); e.preventDefault(); pkUsar(b.dataset.pk2usar); }, true);
+
+  // ---------- grilla de elementos: mostrar el nombre largo original ----------
+  const _gr = elGrilla;
+  elGrilla = function () { let h = _gr.apply(this, arguments); try { const B = isBanco(); (B.items || []).forEach((it, i) => { if (it.nl && it.nl !== it.n) h = h.replace(`aria-label="Nombre del dibujo ${i + 1}"`, `aria-label="Nombre del dibujo ${i + 1}" data-pk2nl="${esc(it.nl)}"`); }); if ((B.items || []).some((it) => it.nl && it.nl !== it.n)) h = h.replace('<div class="el-f">', '<div class="pk2-nota">💡 Para las actividades de palabras uso una sola palabra por dibujo (por ejemplo, <b>Bandera argentina → bandera</b>). Si querés otra, escribila debajo del dibujo.</div><div class="el-f">'); } catch (e) {} return h; };
+  // tooltip con el nombre completo
+  document.addEventListener("mouseover", (e) => { const i = e.target.closest && e.target.closest("[data-pk2nl]"); if (i && !i.title.startsWith("Nombre completo")) i.title = `Nombre completo: ${i.dataset.pk2nl}. ${i.title || ""}`; });
+
+  // ---------- Packs de recursos: al tocar una actividad, que el pack quede activo y se vea ----------
+  document.addEventListener("click", async (e) => { const d = $("#isDlg"); if (!d || !d.contains(e.target) || IS.tab !== "pack") return; const b = e.target.closest("[data-rpact]"); if (!b) return;
+    const B = RP.listo[IS.tema]; if (B) { IS.bancos = IS.bancos || {}; IS.bancos[IS.tema] = B; B._pk2 = false; pkNormalizar(B); } IS.j2Ver = 0; IS.j2Err = ""; }, true);
+})();
+
 // ---------- (2) GENERADOR DE MENSAJES ----------
 let sampleFn=null, genBusy=false;
 function adForMat(m){ return autodm.find(a=>{ const x=matForAd(a); return x&&x.k===m.k; })||null; }
