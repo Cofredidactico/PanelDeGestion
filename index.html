@@ -30420,6 +30420,101 @@ const SC2_EFES = [
       ["antesyhoy", "Soberanía en 1845 y hoy", "Compará cómo se defendía la soberanía en 1845 y cómo se defiende hoy.", ["Tema|1845|Hoy", "Los ríos||", "El mar y las islas||", "La comunicación entre países||", "Los recursos naturales||"], "Unir imágenes de antes y de hoy.", "Cambios y continuidades", "Ciencias Sociales", 35]
     ] }
 ];
+// ---------- más formatos, más actividades y nuevas efemérides ----------
+Object.assign(SC2_FORMATOS, {
+  video: ["🎬", "Guion de video corto", "redes", "Planificar un reel o video de 30 segundos escena por escena."],
+  historieta: ["💭", "Historieta para completar", "escritura", "Viñetas con globos de diálogo para completar o crear."],
+  bingo: ["🔢", "Bingo temático", "juego", "Un cartón con palabras clave para jugar en grupo mientras se repasa."],
+  infografia: ["🧩", "Infografía para completar", "critico", "Organizar la información clave en bloques visuales."]
+});
+const SC2_MAS = {
+  memoria: [
+    ["infografia", "¿Qué es la democracia?", "Completá la infografía con lo que aprendiste: qué es la democracia, qué derechos tenemos y cómo participamos.", ["Título|La democracia es…", "Votar|¿Quiénes votan y para qué?", "Derechos|Tres derechos que tenemos:", "Participar|¿Cómo participamos en la escuela?", "Recordar|¿Por qué el 24 de marzo es un día para la memoria?"], "Completar cada bloque eligiendo una imagen y una palabra de un banco (votar · opinar · elegir · respetar · recordar).", "Síntesis y organización de ideas", "Formación Ética y Ciudadana", 40],
+    ["video", "Un video para cuidar la democracia", "Planificá un video de 30 segundos para las redes de la escuela que explique por qué es importante vivir en democracia. Escribí qué se ve y qué se dice en cada escena.", ["Escena 1 (0-5 s)|Imagen de chicos votando en el aula. Texto: “¿Sabías que…?”", "Escena 2 (5-15 s)|…", "Escena 3 (15-25 s)|…", "Escena 4 (25-30 s)|Mensaje final: …"], "Dibujar tres escenas en un guion gráfico y elegir la frase final entre tres opciones.", "Producción multimedia y argumentación", "Prácticas del Lenguaje", 45],
+    ["bingo", "Bingo de la democracia", "Jueguen al bingo: la docente lee una definición y ustedes marcan la palabra que corresponde. Gana quien complete una línea y explique las palabras marcadas.", ["Voto", "Derechos", "Constitución", "Libertad", "Memoria", "Identidad", "Justicia", "Elecciones", "Participación"], "Cartón con imágenes además de las palabras; la definición se lee dos veces y se muestra el dibujo.", "Vocabulario específico", "Formación Ética y Ciudadana", 30]
+  ],
+  malvinas: [
+    ["infografia", "Las islas Malvinas en una infografía", "Investigá y completá la infografía de las islas: ubicación, islas principales, capital, clima y fauna.", ["Título|Islas Malvinas", "Ubicación|Mar Argentino, a unos 500 km de la costa patagónica", "Islas principales|…", "Capital|…", "Clima|…", "Fauna|…"], "Pegar imágenes en cada bloque (mapa, pingüino, bandera) y escribir una palabra.", "Búsqueda y organización de información", "Ciencias Sociales", 45],
+    ["bingo", "Bingo de la fauna malvinense", "La docente describe un animal o una planta de las islas y ustedes marcan su nombre en el cartón.", ["Pingüino papúa", "Albatros", "Lobo marino", "Elefante marino", "Cormorán", "Delfín", "Ballena", "Cachiyuyo", "Pingüino rey"], "Cartón con fotos de cada animal; la descripción se acompaña con un sonido o imagen.", "Vocabulario de Ciencias Naturales", "Ciencias Naturales", 30],
+    ["video", "Reel homenaje a los veteranos", "Planificá un video corto y respetuoso para homenajear a los veteranos de Malvinas en el acto de la escuela.", ["Escena 1 (0-5 s)|Mapa de las islas con la bandera argentina", "Escena 2 (5-15 s)|…", "Escena 3 (15-25 s)|…", "Escena 4 (25-30 s)|Frase final de homenaje: …"], "Elegir tres imágenes de un banco y ordenarlas; escribir una palabra de agradecimiento.", "Producción multimedia con propósito", "Prácticas del Lenguaje", 45]
+  ],
+  mayo: [
+    ["historieta", "El 22 de mayo en el Cabildo", "Completá los globos de la historieta del Cabildo Abierto del 22 de mayo de 1810.", ["Viñeta 1|Un vecino: ¡Me llegó la invitación al Cabildo Abierto!", "Viñeta 2|Un funcionario español: …", "Viñeta 3|Juan José Castelli: …", "Viñeta 4|El pueblo en la plaza: ¡El pueblo quiere saber de qué se trata!"], "Elegir el texto de cada globo entre dos opciones con imagen.", "Narración y empatía histórica", "Prácticas del Lenguaje", 40],
+    ["video", "Noticiero de 1810", "Armen el guion de un noticiero de televisión, como si existiera en mayo de 1810, que cuente lo que pasó en la Semana de Mayo. Pueden grabarlo con el celular.", ["Escena 1 (0-10 s)|Presentador: “Buenas noches, estamos en vivo desde la Plaza de la Victoria…”", "Escena 2 (10-20 s)|Movilero entrevista a un vecino: …", "Escena 3 (20-30 s)|Últimas noticias: …", "Escena 4 (30-40 s)|Cierre: …"], "Hacer de vecino entrevistado respondiendo una pregunta con una tarjeta de ayuda.", "Oralidad y escritura de guiones", "Prácticas del Lenguaje", 60],
+    ["bingo", "Bingo de Mayo", "La docente lee pistas y ustedes marcan la palabra en el cartón. ¡Línea y bingo!", ["Cabildo", "Virrey", "Primera Junta", "Saavedra", "Moreno", "Cabildo Abierto", "Napoleón", "Patricios", "Semana de Mayo"], "Cartón con imágenes además de palabras.", "Repaso de vocabulario histórico", "Ciencias Sociales", 30]
+  ],
+  guemes: [
+    ["video", "Reel de los Gauchos Infernales", "Planificá un reel de 30 segundos que presente a los Gauchos Infernales: quiénes eran, cómo luchaban y por qué los recordamos.", ["Escena 1 (0-5 s)|Cerros salteños al amanecer. Texto: “Ellos defendieron el norte”", "Escena 2 (5-15 s)|…", "Escena 3 (15-25 s)|…", "Escena 4 (25-30 s)|Cierre: …"], "Ordenar tres imágenes y elegir el texto de cierre.", "Síntesis y producción multimedia", "Ciencias Sociales", 45],
+    ["historieta", "Macacha, la espía de Salta", "Completá la historieta: Macacha consigue información sobre el enemigo y se la lleva a su hermano.", ["Viñeta 1|Macacha: Escuché que los realistas…", "Viñeta 2|Una vecina: …", "Viñeta 3|Macacha a caballo: …", "Viñeta 4|Güemes: ¡Gracias, hermana! …"], "Elegir el texto de cada globo entre dos opciones.", "Narración y perspectiva de género", "Prácticas del Lenguaje", 40],
+    ["bingo", "Bingo gaucho del norte", "Jueguen al bingo con las palabras de la Guerra Gaucha.", ["Güemes", "Salta", "Poncho", "Guerrilla", "Macacha", "Realistas", "Caballo", "Cerros", "Gauchos"], "Cartón con imágenes.", "Repaso de vocabulario", "Ciencias Sociales", 30]
+  ],
+  bandera: [
+    ["historieta", "Así nació la bandera", "Completá la historieta del 27 de febrero de 1812 a orillas del Paraná.", ["Viñeta 1|Belgrano: Necesitamos un símbolo propio para nuestras tropas.", "Viñeta 2|Un soldado: …", "Viñeta 3|Belgrano izando la bandera: …", "Viñeta 4|Carta del gobierno: …"], "Elegir el texto de cada globo entre dos opciones.", "Narración histórica", "Prácticas del Lenguaje", 40],
+    ["infografia", "Nuestros símbolos patrios", "Completá la infografía de los símbolos patrios: qué son, cuándo se crearon y qué representan.", ["Título|Símbolos patrios", "Bandera|Creada por Belgrano en 1812", "Escarapela|…", "Himno Nacional|…", "Escudo|…"], "Pegar la imagen de cada símbolo y unirla con su nombre.", "Organización de información", "Ciencias Sociales", 40],
+    ["bingo", "Bingo de los símbolos patrios", "Marcá en el cartón la palabra que corresponde a cada pista.", ["Bandera", "Escarapela", "Himno", "Escudo", "Belgrano", "Rosario", "Celeste", "Sol de Mayo", "Paraná"], "Cartón con imágenes.", "Repaso de vocabulario", "Ciencias Sociales", 30]
+  ],
+  independencia: [
+    ["historieta", "El largo viaje de un diputado", "Completá la historieta del viaje de un diputado hasta Tucumán en 1816.", ["Viñeta 1|Diputado: Mañana salgo en carreta hacia Tucumán.", "Viñeta 2|En el camino: …", "Viñeta 3|Al llegar a la casa: …", "Viñeta 4|9 de julio: …"], "Elegir el texto de cada globo entre dos opciones.", "Narración y ubicación espacial", "Prácticas del Lenguaje", 40],
+    ["infografia", "El Congreso de Tucumán en datos", "Completá la infografía con los datos clave del Congreso de Tucumán.", ["Título|Congreso de Tucumán", "Cuándo empezó|24 de marzo de 1816", "Dónde|…", "Quién lo presidía el 9 de julio|…", "Qué declaró|…", "En qué idiomas se difundió el acta|…"], "Unir cada pregunta con su respuesta en tarjetas con imágenes.", "Selección de información", "Ciencias Sociales", 40],
+    ["video", "Noticiero: ¡somos independientes!", "Armen el guion de un noticiero que transmite en vivo desde Tucumán el 9 de julio de 1816.", ["Escena 1 (0-10 s)|Presentadora: “Atención, noticia de último momento…”", "Escena 2 (10-20 s)|Entrevista a un diputado: …", "Escena 3 (20-30 s)|Festejos en la calle: …", "Escena 4 (30-40 s)|Cierre: …"], "Hacer de vecino que festeja diciendo una frase con tarjeta de ayuda.", "Oralidad y escritura de guiones", "Prácticas del Lenguaje", 60]
+  ],
+  sanmartin: [
+    ["historieta", "El Cruce de los Andes", "Completá la historieta del Cruce de los Andes en enero de 1817.", ["Viñeta 1|San Martín: Mañana empezamos el cruce.", "Viñeta 2|Un soldado, a más de 4.000 metros: …", "Viñeta 3|Fray Luis Beltrán: …", "Viñeta 4|En Chile: …"], "Elegir el texto de cada globo entre dos opciones.", "Narración histórica", "Prácticas del Lenguaje", 40],
+    ["infografia", "Las campañas libertadoras", "Completá la infografía con las tres etapas de las campañas de San Martín.", ["Título|San Martín, el Libertador", "Argentina|Granaderos y batalla de San Lorenzo (1813)", "Chile|…", "Perú|…", "Su legado|…"], "Pintar los tres países en el mapa y unir cada uno con su imagen.", "Organización de información y mapas", "Ciencias Sociales", 45],
+    ["bingo", "Bingo sanmartiniano", "Marcá en el cartón la palabra de cada pista.", ["Granaderos", "Yapeyú", "Los Andes", "Mendoza", "Chacabuco", "Maipú", "Merceditas", "Mulas", "Libertador"], "Cartón con imágenes.", "Repaso de vocabulario", "Ciencias Sociales", 30]
+  ],
+  sarmiento: [
+    ["infografia", "Sarmiento en cinco datos", "Completá la infografía sobre la vida de Sarmiento.", ["Título|Domingo Faustino Sarmiento", "Nació|San Juan, 1811", "Fue maestro|…", "Fue presidente|…", "Lo recordamos porque…|"], "Unir cada dato con una imagen.", "Síntesis biográfica", "Ciencias Sociales", 40],
+    ["video", "Un día en la escuela de 1870", "Planificá un video corto que muestre cómo era un día de clases en la época de Sarmiento.", ["Escena 1 (0-5 s)|Campana de la escuela. Texto: “Año 1870”", "Escena 2 (5-15 s)|…", "Escena 3 (15-25 s)|…", "Escena 4 (25-30 s)|Comparación con hoy: …"], "Elegir tres imágenes de útiles antiguos y ordenarlas.", "Producción multimedia", "Prácticas del Lenguaje", 45],
+    ["bingo", "Bingo escolar", "Marcá en el cartón la palabra que corresponde a cada pista.", ["Maestro", "Escuela", "Libro", "Biblioteca", "Censo", "San Juan", "Presidente", "Pizarra", "Tintero"], "Cartón con imágenes.", "Repaso de vocabulario", "Ciencias Sociales", 30]
+  ],
+  diversidad: [
+    ["historieta", "La leyenda de la yerba mate", "Leé la leyenda guaraní de la yerba mate y contala en una historieta de cuatro viñetas.", ["Viñeta 1|Narrador: Hace mucho tiempo, en la selva…", "Viñeta 2|…", "Viñeta 3|…", "Viñeta 4|Narrador: Y así nació la yerba mate."], "Ordenar cuatro imágenes de la leyenda y escribir una palabra en cada una.", "Comprensión y renarración", "Prácticas del Lenguaje", 45],
+    ["bingo", "Bingo de palabras originarias", "La docente dice una palabra y ustedes buscan en el cartón la que viene de una lengua originaria.", ["Choclo", "Palta", "Cancha", "Yaguareté", "Ananá", "Poroto", "Pampa", "Puma", "Mate"], "Cartón con imágenes.", "Reflexión sobre el lenguaje", "Prácticas del Lenguaje", 30],
+    ["infografia", "Un pueblo originario en una infografía", "Elegí un pueblo originario de la Argentina y armá su infografía.", ["Título|Pueblo…", "Dónde vive|…", "Lengua|…", "Vivienda y comidas|…", "Arte y música|…", "Hoy|…"], "Completar con imágenes para recortar y una palabra por bloque.", "Investigación y diversidad cultural", "Ciencias Sociales", 45]
+  ],
+  tradicion: [
+    ["historieta", "Martín Fierro en viñetas", "Elegí un momento del Martín Fierro y contalo en una historieta de cuatro viñetas.", ["Viñeta 1|Martín Fierro: Aquí me pongo a cantar…", "Viñeta 2|…", "Viñeta 3|…", "Viñeta 4|…"], "Completar globos con palabras para elegir.", "Lectura literaria y renarración", "Prácticas del Lenguaje", 45],
+    ["video", "Reel: cómo se ceba un mate", "Planificá un reel que enseñe paso a paso cómo se ceba un mate, como lo haría un gaucho.", ["Escena 1 (0-5 s)|Pava, mate y yerba sobre la mesa", "Escena 2 (5-15 s)|…", "Escena 3 (15-25 s)|…", "Escena 4 (25-30 s)|Consejo final: …"], "Ordenar cuatro fotos de los pasos.", "Texto instructivo", "Prácticas del Lenguaje", 40],
+    ["bingo", "Bingo de la tradición", "Marcá la palabra que corresponde a cada pista.", ["Gaucho", "Poncho", "Mate", "Payada", "Pulpería", "Boleadoras", "Chacarera", "Facón", "Guitarra"], "Cartón con imágenes.", "Repaso de vocabulario", "Ciencias Sociales", 30]
+  ],
+  soberania: [
+    ["historieta", "Las cadenas del Paraná", "Completá la historieta de la Vuelta de Obligado.", ["Viñeta 1|Mansilla: Crucemos el río con cadenas.", "Viñeta 2|Un vigía: …", "Viñeta 3|Un marinero europeo: …", "Viñeta 4|…"], "Elegir el texto de cada globo entre dos opciones.", "Narración histórica", "Prácticas del Lenguaje", 40],
+    ["infografia", "La Vuelta de Obligado en datos", "Completá la infografía de la batalla.", ["Título|Vuelta de Obligado", "Fecha|20 de noviembre de 1845", "Lugar|…", "Quiénes se enfrentaron|…", "Qué hicieron los defensores|…", "Por qué la recordamos|…"], "Unir cada pregunta con su respuesta.", "Selección de información", "Ciencias Sociales", 40],
+    ["bingo", "Bingo de la soberanía", "Marcá la palabra que corresponde a cada pista.", ["Soberanía", "Paraná", "Cadenas", "Mansilla", "Flota", "Barranca", "Río", "Recursos", "Defensa"], "Cartón con imágenes.", "Repaso de vocabulario", "Ciencias Sociales", 30]
+  ]
+};
+Object.entries(SC2_MAS).forEach(([id, L]) => { const ef = SC2_EFES.find((x) => x.id === id); if (ef) ef.acts.push(...L); });
+SC2_EFES.push(
+  { id: "mujer", fecha: "03-08", dia: "8 de marzo", nombre: "Día Internacional de la Mujer", ic: "💜", col: "#8E44AD",
+    acts: [
+      ["cartas_col", "Mujeres que hicieron historia", "Armá cartas de mujeres argentinas que se animaron a cambiar su época. Investigá qué hizo cada una y justificá cada puntaje.", ["Juana Azurduy|Luchó por la independencia", "María Remedios del Valle|Capitana del Ejército del Norte", "Cecilia Grierson|Primera médica del país (1889)", "Julieta Lanteri|Votó en 1911, antes de que fuera ley", "Alfonsina Storni|Poeta y maestra"], "Completar tres cartas con imagen, nombre y una palabra clave.", "Investigación y perspectiva de género", "Ciencias Sociales", 45],
+      ["post", "Cecilia Grierson se recibe de médica", "En 1889 Cecilia Grierson se convirtió en la primera médica de la Argentina. Respondé los comentarios de su publicación como si fueras ella.", ["@cecilia_grierson|¡Hoy me recibí de médica! Soy la primera mujer del país en lograrlo 🩺", "Un profesor|Nunca pensé que una mujer terminaría la carrera.", "Una alumna|¡Yo también quiero ser médica!", "Su mamá|Estoy muy orgullosa de vos.", "Un vecino|¿Fue difícil estudiar?"], "Unir cada comentario con la respuesta correcta entre opciones ya escritas.", "Producción escrita y empatía histórica", "Ciencias Sociales", 35],
+      ["encuesta", "¿Hay juegos solo para nenas o solo para nenes?", "Votá en la historia y justificá con ejemplos. Después, armen entre todos una lista de juegos, colores y trabajos que son para cualquier persona.", ["Pregunta: ¿Hay juegos o trabajos solo para varones o solo para mujeres?", "Opción A: Sí", "Opción B: No, son para cualquier persona", "Mi argumento y un ejemplo:"], "Votar con una ficha y elegir un ejemplo entre tarjetas con imágenes.", "Reflexión sobre estereotipos", "Formación Ética y Ciudadana", 30],
+      ["antesyhoy", "Derechos de las mujeres: antes y hoy", "Compará qué podían hacer las mujeres hace más de 100 años y qué pueden hacer hoy.", ["Derecho|Hace más de 100 años|Hoy", "Votar en las elecciones nacionales (desde 1951)||", "Estudiar en la universidad||", "Trabajar en cualquier profesión||", "Ser gobernantes||"], "Unir imágenes de antes y de hoy con flechas.", "Cambios y continuidades", "Ciencias Sociales", 35],
+      ["historieta", "Julieta Lanteri va a votar", "En 1911, Julieta Lanteri logró votar en una elección de la ciudad de Buenos Aires, cuando casi ninguna mujer podía hacerlo. Completá la historieta.", ["Viñeta 1|Julieta: Revisé la ley y no dice que las mujeres no podamos votar.", "Viñeta 2|Un funcionario: …", "Viñeta 3|Julieta en la urna: …", "Viñeta 4|Las mujeres de hoy: …"], "Elegir el texto de cada globo entre dos opciones.", "Narración y ciudadanía", "Prácticas del Lenguaje", 40],
+      ["entrevista", "Entrevista a una mujer de mi familia", "Entrevistá a una mujer de tu familia o de tu barrio sobre su trabajo, sus estudios y sus sueños. Escribí una breve biografía con lo que te contó.", ["¿A qué te dedicás?", "¿Qué te gustaba de chica?", "¿Qué cosas no podían hacer las mujeres cuando eras chica?", "¿Qué le dirías a una nena de hoy?", "Mi pregunta:"], "Hacer dos preguntas y dibujar a la persona entrevistada en su trabajo.", "Historia oral y biografía", "Prácticas del Lenguaje", 45]
+    ] },
+  { id: "tierra", fecha: "04-22", dia: "22 de abril", nombre: "Día de la Tierra", ic: "🌍", col: "#27AE60",
+    acts: [
+      ["post", "El planeta Tierra publica", "La Tierra publicó una foto y le comentaron un árbol, un río, una abeja y un pingüino. Respondé cada comentario como si fueras la Tierra, con consejos para cuidarlos.", ["@planeta_tierra|Hoy es mi día 🌍 ¿Qué van a hacer para cuidarme?", "Un árbol|Cada vez quedan menos de mis hermanos en el bosque.", "Un río|Me llegan muchas botellas de plástico.", "Una abeja|Sin flores no puedo hacer mi trabajo.", "Un pingüino|El hielo donde vivo se está derritiendo."], "Unir cada comentario con un consejo ilustrado.", "Ciencias Naturales y argumentación", "Ciencias Naturales", 35],
+      ["calculo", "¿Cuánta basura generamos?", "En la Argentina cada persona genera alrededor de 1 kg de residuos por día (dato aproximado). Resolvé y después registren durante una semana la basura del aula.", ["¿Cuántos kg genera una persona en una semana?", "¿Y en un año?", "¿Cuántos kg generaría todo el grado en un año?", "Registro del aula: lunes ___ martes ___ miércoles ___ jueves ___ viernes ___", "Gráfico de barras con los datos del aula"], "Resolver con calculadora la primera pregunta y completar el gráfico pegando cuadraditos.", "Operaciones y estadística", "Matemática", 50],
+      ["infografia", "Las 3R: reducir, reutilizar, reciclar", "Armá una infografía con ejemplos de cómo aplicar las 3R en tu casa y en la escuela.", ["Título|Las 3R para cuidar la Tierra", "Reducir|…", "Reutilizar|…", "Reciclar|…", "Mi compromiso|…"], "Clasificar imágenes de objetos en las tres columnas.", "Organización de información", "Ciencias Naturales", 40],
+      ["bingo", "Bingo ecológico", "La docente lee pistas sobre el ambiente y ustedes marcan la palabra en el cartón.", ["Reciclar", "Compost", "Agua", "Energía solar", "Árbol", "Plástico", "Biodiversidad", "Abeja", "Reutilizar"], "Cartón con imágenes.", "Vocabulario de Ciencias Naturales", "Ciencias Naturales", 30],
+      ["video", "Un video para cuidar el agua", "Planificá un video de 30 segundos para la campaña de la escuela: “Cuidemos el agua”.", ["Escena 1 (0-5 s)|Una canilla abierta. Texto: “¿Sabías que…?”", "Escena 2 (5-15 s)|…", "Escena 3 (15-25 s)|…", "Escena 4 (25-30 s)|Mensaje final: …"], "Dibujar tres escenas y elegir la frase final.", "Producción multimedia con propósito", "Ciencias Naturales", 45],
+      ["gps", "El viaje de una botella", "Escribí las indicaciones de GPS del viaje de una botella de plástico desde el tacho de reciclables de tu escuela hasta convertirse en un objeto nuevo.", ["📍 Partida: tacho de reciclables de la escuela", "➡️ Suba al camión de recolección diferenciada…", "⚠️ Atención: separar la tapa y aplastar la botella", "🏭 Planta de reciclado: …", "🏁 Llegada: un objeto nuevo hecho con plástico reciclado"], "Ordenar cinco imágenes del recorrido con flechas.", "Secuencias y procesos", "Ciencias Naturales", 35]
+    ] },
+  { id: "folklore", fecha: "08-22", dia: "22 de agosto", nombre: "Día del Folklore", ic: "🪘", col: "#C0392B",
+    acts: [
+      ["playlist", "La peña del grado", "Armá la playlist de una peña folklórica con instrumentos y ritmos de distintas regiones del país.", ["🎵 Bombo legüero (Santiago del Estero):", "🎵 Charango (Puna y Quebrada):", "🎵 Acordeón del chamamé (Litoral):", "🎵 Guitarra criolla (en todo el país):", "Mi favorito y por qué:"], "Escuchar y unir cada sonido con la imagen del instrumento.", "Apreciación musical", "Educación Artística", 40],
+      ["historieta", "Una leyenda de mi región", "Elegí una leyenda del folklore argentino (el Pombero, la Luz Mala, el Yasí Yateré u otra de tu región) y contala en cuatro viñetas.", ["Viñeta 1|Narrador: Dicen que en las noches…", "Viñeta 2|…", "Viñeta 3|…", "Viñeta 4|…"], "Ordenar imágenes de una leyenda contada por la docente.", "Renarración de relatos tradicionales", "Prácticas del Lenguaje", 45],
+      ["ysi", "Inventá tu propia leyenda", "Las leyendas explican el origen de cosas de la naturaleza. Inventá una leyenda que cuente el origen de algo de tu lugar: un río, un cerro, una flor o un animal.", ["¿Qué vas a explicar?", "Personajes:", "Había una vez…", "Un día…", "Y desde entonces…"], "Completar una plantilla de leyenda con imágenes para elegir.", "Escritura creativa", "Prácticas del Lenguaje", 50],
+      ["antesyhoy", "Juegos de antes y de hoy", "Preguntá en tu casa a qué jugaban de chicos y compará con los juegos de hoy.", ["Juego|Cómo se jugaba antes|¿Se juega hoy?", "Payana||", "Rayuela||", "Trompo||", "Balero||"], "Probar en el patio dos juegos tradicionales y pegar su foto.", "Patrimonio cultural", "Ciencias Sociales", 40],
+      ["cartas", "Coplas para un amigo", "Las coplas son poemas populares de cuatro versos. Escribí dos coplas para un compañero o una compañera y regalaselas.", ["Copla 1:", "verso 1 ___", "verso 2 ___", "verso 3 ___", "verso 4 ___", "Copla 2:"], "Completar una copla con palabras que riman para elegir.", "Escritura poética", "Prácticas del Lenguaje", 35],
+      ["bingo", "Bingo del folklore", "Jueguen al bingo con palabras del folklore argentino.", ["Chacarera", "Zamba", "Bombo", "Copla", "Leyenda", "Empanada", "Poncho", "Pañuelo", "Peña"], "Cartón con imágenes.", "Repaso de vocabulario", "Educación Artística", 30]
+    ] }
+);
+SC2_EFES.sort((a, b) => a.fecha.localeCompare(b.fecha));
 // ---------- vista "Ideas 2.º ciclo" ----------
 (() => {
   const VID = "ideas2", q = (s, r) => (r || document).querySelector(s), qa = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -30433,7 +30528,12 @@ const SC2_EFES = [
     SC2_EFES.forEach((ef) => { const [m, d] = ef.fecha.split("-").map(Number); let f = new Date(y, m - 1, d); if (f < new Date(y, hoy.getMonth(), hoy.getDate())) f = new Date(y + 1, m - 1, d); const dd = Math.round((f - hoy) / 864e5); if (dd < bd) { bd = dd; best = ef; } });
     return { ef: best, dias: Math.max(0, bd) }; }
   const PX = proxima();
-  const S = { efe: PX.ef.id, grupo: "todos", q: "", sel: [], gen: {}, abierto: null, cargado: false };
+  const GC = { redes: "#E4405F", juego: "#F39C12", critico: "#8E5CF7", escritura: "#16A085", materias: "#2E86DE" };
+  const gcol = (f) => GC[SC2_FORMATOS[f][2]] || "#5a6680";
+  const AREAS = [...new Set(ALL.map((x) => x.area))].sort();
+  const JUGABLES = ["chat", "post", "encuesta", "cifrado", "escape", "fake", "bingo"];
+  const S = { efe: PX.ef.id, grupo: "todos", q: "", area: "", modo: "tarjetas", sel: [], gen: {}, abierto: null, cargado: false, jugar: false };
+  try { const mo = localStorage.getItem("cofre-ideas2-modo"); if (mo === "mapa" || mo === "tarjetas") S.modo = mo; } catch (er) {}
   try { const v = JSON.parse(localStorage.getItem("cofre-ideas2-efe") || "null"); if (v && SC2_EFES.some((x) => x.id === v)) S.efe = v; } catch (er) {}
 
   // ---------- guardado de la selección ----------
@@ -30592,6 +30692,141 @@ const SC2_EFES = [
 .i2-motor{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:16px;margin:0 0 14px;border:1px solid color-mix(in srgb,var(--v3y,#f5b53f) 45%,var(--line));background:linear-gradient(110deg,color-mix(in srgb,var(--v3y,#f5b53f) 16%,var(--surface)),var(--surface))}
 .i2-motor b{font-size:14px}.i2-motor span{flex:1;min-width:200px;font-size:13px;color:var(--muted)}
 @media (max-width:640px){.i2-stat{padding:5px 10px;font-size:11.5px}.i2-stat b{font-size:13px}.i2-hero h1{font-size:26px}.i2-igimg{aspect-ratio:16/9;font-size:44px}.i2-card h3{font-size:15px}.i2-band{padding:14px}.i2-band .i2-bi{font-size:34px}.i2-band h2{font-size:18px}.i2-db{padding:14px}.i2-clave{grid-template-columns:repeat(9,1fr)}.i2-dlg{width:100vw;max-height:100dvh;border-radius:18px 18px 0 0;margin:auto auto 0}.i2-din{max-height:100dvh}.i2-df .btn{flex:1 1 auto}.i2-ef{width:132px}}
+
+/* ===== v2 visual ===== */
+.i2-hero2{position:relative;overflow:hidden;border-radius:26px;padding:28px 28px 22px;margin:0 0 18px;border:1px solid color-mix(in srgb,var(--i2c) 35%,var(--line));background:radial-gradient(circle at 85% 10%,color-mix(in srgb,var(--v3y,#f5b53f) 28%,transparent),transparent 40%),radial-gradient(circle at 10% 100%,color-mix(in srgb,var(--v3p,#ec5d9a) 22%,transparent),transparent 45%),linear-gradient(130deg,color-mix(in srgb,var(--i2c) 34%,var(--surface)),var(--surface))}
+.i2-hero2-in{position:relative;z-index:1;max-width:860px}
+.i2-hero2 h1{margin:6px 0 8px;font-size:clamp(26px,3.4vw,38px);line-height:1.08;letter-spacing:-.01em}
+.i2-kick{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.i2-deco{position:absolute;inset:0;pointer-events:none}
+.i2-deco span{position:absolute;font-size:34px;opacity:.16;transform:rotate(calc(var(--i) * 17deg - 40deg));animation:i2flota 7s ease-in-out infinite;animation-delay:calc(var(--i) * -.6s)}
+@keyframes i2flota{50%{translate:0 -10px}}
+@media (prefers-reduced-motion:reduce){.i2-deco span{animation:none}}
+.i2-kpis{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.i2-kpis>div{display:grid;padding:10px 16px;border-radius:16px;background:color-mix(in srgb,var(--solid,#fff) 65%,transparent);border:1px solid var(--line);min-width:92px;backdrop-filter:blur(6px)}
+.i2-kpis b{font-size:22px;line-height:1.1}.i2-kpis small{font-size:11.5px;color:var(--muted);font-weight:700}
+.i2-kpis .px b{font-size:15px}
+.i2-hero2 .i2-acc{align-items:center}
+.i2-acc .btn.primary i,.i2-acc .btn i{font-style:normal}
+.i2-seg{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.i2-seg button{font:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:999px;border:0;background:transparent;color:inherit;cursor:pointer}
+.i2-seg button[aria-pressed=true]{background:var(--ink);color:var(--solid,#fff)}
+.i2-seg.sm button{padding:5px 10px;font-size:12px}
+.i2-dado{animation:i2dado .45s ease}
+@keyframes i2dado{30%{transform:rotate(-12deg) scale(1.08)}60%{transform:rotate(10deg) scale(1.05)}}
+.i2-railw{position:relative}
+.i2-rbtn{position:absolute;top:calc(50% - 26px);z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--solid,#fff);color:var(--ink);font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.i2-rbtn.izq{left:-6px}.i2-rbtn.der{right:-6px}.i2-rbtn[hidden]{display:none}
+.i2-ef{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,var(--surface)),var(--surface) 70%);border-top:4px solid var(--c)}
+.i2-ef .i2-ic{font-size:30px}
+.i2-band{flex-wrap:wrap}.i2-bt{flex:1;min-width:220px}
+.i2-mix{display:flex;gap:3px;min-width:220px;flex:0 1 340px;border-radius:999px;overflow:hidden}
+.i2-mix span,.i2-balb span{display:grid;place-items:center;min-width:34px;padding:5px 6px;font-size:11.5px;font-weight:900;color:#fff;background:var(--g);white-space:nowrap}
+.i2-chips{display:flex;gap:6px;flex-wrap:wrap}
+.i2-chip{border-left:4px solid var(--g,var(--line))}
+.i2-chip[aria-pressed=true]{background:var(--g,var(--ink));border-color:var(--g,var(--ink));color:#fff}
+.i2-chip[data-i2g="todos"][aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--solid,#fff)}
+.i2-sela{font:inherit;font-size:12.5px;font-weight:700;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;max-width:220px}
+.i2-card{padding:0;overflow:hidden;gap:0}
+.i2-thumb{position:relative;height:150px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 40%,#fff),color-mix(in srgb,var(--g) 30%,#fff));border-bottom:1px solid var(--line)}
+.i2-thumb-in{position:absolute;left:50%;top:14px;width:520px;transform:translateX(-50%) scale(.46);transform-origin:top center;pointer-events:none}
+.i2-thumb-in .i2-hoja{box-shadow:0 18px 40px rgba(0,0,0,.25);padding:20px}
+.i2-thumb::after{content:"";position:absolute;inset:auto 0 0;height:46px;background:linear-gradient(transparent,color-mix(in srgb,var(--c) 30%,#fff))}
+.i2-thumb-ic{position:absolute;left:12px;bottom:10px;z-index:1;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.2)}
+.i2-play{position:absolute;right:10px;bottom:12px;z-index:1;font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:999px;background:#1f2733;color:#fff}
+.i2-cb{display:grid;gap:7px;padding:12px 14px 14px}
+.i2-fmt2{font-size:11px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--g)}
+.i2-card h3{padding-right:0}
+.i2-card p{-webkit-line-clamp:2}
+.i2-tag.ok{color:var(--v3g,#2fc58d);border-color:color-mix(in srgb,var(--v3g,#2fc58d) 40%,transparent)}
+.i2-st{top:10px;right:10px;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.i2-fmt span{background:color-mix(in srgb,var(--g,var(--c)) 22%,transparent)}
+.i2-sech{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}.i2-sech h4{margin:0}
+/* mapa del año */
+.i2-maph{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 12px}.i2-maph h2{margin:0;flex:0 0 100%}.i2-maph p{margin:0;flex:1;min-width:240px}
+.i2-map{display:grid;gap:6px;overflow-x:auto;padding-bottom:6px}
+.i2-mr{display:grid;grid-template-columns:minmax(210px,1.6fr) repeat(5,minmax(64px,1fr)) 72px;gap:6px;min-width:680px;align-items:stretch}
+.i2-mh span{display:grid;justify-items:center;font-size:18px;font-weight:900;padding:6px 4px;border-bottom:3px solid var(--g,var(--line))}
+.i2-mh span small{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.15}
+.i2-mh span:first-child{justify-items:start;font-size:12px;color:var(--muted);align-content:end}
+.i2-mef{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;font:inherit;color:inherit;padding:8px 12px;border-radius:14px;border:1px solid var(--line);border-left:5px solid var(--c);background:var(--surface);cursor:pointer;position:relative}
+.i2-mef span{grid-row:span 2;font-size:24px}.i2-mef b{font-size:13px}.i2-mef small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.i2-mef em{position:absolute;top:6px;right:8px;font-style:normal;font-size:9.5px;font-weight:900;text-transform:uppercase;background:var(--v3y,#f5b53f);color:#1b1300;padding:1px 6px;border-radius:999px}
+.i2-mc{font:inherit;font-size:16px;font-weight:900;border-radius:12px;border:1px solid var(--line);cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--g) calc(var(--a) * 70%),var(--surface));transition:transform .12s}
+.i2-mc:not(:disabled):hover{transform:scale(1.06)}.i2-mc:disabled{cursor:default;color:var(--muted);opacity:.6}
+.i2-mt{display:grid;place-items:center;align-content:center;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}.i2-mt b{font-size:17px}.i2-mt small{font-size:10.5px;color:var(--muted)}
+/* nuevos formatos */
+.i2-sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.i2-sbf{display:grid;gap:4px;justify-items:center;text-align:center}
+.i2-sbp{position:relative;width:100%;max-width:130px;aspect-ratio:9/16;border-radius:14px;border:3px solid #1f2733;background:linear-gradient(170deg,color-mix(in srgb,var(--c) 25%,#fff),#fff);padding:22px 8px 8px;display:grid;align-content:center;gap:4px;font-size:12px;line-height:1.3}
+.i2-sbn{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:#1f2733;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center}
+.i2-sbf small{font-size:11px;font-weight:800;color:#6b665b}
+.i2-hq{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.i2-hqv{position:relative;border:3px solid #1f2733;border-radius:6px;background:#fff;min-height:150px;padding:8px;display:grid;align-content:start;gap:6px}
+.i2-hqv small{font-size:10.5px;font-weight:900;color:#6b665b;text-transform:uppercase}
+.i2-hqg{position:relative;background:#fff;border:2px solid #1f2733;border-radius:18px;padding:7px 10px;font-size:12.5px;line-height:1.3;margin-right:24px}
+.i2-hqg::after{content:"";position:absolute;left:22px;bottom:-9px;width:14px;height:14px;background:#fff;border-right:2px solid #1f2733;border-bottom:2px solid #1f2733;transform:rotate(45deg)}
+.i2-hqg b{display:block;font-size:11px;color:#9a5b14}
+.i2-hqd{position:absolute;right:8px;bottom:6px;font-size:28px;opacity:.75}
+.i2-bg{max-width:360px;margin:0 auto;border-radius:16px;overflow:hidden;border:3px solid var(--c);background:#fff}
+.i2-bgh{background:var(--c);color:#fff;text-align:center;font-weight:900;letter-spacing:.2em;padding:8px;font-size:13px}
+.i2-bgg{display:grid;grid-template-columns:repeat(3,1fr)}
+.i2-bgg>*{display:grid;place-items:center;min-height:64px;padding:6px;text-align:center;border:1px solid #e5dfd1;font-size:12.5px;font-weight:800;color:#1f2733;background:#fff;font-family:inherit}
+.i2-bgg.j button{cursor:pointer;transition:background .15s,transform .1s}.i2-bgg.j button:active{transform:scale(.95)}
+.i2-bgg.j button.on{background:color-mix(in srgb,var(--c) 30%,#fff);position:relative}
+.i2-bgg.j button.on::after{content:"";position:absolute;width:46px;height:46px;border-radius:50%;border:4px solid color-mix(in srgb,var(--c) 85%,#000);opacity:.55}
+.i2-inf{border-radius:16px;overflow:hidden;border:1px solid #ddd5c4;background:#fff}
+.i2-infh{background:var(--c);color:#fff;font-weight:900;font-size:16px;padding:10px 14px}
+.i2-infg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:10px}
+.i2-infb{display:grid;gap:4px;align-content:start;padding:10px;border-radius:12px;background:hsl(calc(var(--k) * 55 + 190) 70% 95%);border-top:4px solid hsl(calc(var(--k) * 55 + 190) 60% 50%);font-size:12.5px}
+.i2-infb b{font-size:12.5px}
+/* probar */
+.i2-juego{padding:16px;border-radius:16px;background:#fbfaf6;color:#1f2733;border:1px solid #e6e0d2;position:relative;overflow:hidden}
+.i2-jh{margin:0 0 12px;font-size:13.5px;font-weight:700;color:#5c5648}
+.i2-jacc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.i2-jres{font-weight:900;font-size:14px}.i2-jres.ok{color:#0f7a43;font-size:16px}
+.i2-cif .le input{width:28px;height:30px;border:0;border-bottom:2px solid #9aa3ad;background:#fff;text-align:center;font:inherit;font-weight:900;font-size:15px;text-transform:uppercase;color:#1f2733;border-radius:4px 4px 0 0}
+.i2-cif .le input:focus{outline:2px solid var(--c);outline-offset:1px}
+.i2-cif .le input.ok{background:#d7f5e3;border-color:#1f9a5a}.i2-cif .le input.mal{background:#fde0e0;border-color:#c43b3b}
+.i2-cand.j{transition:border-color .2s,background .2s}.i2-cand.abierto{border-color:#1f9a5a;background:#effbf3}
+.i2-cand.mal{animation:i2sac .4s}@keyframes i2sac{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.i2-cand{min-width:0}.i2-ci{display:flex;gap:6px;min-width:0}.i2-ci .btn{flex:none}.i2-ci input{flex:1;min-width:0;width:100%;border:1.5px solid #cfc6b3;border-radius:8px;padding:6px 8px;font:inherit;background:#fff;color:#1f2733}
+.i2-cofre{margin-top:12px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#fff;border:2px dashed #cfc6b3;font-size:14px}
+.i2-cofre span{font-size:30px}.i2-cofre.ok{border-style:solid;border-color:#1f9a5a;background:#effbf3;animation:i2pop .5s}
+@keyframes i2pop{40%{transform:scale(1.04)}}
+.i2-new.j{flex-wrap:wrap}.i2-vfb{display:flex;gap:6px;margin-left:auto}
+.i2-vfb button{font:inherit;font-family:Nunito,system-ui,sans-serif;font-size:12px;font-weight:900;padding:5px 10px;border-radius:999px;border:1.5px solid #cfc6b3;background:#fff;color:#1f2733;cursor:pointer}
+.i2-vfb button:disabled{opacity:.5;cursor:default}
+.i2-new.bien{border-color:#1f9a5a;background:#effbf3}.i2-new.malr{border-color:#c43b3b;background:#fdf1f1}
+.i2-fb{flex:0 0 100%;font-style:normal;font-family:Nunito,system-ui,sans-serif;font-size:12.5px;font-weight:800}
+.i2-new.bien .i2-fb{color:#0f7a43}.i2-new.malr .i2-fb{color:#a32020}
+.i2-dato{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#fff7e0;font-size:13px}
+.i2-story.big{width:min(320px,100%)}
+.i2-story .op.j{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:8px;border:0;font:inherit;font-weight:800;font-size:13px;text-align:left;cursor:pointer}
+.i2-story .op.j i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--c) 40%,#fff);transition:width .4s ease}
+.i2-story .op.j span,.i2-story .op.j b{position:relative}
+.i2-wa.j{max-height:420px;overflow:auto}
+.i2-wb.env{border-style:solid;border-color:transparent;min-width:0}
+.i2-wb small{display:block;text-align:right;font-size:10.5px;color:#53bdeb}
+.i2-wain{display:flex;gap:6px;position:sticky;bottom:-10px;background:#e9dfd3;padding:6px 0 0}
+.i2-wain input{flex:1;border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:13.5px;background:#fff;color:#1f2733}
+.i2-wain button{width:40px;height:40px;border-radius:50%;border:0;background:#075e54;color:#fff;font-size:16px;cursor:pointer}
+.i2-rep{display:flex;gap:6px;margin:6px 0 0 14px}
+.i2-rep input{flex:1;min-width:0;border:1px solid #dbdbdb;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;background:#fafafa;color:#262626}
+.i2-rep button{border:0;background:transparent;color:#0095f6;font-weight:900;cursor:pointer;font:inherit;font-size:12.5px}
+.i2-repok{margin:6px 0 0 14px;padding-left:10px;border-left:2px solid #dbdbdb;font-size:12.5px;animation:i2pop .4s}
+.i2-like{border:0;background:none;font-size:18px;cursor:pointer;padding:0;color:#262626}.i2-like.on{animation:i2pop .4s}
+.i2-conf{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.i2-conf i{position:absolute;top:-10px;left:var(--x);width:8px;height:12px;border-radius:2px;background:hsl(var(--h) 85% 55%);animation:i2cae 1.8s ease-in forwards;animation-delay:var(--d)}
+@keyframes i2cae{to{transform:translateY(520px) rotate(540deg);opacity:.2}}
+@media (prefers-reduced-motion:reduce){.i2-conf{display:none}}
+/* selección */
+.i2-selG{padding:12px;border-radius:16px;border:1px solid var(--line);border-left:5px solid var(--c);background:var(--surface)}
+.i2-selh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}.i2-selh span{font-size:12px;color:var(--muted);font-weight:700}
+.i2-balb{display:flex;gap:2px;border-radius:999px;overflow:hidden;margin:6px 0 4px}
+.i2-sug{display:block;margin:0 0 8px;font-size:12px;color:var(--muted)}
+.i2-selI{border-left:4px solid var(--g)}.i2-selic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--g) 18%,transparent)}
+@media (max-width:640px){.i2-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;width:100%}.i2-chip{flex:none;font-size:12px;padding:6px 10px}.i2-sela{max-width:none;flex:1}.i2-hero2{padding:20px 16px 16px;border-radius:20px}.i2-kpis>div{min-width:0;flex:1 1 28%;padding:8px 10px}.i2-kpis b{font-size:18px}.i2-hero2 .i2-acc{display:grid;grid-template-columns:1fr 1fr}.i2-hero2 .i2-seg{grid-column:1/-1;justify-self:start}.i2-rbtn{display:none}.i2-hq{grid-template-columns:1fr}.i2-selI{flex-wrap:wrap}.i2-selI>div{flex-basis:calc(100% - 46px)}.i2-selI .btn{flex:1}.i2-mix{flex-basis:100%}.i2-thumb{height:130px}}
 @media print{body.i2-print > *:not(#i2Print){display:none!important}#i2Print{display:block!important}}
 `; document.head.appendChild(st); } catch (er) {}
 
@@ -30601,7 +30836,7 @@ const SC2_EFES = [
   function cifrar(t) { return t.split(" ").map((w) => `<div class="pal">${[...w].map((ch) => { const n = ch.charCodeAt(0) - 64; return `<div class="le"><b>${n >= 1 && n <= 26 ? n : e(ch)}</b><u><span class="i2-res">${e(ch)}</span></u></div>`; }).join("")}</div>`).join(""); }
   function material(x) { const m = x.m || [], f = x.f;
     if (f === "chat") { const quien = {}; let k = 0; return `<div class="i2-wa"><div class="i2-wah"><span>👥</span>${e(x.t.replace(/^Grupo\s*/i, "").replace(/[“”"]/g, ""))}</div>${m.map((l) => { const [n, t] = par(l); if (n === "Vos") return `<div class="i2-wb yo"><b>Vos</b><span class="ln"></span><span class="ln"></span></div>`; if (!(n in quien)) quien[n] = COLS[k++ % COLS.length]; return `<div class="i2-wb" style="--wc:${quien[n]}"><b>${e(n)}</b>${e(t)}</div>`; }).join("")}</div>`; }
-    if (f === "post") { const [u, cap] = par(m[0] || ""); return `<div class="i2-ig"><div class="i2-igh"><span><i>${e(x.ef.ic)}</i></span>${e(u)}</div><div class="i2-igimg">${e(x.ef.ic)}</div><div class="i2-igb"><div class="ico">♡ 💬 ➤</div><b>${e(u)}</b> ${e(cap)}</div><div class="i2-igc">${m.slice(1).map((l) => { const [n, t] = par(l); return `<div><b>${e(n)}</b> ${e(t)}<div class="rp">↳ Respuesta: <span class="ln"></span></div></div>`; }).join("")}</div></div>`; }
+    if (f === "post") { const [u, cap] = par(m[0] || ""); return `<div class="i2-ig" data-i2u="${e(u)}"><div class="i2-igh"><span><i>${e(x.ef.ic)}</i></span>${e(u)}</div><div class="i2-igimg">${e(x.ef.ic)}</div><div class="i2-igb"><div class="ico">♡ 💬 ➤</div><b>${e(u)}</b> ${e(cap)}</div><div class="i2-igc">${m.slice(1).map((l) => { const [n, t] = par(l); return `<div><b>${e(n)}</b> ${e(t)}<div class="rp">↳ Respuesta: <span class="ln"></span></div></div>`; }).join("")}</div></div>`; }
     if (f === "encuesta") { const ops = m.slice(1).filter((l) => /^Opción/i.test(l)), resto = m.slice(1).filter((l) => !/^Opción/i.test(l)); return `<div class="i2-story"><div class="pq">${e((m[0] || "").replace(/^Pregunta:\s*/i, ""))}</div>${ops.map((o) => `<div class="op">${e(o.replace(/^Opción\s*/i, ""))}</div>`).join("")}${resto.map((r) => `<div class="ar">${e(r)} <span class="ln" style="border-color:rgba(255,255,255,.6)"></span></div>`).join("")}</div>`; }
     if (f === "cifrado") { const t = (m[0] || "").toUpperCase(); return `<div class="i2-clave">${Array.from({ length: 26 }, (_, i) => `<span>${String.fromCharCode(65 + i)}<i>${i + 1}</i></span>`).join("")}</div><div class="i2-cif">${cifrar(t)}</div>`; }
     if (f === "escape") return `<div class="i2-cands">${m.map((l, i) => { const p = l.split("|"); const r = p[2] || ""; return `<div class="i2-cand"><b>🔒 ${e(p[0])}</b>${e(p[1] || "")}<div class="box">${[...String(r)].map(() => "<i></i>").join("")}</div><span class="i2-res">Respuesta: <b>${e(r)}</b></span></div>`; }).join("")}</div><div class="i2-code">🗝️ Código del cofre: <span class="ln" style="flex:1;max-width:220px"></span><span class="i2-res">${e(m.map((l) => l.split("|")[2] || "").join("-"))}</span></div>`;
@@ -30614,6 +30849,10 @@ const SC2_EFES = [
     if (f === "resena") return `<div class="i2-rev"><div style="font-weight:900">📍 ${e(x.t.replace(/^Reseña (de |del )?/i, ""))}</div><div class="stars">☆☆☆☆☆</div>${m.filter((l) => !/^Puntaje/i.test(l)).map((l) => `<div>${e(l)} <span class="ln"></span></div>`).join("")}</div>`;
     if (f === "playlist") return `<div class="i2-pl"><b style="padding:2px 4px">🎧 ${e(x.t)}</b>${m.map((l) => `<div><span>▶</span>${e(l.replace(/^🎵\s*/, ""))}</div>`).join("")}</div>`;
     if (f === "aventura") return `<div class="i2-ave">${m.map((l) => `<div>${e(l)}</div>`).join("")}</div>`;
+    if (f === "video") return `<div class="i2-sb">${m.map((l, i) => { const [n, t] = par(l); return `<div class="i2-sbf"><div class="i2-sbp"><span class="i2-sbn">${i + 1}</span>${t === "…" || !t ? '<span class="ln"></span><span class="ln"></span><span class="ln"></span>' : `<span>${e(t)}</span>`}</div><small>${e(n)}</small></div>`; }).join("")}</div>`;
+    if (f === "historieta") return `<div class="i2-hq">${m.map((l) => { const [n, t] = par(l); const mm = (t || "").match(/^([^:]{1,40}):\s*(.*)$/); const quien = mm ? mm[1] : "", dice = mm ? mm[2] : t; return `<div class="i2-hqv"><small>${e(n)}</small><div class="i2-hqg">${quien ? `<b>${e(quien)}</b>` : ""}${!dice || dice === "…" ? '<span class="ln"></span><span class="ln"></span>' : e(dice)}</div><div class="i2-hqd">${e(x.ef.ic)}</div></div>`; }).join("")}</div>`;
+    if (f === "bingo") return `<div class="i2-bg"><div class="i2-bgh">B I N G O · ${e(x.ef.dia)}</div><div class="i2-bgg">${m.slice(0, 9).map((w) => `<span>${e(w)}</span>`).join("")}</div></div>`;
+    if (f === "infografia") { const [t0, ...bl] = m; const [, tt] = par(t0 || ""); return `<div class="i2-inf"><div class="i2-infh">${e(x.ef.ic)} ${e(tt || t0)}</div><div class="i2-infg">${bl.map((l, i) => { const [n, t] = par(l); return `<div class="i2-infb" style="--k:${i}"><b>${e(n)}</b>${!t || t === "…" ? '<span class="ln"></span><span class="ln"></span>' : `<span>${e(t)}</span>`}</div>`; }).join("")}</div></div>`; }
     return `<ol class="i2-lista">${m.map((l) => `<li>${e(l)}${/[:…?]$/.test(l) ? ' <span class="ln"></span>' : ""}</li>`).join("")}</ol>`;
   }
   const conRespuestas = (f) => ["cifrado", "escape", "fake"].includes(f);
@@ -30645,24 +30884,37 @@ const SC2_EFES = [
 
   function filtrar() { const qq = fold(S.q.trim()); let L = qq ? ALL : ALL.filter((x) => x.ef.id === S.efe);
     if (S.grupo !== "todos") L = L.filter((x) => SC2_FORMATOS[x.f][2] === S.grupo);
+    if (S.area) L = L.filter((x) => x.area === S.area);
     if (qq) L = L.filter((x) => fold([x.t, x.c, x.h, x.area, SC2_FORMATOS[x.f][1], x.ef.nombre, x.ef.dia, x.m.join(" ")].join(" ")).includes(qq)); return L; }
-  function tarjeta(x, conEf) { const F = SC2_FORMATOS[x.f]; return `<article class="i2-card" style="--c:${x.ef.col}" tabindex="0" role="button" data-i2abrir="${x.id}" aria-label="${e(x.t)}"><span class="i2-fmt"><span aria-hidden="true">${F[0]}</span>${e(F[1])}</span><h3>${e(x.t)}</h3><p>${e(x.c)}</p><div class="i2-meta">${conEf ? `<span class="i2-tag ef">${e(x.ef.ic)} ${e(x.ef.dia)}</span>` : ""}<span class="i2-tag">${e(x.area)}</span><span class="i2-tag">⏱ ${x.min} min</span></div><button type="button" class="i2-st" data-i2sel="${x.id}" aria-pressed="false"></button>${S.gen[x.id] ? '<span class="i2-gen">✨ Desarrollada</span>' : ""}</article>`; }
+  function tarjeta(x) { const F = SC2_FORMATOS[x.f]; return `<article class="i2-card" style="--c:${x.ef.col};--g:${gcol(x.f)}" tabindex="0" role="button" data-i2abrir="${x.id}" aria-label="${e(x.t)}">
+      <div class="i2-thumb" aria-hidden="true"><div class="i2-thumb-in"><div class="i2-hoja">${material(x)}</div></div><span class="i2-thumb-ic">${F[0]}</span>${JUGABLES.includes(x.f) ? '<span class="i2-play">🎮 Se puede probar</span>' : ""}</div>
+      <div class="i2-cb"><span class="i2-fmt2">${e(F[1])}</span><h3>${e(x.t)}</h3><p>${e(x.c)}</p><div class="i2-meta"><span class="i2-tag">${e(x.area)}</span><span class="i2-tag">⏱ ${x.min} min</span>${S.gen[x.id] ? '<span class="i2-tag ok">✨ Desarrollada</span>' : ""}</div></div>
+      <button type="button" class="i2-st" data-i2sel="${x.id}" aria-pressed="false"></button></article>`; }
+  function mapa() { return `<div class="i2-map" role="table" aria-label="Actividades por efeméride y tipo"><div class="i2-mr i2-mh" role="row"><span role="columnheader">Efeméride</span>${SC2_GRUPOS.map(([k, ic, n]) => `<span role="columnheader" style="--g:${GC[k]}">${ic}<small>${n}</small></span>`).join("")}<span role="columnheader">Total</span></div>
+    ${SC2_EFES.map((ef) => { const L = ALL.filter((x) => x.ef.id === ef.id && (!S.area || x.area === S.area)); const sel = L.filter((x) => S.sel.includes(x.id)).length; return `<div class="i2-mr" role="row"><button type="button" class="i2-mef" style="--c:${ef.col}" data-i2ef="${ef.id}" role="rowheader"><span>${ef.ic}</span><b>${e(ef.dia)}</b><small>${e(ef.nombre)}</small>${ef.id === PX.ef.id ? '<em>Próxima</em>' : ""}</button>${SC2_GRUPOS.map(([k]) => { const n = L.filter((x) => SC2_FORMATOS[x.f][2] === k).length; return `<button type="button" role="cell" class="i2-mc" style="--g:${GC[k]};--a:${Math.min(1, n / 4)}" data-i2ef="${ef.id}" data-i2g2="${k}" ${n ? "" : "disabled"} aria-label="${n} actividades">${n || "·"}</button>`; }).join("")}<span role="cell" class="i2-mt"><b>${L.length}</b>${sel ? `<small>⭐ ${sel}</small>` : ""}</span></div>`; }).join("")}</div>`; }
   function pintar() { const v = vista(); if (v.hidden) return; cargarSel(); const ef = SC2_EFES.find((x) => x.id === S.efe) || SC2_EFES[0], qq = S.q.trim();
-    const base = qq ? ALL : ALL.filter((x) => x.ef.id === ef.id), cuenta = (g) => base.filter((x) => (g === "todos" || SC2_FORMATOS[x.f][2] === g) && (!qq || filtrar().includes(x))).length;
-    const L = filtrar();
+    const L = filtrar(), base = qq ? ALL : ALL.filter((x) => x.ef.id === ef.id);
+    const cuenta = (g) => base.filter((x) => (g === "todos" || SC2_FORMATOS[x.f][2] === g) && (!S.area || x.area === S.area) && (!qq || fold([x.t, x.c, x.h, x.area, SC2_FORMATOS[x.f][1], x.ef.nombre, x.ef.dia, x.m.join(" ")].join(" ")).includes(fold(qq)))).length;
+    const jug = ALL.filter((x) => JUGABLES.includes(x.f)).length;
     v.style.setProperty("--i2c", ef.col);
-    v.innerHTML = `<div class="i2-hero"><div><h1>Actividades para 2.º ciclo</h1><p class="lead">Juegos, desafíos y propuestas innovadoras para tus cuadernillos de efemérides de 4.º, 5.º y 6.º grado. Cada actividad trae la consigna, cómo se ve en la hoja y una versión adaptada.</p>
-        <div class="i2-stats"><span class="i2-stat"><b>${SC2_EFES.length}</b> efemérides</span><span class="i2-stat"><b>${ALL.length}</b> actividades</span><span class="i2-stat"><b>${Object.keys(SC2_FORMATOS).length}</b> formatos</span><span class="i2-stat">📅 Próxima: <b>${e(PX.ef.dia)}</b> (${PX.dias === 0 ? "hoy" : `en ${PX.dias} días`})</span></div></div>
-      <div class="i2-acc"><button type="button" class="btn" data-i2misel>⭐ Mi selección <i data-i2cnt>${S.sel.length}</i></button></div></div>
-      <nav class="i2-rail" aria-label="Efemérides">${SC2_EFES.map((x) => `<button type="button" class="i2-ef" style="--c:${x.col}" data-i2ef="${x.id}" aria-pressed="${!qq && x.id === ef.id}"><span class="i2-ic" aria-hidden="true">${x.ic}</span><b>${e(x.dia)}</b><small>${e(x.nombre)}</small><span class="i2-n">${x.acts.length}</span>${x.id === PX.ef.id ? '<span class="i2-px">Próxima</span>' : ""}</button>`).join("")}</nav>
+    v.innerHTML = `<section class="i2-hero2"><div class="i2-deco" aria-hidden="true">${SC2_EFES.map((x, i) => `<span style="--i:${i};right:${2 + (i * 37) % 34}%;top:${4 + (i * 53) % 84}%">${x.ic}</span>`).join("")}</div>
+        <div class="i2-hero2-in"><span class="i2-kick">💡 Banco de ideas · Cofre Didáctico</span><h1>Actividades para 2.º ciclo</h1><p class="lead">Juegos, desafíos y propuestas innovadoras para tus cuadernillos de efemérides de 4.º, 5.º y 6.º grado. Cada una trae la consigna, cómo se ve en la hoja, la versión adaptada y muchas se pueden probar como alumno.</p>
+        <div class="i2-kpis"><div><b>${ALL.length}</b><small>actividades</small></div><div><b>${SC2_EFES.length}</b><small>efemérides</small></div><div><b>${Object.keys(SC2_FORMATOS).length}</b><small>formatos</small></div><div><b>${jug}</b><small>para probar 🎮</small></div><div class="px"><b>${e(PX.ef.ic)} ${e(PX.ef.dia)}</b><small>próxima · ${PX.dias === 0 ? "hoy" : `en ${PX.dias} días`}</small></div></div>
+        <div class="i2-acc"><button type="button" class="btn primary" data-i2azar>🎲 Sorprendeme</button><button type="button" class="btn" data-i2misel>⭐ Mi selección <i data-i2cnt>${S.sel.length}</i></button><span class="i2-seg" role="group" aria-label="Vista"><button type="button" data-i2modo="tarjetas" aria-pressed="${S.modo === "tarjetas"}">▦ Tarjetas</button><button type="button" data-i2modo="mapa" aria-pressed="${S.modo === "mapa"}">🗺️ Mapa del año</button></span></div></div></section>
+      ${S.modo === "mapa" ? `<div class="i2-maph"><h2>Mapa del año</h2><p class="muted">Cuántas actividades hay de cada tipo en cada efeméride. Tocá un casillero para ver esas actividades.</p><select class="i2-sela" data-i2area aria-label="Filtrar por área"><option value="">Todas las áreas</option>${AREAS.map((a) => `<option ${S.area === a ? "selected" : ""}>${e(a)}</option>`).join("")}</select></div>${mapa()}` : `
+      <div class="i2-railw"><button type="button" class="i2-rbtn izq" data-i2rail="-1" aria-label="Ver efemérides anteriores">‹</button><nav class="i2-rail" aria-label="Efemérides">${SC2_EFES.map((x) => `<button type="button" class="i2-ef" style="--c:${x.col}" data-i2ef="${x.id}" aria-pressed="${!qq && x.id === ef.id}"><span class="i2-ic" aria-hidden="true">${x.ic}</span><b>${e(x.dia)}</b><small>${e(x.nombre)}</small><span class="i2-n">${x.acts.length}</span>${x.id === PX.ef.id ? '<span class="i2-px">Próxima</span>' : ""}</button>`).join("")}</nav><button type="button" class="i2-rbtn der" data-i2rail="1" aria-label="Ver efemérides siguientes">›</button></div>
       ${qq ? `<div class="i2-band" style="--i2c:#5a6680"><span class="i2-bi">🔎</span><div><span class="i2-dia">Búsqueda en todas las efemérides</span><h2>${L.length} ${L.length === 1 ? "resultado" : "resultados"} para “${e(qq)}”</h2></div></div>`
-        : `<div class="i2-band"><span class="i2-bi" aria-hidden="true">${ef.ic}</span><div><span class="i2-dia">${e(ef.dia)}</span><h2>${e(ef.nombre)}</h2><p>${ef.acts.length} actividades · ${[...new Set(ef.acts.map((a) => a[6]))].join(" · ")}</p></div></div>${ef.sensible ? `<div class="i2-sens"><span>⚠️</span><span>${e(ef.sensible)}</span></div>` : ""}`}
-      <div class="i2-bar"><div role="group" aria-label="Tipo de actividad" style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="i2-chip" data-i2g="todos" aria-pressed="${S.grupo === "todos"}">Todas <i>${cuenta("todos")}</i></button>${SC2_GRUPOS.map(([k, ic, n]) => `<button type="button" class="i2-chip" data-i2g="${k}" aria-pressed="${S.grupo === k}">${ic} ${n} <i>${cuenta(k)}</i></button>`).join("")}</div>
-        <label class="i2-bus"><span aria-hidden="true">🔎</span><input id="i2Q" type="search" placeholder="Buscar en todas: San Martín, chat, matemática…" value="${e(S.q)}" aria-label="Buscar actividades"></label></div>
-      ${L.length ? (qq ? SC2_EFES.map((x) => { const G = L.filter((a) => a.ef.id === x.id); return G.length ? `<h3 class="i2-gtit">${x.ic} ${e(x.dia)} · ${e(x.nombre)}</h3><div class="i2-grid">${G.map((a) => tarjeta(a, false)).join("")}</div>` : ""; }).join("") : `<div class="i2-grid">${L.map((a) => tarjeta(a, false)).join("")}</div>`)
-        : `<div class="i2-vacio">No hay actividades con ese filtro. <button type="button" class="btn small" data-i2limpiar>Ver todas</button></div>`}`;
+        : `<div class="i2-band"><span class="i2-bi" aria-hidden="true">${ef.ic}</span><div class="i2-bt"><span class="i2-dia">${e(ef.dia)}</span><h2>${e(ef.nombre)}</h2><p>${ef.acts.length} actividades · ${[...new Set(ef.acts.map((a) => a[6]))].join(" · ")}</p></div><div class="i2-mix" aria-label="Tipos de actividad">${SC2_GRUPOS.map(([k, ic, n]) => { const c = ef.acts.filter((a) => SC2_FORMATOS[a[0]][2] === k).length; return c ? `<span style="--g:${GC[k]};flex:${c}" title="${n}: ${c}">${ic} ${c}</span>` : ""; }).join("")}</div></div>${ef.sensible ? `<div class="i2-sens"><span>⚠️</span><span>${e(ef.sensible)}</span></div>` : ""}`}
+      <div class="i2-bar"><div role="group" aria-label="Tipo de actividad" class="i2-chips"><button type="button" class="i2-chip" data-i2g="todos" aria-pressed="${S.grupo === "todos"}">Todas <i>${cuenta("todos")}</i></button>${SC2_GRUPOS.map(([k, ic, n]) => `<button type="button" class="i2-chip" style="--g:${GC[k]}" data-i2g="${k}" aria-pressed="${S.grupo === k}">${ic} ${n} <i>${cuenta(k)}</i></button>`).join("")}</div>
+        <select class="i2-sela" data-i2area aria-label="Filtrar por área"><option value="">Todas las áreas</option>${AREAS.map((a) => `<option ${S.area === a ? "selected" : ""}>${e(a)}</option>`).join("")}</select>
+        <label class="i2-bus"><span aria-hidden="true">🔎</span><input id="i2Q" type="search" placeholder="Buscar en todas: San Martín, bingo, matemática…" value="${e(S.q)}" aria-label="Buscar actividades"></label></div>
+      ${L.length ? (qq ? SC2_EFES.map((x) => { const G = L.filter((a) => a.ef.id === x.id); return G.length ? `<h3 class="i2-gtit">${x.ic} ${e(x.dia)} · ${e(x.nombre)}</h3><div class="i2-grid">${G.map(tarjeta).join("")}</div>` : ""; }).join("") : `<div class="i2-grid">${L.map(tarjeta).join("")}</div>`)
+        : `<div class="i2-vacio"><div style="font-size:40px">🔍</div>No hay actividades con ese filtro. <button type="button" class="btn small" data-i2limpiar>Ver todas</button></div>`}`}`;
     qa("[data-i2sel]", v).forEach(pintarBotonSel);
-    const act = q(".i2-ef[aria-pressed=true]", v); if (act && act.scrollIntoView) { const r = q(".i2-rail", v); r.scrollLeft = Math.max(0, act.offsetLeft - r.offsetLeft - 20); } }
+    const r = q(".i2-rail", v), act = q(".i2-ef[aria-pressed=true]", v); if (r && act) r.scrollLeft = Math.max(0, act.offsetLeft - r.offsetLeft - 40);
+    if (r) { const upd = () => { const iz = q(".i2-rbtn.izq", v), de = q(".i2-rbtn.der", v); if (iz) iz.hidden = r.scrollLeft < 8; if (de) de.hidden = r.scrollLeft + r.clientWidth >= r.scrollWidth - 8; }; r.addEventListener("scroll", upd, { passive: true }); upd(); } }
+  function sorpresa(btn) { const P = S.grupo !== "todos" ? ALL.filter((x) => SC2_FORMATOS[x.f][2] === S.grupo) : ALL; const x = P[Math.floor(Math.random() * P.length)]; if (!x) return;
+    if (btn && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { btn.classList.remove("i2-dado"); void btn.offsetWidth; btn.classList.add("i2-dado"); setTimeout(() => abrir(x.id), 450); } else abrir(x.id); }
 
   // ---------- detalle ----------
   const dlg = document.createElement("dialog"); dlg.className = "i2-dlg"; dlg.id = "i2Dlg"; dlg.setAttribute("aria-label", "Actividad");
@@ -30671,14 +30923,26 @@ const SC2_EFES = [
   function listaNav(id) { const L = filtrar(); if (L.some((a) => a.id === id)) return L; const x = porId(id); return x ? ALL.filter((a) => a.ef.id === x.ef.id) : L; }
   function abrir(id) { const x = porId(id); if (!x) return; montarDialogos(); S.abierto = id; const F = SC2_FORMATOS[x.f], L = listaNav(id), i = L.findIndex((a) => a.id === id);
     dlg.style.setProperty("--c", x.ef.col);
-    dlg.innerHTML = `<div class="i2-din"><div class="i2-dh"><span class="i2-fmt" style="--c:${x.ef.col}"><span aria-hidden="true">${F[0]}</span>${e(F[1])} · ${e(x.ef.ic)} ${e(x.ef.dia)}</span><button type="button" class="i2-nav" data-i2mov="-1" ${i <= 0 ? "disabled" : ""} aria-label="Actividad anterior">‹</button><button type="button" class="i2-nav" data-i2mov="1" ${i < 0 || i >= L.length - 1 ? "disabled" : ""} aria-label="Actividad siguiente">›</button><button type="button" class="i2-x" data-i2cerrar aria-label="Cerrar">✕</button></div>
+    dlg.innerHTML = `<div class="i2-din"><div class="i2-dh"><span class="i2-fmt" style="--c:${x.ef.col};--g:${gcol(x.f)}"><span aria-hidden="true">${F[0]}</span>${e(F[1])} · ${e(x.ef.ic)} ${e(x.ef.dia)}</span><button type="button" class="i2-nav" data-i2mov="-1" ${i <= 0 ? "disabled" : ""} aria-label="Actividad anterior">‹</button><button type="button" class="i2-nav" data-i2mov="1" ${i < 0 || i >= L.length - 1 ? "disabled" : ""} aria-label="Actividad siguiente">›</button><button type="button" class="i2-x" data-i2cerrar aria-label="Cerrar">✕</button></div>
       <div class="i2-db"><h2>${e(x.t)}</h2><div class="i2-meta"><span class="i2-tag">${e(x.area)}</span><span class="i2-tag">🎯 ${e(x.h)}</span><span class="i2-tag">⏱ ${x.min} min</span><span class="i2-tag">4.º a 6.º grado</span></div>
         <p class="i2-cons"><b>Consigna para el alumno:</b> ${e(x.c)}</p>
-        <div class="i2-sec"><h4>Así se ve en la hoja</h4><div class="i2-hoja" id="i2Hoja" style="--c:${x.ef.col}">${material(x)}${conRespuestas(x.f) ? '<div><button type="button" class="i2-ver" data-i2resp>👁 Ver respuestas</button></div>' : ""}</div></div>
+        <div class="i2-sec"><div class="i2-sech"><h4>${S.jugar && JUGABLES.includes(x.f) ? "🎮 Probala como alumno" : "Así se ve en la hoja"}</h4>${JUGABLES.includes(x.f) ? `<span class="i2-seg sm" role="group" aria-label="Modo"><button type="button" data-i2jugar="0" aria-pressed="${!S.jugar}">📄 Hoja</button><button type="button" data-i2jugar="1" aria-pressed="${S.jugar}">🎮 Probar</button></span>` : ""}</div>${S.jugar && JUGABLES.includes(x.f) ? `<div class="i2-juego" id="i2Juego" style="--c:${x.ef.col}">${jugar(x)}</div>` : `<div class="i2-hoja" id="i2Hoja" style="--c:${x.ef.col}">${material(x)}${conRespuestas(x.f) ? '<div><button type="button" class="i2-ver" data-i2resp>👁 Ver respuestas</button></div>' : ""}</div>`}</div>
         <div class="i2-sec"><h4>♿ Versión adaptada (DUA)</h4><div class="i2-adap">${e(x.a)}</div></div>
         <div id="i2Cl">${clHtml(x)}</div></div>
       <div class="i2-df"><button type="button" class="btn" data-i2sel="${x.id}" data-i2big="1"></button><button type="button" class="btn ghost" data-i2copiar="${x.id}">📋 Copiar</button><span class="sp"></span><button type="button" class="btn primary" data-i2cl="${x.id}">${S.gen[x.id] ? "↻ Volver a desarrollar" : "✨ Desarrollar completa con Claude"}</button></div></div>`;
     qa("[data-i2sel]", dlg).forEach(pintarBotonSel); if (!dlg.open) dlg.showModal(); q(".i2-db", dlg).scrollTop = 0; }
+  // ---------- probar como alumno ----------
+  const norm = (t) => fold(t).replace(/[^a-z0-9]/g, "");
+  function jugar(x) { const m = x.m || [], f = x.f;
+    if (f === "cifrado") { const t = (m[0] || "").toUpperCase(); return `<p class="i2-jh">Escribí la letra que corresponde a cada número. La clave está arriba.</p><div class="i2-clave">${Array.from({ length: 26 }, (_, i) => `<span>${String.fromCharCode(65 + i)}<i>${i + 1}</i></span>`).join("")}</div><div class="i2-cif">${t.split(" ").map((w) => `<div class="pal">${[...w].map((ch) => `<div class="le"><b>${ch.charCodeAt(0) - 64}</b><input maxlength="1" data-i2l="${e(ch)}" aria-label="Letra número ${ch.charCodeAt(0) - 64}" autocomplete="off"></div>`).join("")}</div>`).join("")}</div><div class="i2-jacc"><button type="button" class="btn primary" data-i2chk="cifrado">Comprobar</button><span class="i2-jres" aria-live="polite"></span></div>`; }
+    if (f === "escape") return `<p class="i2-jh">Resolvé cada desafío para abrir su candado. ¡Con los cuatro se abre el cofre!</p><div class="i2-cands">${m.map((l, i) => { const p = l.split("|"); return `<div class="i2-cand j" data-i2cand="${i}"><b><span class="i2-lock">🔒</span> ${e(p[0])}</b>${e(p[1] || "")}<div class="i2-ci"><input inputmode="numeric" data-i2r="${e(p[2] || "")}" aria-label="Respuesta del ${e(p[0])}"><button type="button" class="btn small" data-i2abre="${i}">Abrir</button></div></div>`; }).join("")}</div><div class="i2-cofre" aria-live="polite"><span>🧰</span><b>El cofre sigue cerrado</b></div>`;
+    if (f === "fake") { const news = m.filter((l) => /^[VF]\|/.test(l)), dato = m.find((l) => /^Dato/.test(l)); return `<p class="i2-jh">¿Verdadera o falsa? Tocá tu respuesta en cada noticia.</p><div class="i2-news">${news.map((l, i) => { const [v, t] = par(l); return `<div class="i2-new j" data-i2v="${v}"><span>${e(t)}</span><span class="i2-vfb"><button type="button" data-i2vf="V">✓ Verdadera</button><button type="button" data-i2vf="F">✗ Falsa</button></span><em class="i2-fb"></em></div>`; }).join("")}</div>${dato ? `<p class="i2-dato" hidden>💡 ${e(dato)}</p>` : ""}<div class="i2-jacc"><span class="i2-jres" aria-live="polite"></span></div>`; }
+    if (f === "encuesta") { const ops = m.filter((l) => /^Opción/i.test(l)); return `<p class="i2-jh">Votación del aula: tocá una opción por cada voto. Los resultados se actualizan al instante.</p><div class="i2-story big"><div class="pq">${e((m[0] || "").replace(/^Pregunta:\s*/i, ""))}</div>${ops.map((o, i) => `<button type="button" class="op j" data-i2voto="${i}"><i style="width:0%"></i><span>${e(o.replace(/^Opción\s*/i, ""))}</span><b>0%</b></button>`).join("")}<div class="ar" data-i2tot>0 votos</div></div><div class="i2-jacc"><button type="button" class="btn small ghost" data-i2reset>↺ Reiniciar votación</button></div>`; }
+    if (f === "chat") return `<div class="i2-wa j" id="i2Wa">${material(x).replace(/^<div class="i2-wa">/, "").replace(/<div class="i2-wb yo">[\s\S]*?<\/div>(?=<\/div>$)/, "").replace(/<\/div>$/, "")}<div class="i2-wain"><input id="i2WaT" placeholder="Escribí tu mensaje como vecino o personaje…" aria-label="Tu mensaje"><button type="button" data-i2wa aria-label="Enviar">➤</button></div></div>`;
+    if (f === "post") { const [u, cap] = par(m[0] || ""); return `<div class="i2-ig" data-i2u="${e(u)}"><div class="i2-igh"><span><i>${e(x.ef.ic)}</i></span>${e(u)}</div><div class="i2-igimg">${e(x.ef.ic)}</div><div class="i2-igb"><div class="ico"><button type="button" class="i2-like" data-i2like aria-label="Me gusta">♡</button> 💬 ➤</div><b>${e(u)}</b> ${e(cap)}</div><div class="i2-igc">${m.slice(1).map((l, i) => { const [n, t] = par(l); return `<div data-i2c="${i}"><b>${e(n)}</b> ${e(t)}<div class="i2-rep"><input placeholder="Responder como ${e(u)}…" aria-label="Respuesta a ${e(n)}"><button type="button" data-i2rep="${i}">Publicar</button></div></div>`; }).join("")}</div></div>`; }
+    if (f === "bingo") return `<p class="i2-jh">Tocá cada palabra cuando la docente lea su pista. ¡Completá una línea!</p><div class="i2-bg"><div class="i2-bgh">B I N G O · ${e(x.ef.dia)}</div><div class="i2-bgg j">${m.slice(0, 9).map((w, i) => `<button type="button" data-i2bc="${i}">${e(w)}</button>`).join("")}</div></div><div class="i2-jacc"><button type="button" class="btn small ghost" data-i2reset>↺ Nuevo cartón</button><span class="i2-jres" aria-live="polite"></span></div>`;
+    return material(x); }
+  function festejo(el, txt) { if (el) { el.textContent = txt; el.classList.add("ok"); } try { const c = document.createElement("div"); c.className = "i2-conf"; c.innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="--x:${Math.random() * 100}%;--d:${(Math.random() * .6).toFixed(2)}s;--h:${Math.floor(Math.random() * 360)}"></i>`).join(""); (q("#i2Juego") || document.body).appendChild(c); setTimeout(() => c.remove(), 2200); } catch (er) {} }
   function clHtml(x) { const g = S.gen[x.id]; if (!g) return ""; if (g._cargando) return `<div class="i2-cl"><span class="i2-spin"></span>Claude está escribiendo la actividad completa…</div>`; if (g._error) return `<div class="i2-cl" style="border-color:var(--v3r)">⚠️ ${e(g._error)}</div>`;
     return `<div class="i2-cl"><h4>✨ Desarrollo completo, listo para diagramar</h4>${g.titulo ? `<p><b>${e(g.titulo)}</b></p>` : ""}${g.consigna ? `<p>${e(g.consigna)}</p>` : ""}${(g.contenido || []).length ? `<ol>${g.contenido.map((c) => `<li>${e(c)}</li>`).join("")}</ol>` : ""}${g.version_adaptada ? `<p><b>Versión adaptada:</b> ${e(g.version_adaptada)}</p>` : ""}${(g.respuestas || []).length ? `<p><b>Respuestas:</b> ${e(g.respuestas.join(" · "))}</p>` : ""}${g.sugerencia_diseno ? `<p class="muted"><b>Sugerencia de diseño:</b> ${e(g.sugerencia_diseno)}</p>` : ""}</div>`; }
   async function desarrollar(id) { const x = porId(id); if (!x) return; const sf = typeof getSample === "function" ? await getSample() : null;
@@ -30702,17 +30966,35 @@ Devolvé SOLO JSON: {"titulo":"...","consigna":"consigna final para el alumno","
 
   // ---------- mi selección ----------
   function abrirSel() { montarDialogos(); const L = S.sel.map(porId).filter(Boolean);
+    const bal = (G) => { const c = {}; G.forEach((x) => { const g = SC2_FORMATOS[x.f][2]; c[g] = (c[g] || 0) + 1; }); const falta = SC2_GRUPOS.filter(([k]) => !c[k]).map(([, ic, n]) => `${ic} ${n}`); return `<div class="i2-balb">${SC2_GRUPOS.map(([k, ic, n]) => c[k] ? `<span style="--g:${GC[k]};flex:${c[k]}" title="${n}: ${c[k]}">${ic} ${c[k]}</span>` : "").join("")}</div>${G.length >= 3 && falta.length ? `<small class="i2-sug">💡 Para un cuadernillo más variado podés sumar: ${falta.slice(0, 3).join(" · ")}</small>` : ""}`; };
     dsel.innerHTML = `<div class="i2-din"><div class="i2-dh"><span class="i2-fmt"><span>⭐</span>Mi selección para los cuadernillos · ${L.length}</span><button type="button" class="i2-x" data-i2cerrar aria-label="Cerrar">✕</button></div>
-      <div class="i2-db">${L.length ? `<div class="i2-selL">${SC2_EFES.map((ef) => { const G = L.filter((x) => x.ef.id === ef.id); return G.length ? `<div class="i2-selG"><h4>${ef.ic} ${e(ef.dia)} · ${e(ef.nombre)}</h4>${G.map((x) => `<div class="i2-selI"><span>${SC2_FORMATOS[x.f][0]}</span><div><b>${e(x.t)}</b><small>${e(SC2_FORMATOS[x.f][1])} · ${e(x.area)}${S.gen[x.id] && !S.gen[x.id]._error ? " · ✨ desarrollada" : ""}</small></div><button type="button" class="btn small ghost" data-i2abrir="${x.id}">Ver</button><button type="button" class="btn small ghost" data-i2quitar="${x.id}" aria-label="Quitar">✕</button></div>`).join("")}</div>` : ""; }).join("")}</div>` : `<div class="i2-vacio">Todavía no elegiste actividades. Tocá ☆ en las que quieras usar en tus cuadernillos.</div>`}</div>
+      <div class="i2-db">${L.length ? `<div class="i2-selL">${SC2_EFES.map((ef) => { const G = L.filter((x) => x.ef.id === ef.id); return G.length ? `<div class="i2-selG" style="--c:${ef.col}"><div class="i2-selh"><h4>${ef.ic} ${e(ef.dia)} · ${e(ef.nombre)}</h4><span>${G.length} ${G.length === 1 ? "actividad" : "actividades"} · ${G.reduce((s2, x) => s2 + x.min, 0)} min</span></div>${bal(G)}${G.map((x, i) => `<div class="i2-selI" style="--g:${gcol(x.f)}"><span class="i2-selic">${SC2_FORMATOS[x.f][0]}</span><div><b>${i + 1}. ${e(x.t)}</b><small>${e(SC2_FORMATOS[x.f][1])} · ${e(x.area)} · ${x.min} min${S.gen[x.id] && !S.gen[x.id]._error ? " · ✨ desarrollada" : ""}</small></div><button type="button" class="btn small ghost" data-i2ord="${x.id}" data-dir="-1" ${i === 0 ? "disabled" : ""} aria-label="Subir">▲</button><button type="button" class="btn small ghost" data-i2ord="${x.id}" data-dir="1" ${i === G.length - 1 ? "disabled" : ""} aria-label="Bajar">▼</button><button type="button" class="btn small ghost" data-i2abrir="${x.id}">Ver</button><button type="button" class="btn small ghost" data-i2quitar="${x.id}" aria-label="Quitar">✕</button></div>`).join("")}</div>` : ""; }).join("")}</div>` : `<div class="i2-vacio"><div style="font-size:40px">⭐</div>Todavía no elegiste actividades. Tocá ☆ en las que quieras usar en tus cuadernillos, o probá con <button type="button" class="btn small" data-i2azar>🎲 Sorprendeme</button></div>`}</div>
       <div class="i2-df"><button type="button" class="btn primary" data-i2word ${L.length ? "" : "disabled"}>⬇ Descargar para Word</button><button type="button" class="btn" data-i2copiartodo ${L.length ? "" : "disabled"}>📋 Copiar todo</button><span class="sp"></span>${L.length ? '<button type="button" class="btn ghost" data-i2vaciar>Vaciar selección</button>' : ""}</div></div>`;
     if (!dsel.open) dsel.showModal(); }
+  function ordenar(id, dir) { const x = porId(id); if (!x) return; const G = S.sel.filter((k) => porId(k) && porId(k).ef.id === x.ef.id), i = G.indexOf(id), j = i + dir; if (j < 0 || j >= G.length) return; const a1 = S.sel.indexOf(G[i]), a2 = S.sel.indexOf(G[j]); [S.sel[a1], S.sel[a2]] = [S.sel[a2], S.sel[a1]]; guardarSel(); abrirSel(); }
 
   // ---------- eventos ----------
-  document.addEventListener("click", async (ev) => { const t = ev.target.closest && ev.target.closest("[data-i2ef],[data-i2g],[data-i2abrir],[data-i2sel],[data-i2misel],[data-i2cerrar],[data-i2mov],[data-i2copiar],[data-i2cl],[data-i2resp],[data-i2word],[data-i2copiartodo],[data-i2vaciar],[data-i2quitar],[data-i2limpiar],[data-i2ir]"); if (!t) return;
+  document.addEventListener("click", async (ev) => { const t = ev.target.closest && ev.target.closest("[data-i2ef],[data-i2g],[data-i2abrir],[data-i2sel],[data-i2misel],[data-i2cerrar],[data-i2mov],[data-i2copiar],[data-i2cl],[data-i2resp],[data-i2word],[data-i2copiartodo],[data-i2vaciar],[data-i2quitar],[data-i2limpiar],[data-i2ir],[data-i2azar],[data-i2modo],[data-i2rail],[data-i2jugar],[data-i2chk],[data-i2abre],[data-i2vf],[data-i2voto],[data-i2reset],[data-i2wa],[data-i2rep],[data-i2like],[data-i2bc],[data-i2ord]"); if (!t) return;
     const d = t.dataset;
     if (d.i2ir !== undefined) { showView(VID); return; }
+    if (d.i2azar !== undefined) { if (dsel.open) dsel.close(); sorpresa(t); return; }
+    if (d.i2modo) { S.modo = d.i2modo; try { localStorage.setItem("cofre-ideas2-modo", S.modo); } catch (er) {} pintar(); return; }
+    if (d.i2rail) { const r = q(".i2-rail"); if (r) r.scrollBy({ left: +d.i2rail * Math.max(300, r.clientWidth * .8), behavior: "smooth" }); return; }
+    if (d.i2jugar) { S.jugar = d.i2jugar === "1"; if (S.abierto) abrir(S.abierto); return; }
+    if (d.i2ord) { ordenar(d.i2ord, +d.dir); return; }
+    if (d.i2chk === "cifrado") { const ins = qa("#i2Juego [data-i2l]"); let ok = 0; ins.forEach((i) => { const b = norm(i.value) === norm(i.dataset.i2l); i.classList.toggle("ok", b); i.classList.toggle("mal", !b && !!i.value); if (b) ok++; }); const r = q("#i2Juego .i2-jres"); if (ok === ins.length) festejo(r, "🎉 ¡Mensaje descifrado!"); else if (r) { r.classList.remove("ok"); r.textContent = `${ok} de ${ins.length} letras correctas. ¡Seguí!`; } return; }
+    if (d.i2abre) { const c = t.closest("[data-i2cand]"), inp = q("input", c); if (norm(inp.value) === norm(inp.dataset.i2r)) { c.classList.add("abierto"); c.classList.remove("mal"); q(".i2-lock", c).textContent = "🔓"; inp.disabled = true; t.disabled = true; } else { c.classList.remove("mal"); void c.offsetWidth; c.classList.add("mal"); }
+      const all = qa("#i2Juego [data-i2cand]"), ab = all.filter((x) => x.classList.contains("abierto")); const cf = q("#i2Juego .i2-cofre"); if (ab.length === all.length) { cf.classList.add("ok"); cf.innerHTML = `<span>🎁</span><b>¡Abriste el cofre! Código: ${e(all.map((x) => q("input", x).dataset.i2r).join("-"))}</b>`; festejo(null); } else cf.innerHTML = `<span>🧰</span><b>${ab.length} de ${all.length} candados abiertos</b>`; return; }
+    if (d.i2vf) { const n = t.closest(".i2-new"); if (n.dataset.ok) return; const bien = d.i2vf === n.dataset.i2v; n.dataset.ok = bien ? "1" : "0"; n.classList.add(bien ? "bien" : "malr"); q(".i2-fb", n).textContent = bien ? "¡Correcto!" : `No: es ${n.dataset.i2v === "V" ? "verdadera" : "falsa"}`; qa("button", n).forEach((b) => (b.disabled = true));
+      const all = qa("#i2Juego .i2-new"), hechas = all.filter((x) => x.dataset.ok); if (hechas.length === all.length) { const bn = hechas.filter((x) => x.dataset.ok === "1").length; const dt = q("#i2Juego .i2-dato"); if (dt) dt.hidden = false; const r = q("#i2Juego .i2-jres"); if (bn === all.length) festejo(r, "🕵️ ¡Detective perfecto!"); else if (r) r.textContent = `Acertaste ${bn} de ${all.length}.`; } return; }
+    if (d.i2voto) { t.dataset.n = (+t.dataset.n || 0) + 1; const ops = qa("#i2Juego [data-i2voto]"), tot = ops.reduce((s2, b) => s2 + (+b.dataset.n || 0), 0); ops.forEach((b) => { const p = Math.round((+b.dataset.n || 0) / tot * 100); q("i", b).style.width = p + "%"; q("b", b).textContent = p + "% · " + (+b.dataset.n || 0); }); const tt = q("#i2Juego [data-i2tot]"); if (tt) tt.textContent = `${tot} ${tot === 1 ? "voto" : "votos"}`; return; }
+    if (d.i2reset !== undefined) { if (S.abierto) abrir(S.abierto); return; }
+    if (d.i2wa !== undefined) { const i = q("#i2WaT"), v2 = (i.value || "").trim(); if (!v2) { i.focus(); return; } const b = document.createElement("div"); b.className = "i2-wb yo env"; const hh = new Date(); b.innerHTML = `<b>Vos</b>${e(v2)}<small>${String(hh.getHours()).padStart(2, "0")}:${String(hh.getMinutes()).padStart(2, "0")} ✓✓</small>`; q("#i2Wa .i2-wain").insertAdjacentElement("beforebegin", b); i.value = ""; return; }
+    if (d.i2rep) { const c = t.closest("[data-i2c]"), i = q("input", c), v2 = (i.value || "").trim(); if (!v2) { i.focus(); return; } const u = (t.closest("[data-i2u]") || { dataset: {} }).dataset.i2u || ""; const r = document.createElement("div"); r.className = "i2-repok"; r.innerHTML = `<b>${e(u.trim())}</b> ${e(v2)}`; q(".i2-rep", c).replaceWith(r); return; }
+    if (d.i2like !== undefined) { const on = t.textContent === "♡"; t.textContent = on ? "❤️" : "♡"; t.classList.toggle("on", on); return; }
+    if (d.i2bc) { t.classList.toggle("on"); const on = qa("#i2Juego [data-i2bc]").map((b) => b.classList.contains("on")); const L3 = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; const r = q("#i2Juego .i2-jres"); if (on.every(Boolean)) festejo(r, "🏆 ¡BINGO!"); else if (L3.some((l) => l.every((k) => on[k]))) { if (r && !/LÍNEA/.test(r.textContent)) festejo(r, "🎉 ¡LÍNEA!"); } else if (r) { r.textContent = ""; r.classList.remove("ok"); } return; }
     if (d.i2sel) { ev.stopPropagation(); alternar(d.i2sel); if (dsel.open) abrirSel(); return; }
-    if (d.i2ef) { S.efe = d.i2ef; S.q = ""; S.grupo = "todos"; try { localStorage.setItem("cofre-ideas2-efe", JSON.stringify(S.efe)); } catch (er) {} pintar(); return; }
+    if (d.i2ef) { if (S.modo === "mapa") { S.modo = "tarjetas"; try { localStorage.setItem("cofre-ideas2-modo", S.modo); } catch (er) {} } S.efe = d.i2ef; S.q = ""; S.grupo = d.i2g2 || "todos"; try { localStorage.setItem("cofre-ideas2-efe", JSON.stringify(S.efe)); } catch (er) {} pintar(); return; }
     if (d.i2g) { S.grupo = d.i2g; pintar(); return; }
     if (d.i2limpiar !== undefined) { S.grupo = "todos"; S.q = ""; pintar(); return; }
     if (d.i2abrir) { if (dsel.open) dsel.close(); abrir(d.i2abrir); return; }
@@ -30729,6 +31011,9 @@ Devolvé SOLO JSON: {"titulo":"...","consigna":"consigna final para el alumno","
   });
   document.addEventListener("keydown", (ev) => { const c = ev.target.closest && ev.target.closest(".i2-card"); if (c && (ev.key === "Enter" || ev.key === " ") && ev.target === c) { ev.preventDefault(); abrir(c.dataset.i2abrir); }
     if (dlg.open && !ev.target.closest("input,textarea") && (ev.key === "ArrowRight" || ev.key === "ArrowLeft")) { const b = q(`[data-i2mov="${ev.key === "ArrowRight" ? 1 : -1}"]`, dlg); if (b && !b.disabled) b.click(); } });
+  document.addEventListener("change", (ev) => { if (ev.target.matches && ev.target.matches("#view-ideas2 [data-i2area]")) { S.area = ev.target.value; pintar(); } });
+  document.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.id === "i2WaT") { ev.preventDefault(); const b = q("[data-i2wa]"); if (b) b.click(); } if (ev.key === "Enter" && ev.target.closest && ev.target.closest(".i2-rep")) { ev.preventDefault(); const b = q("button", ev.target.closest(".i2-rep")); if (b) b.click(); } if (ev.key === "Enter" && ev.target.closest && ev.target.closest(".i2-ci")) { ev.preventDefault(); const b = q("button", ev.target.closest(".i2-ci")); if (b) b.click(); } });
+  document.addEventListener("input", (ev) => { const t = ev.target; if (t.dataset && t.dataset.i2l !== undefined && t.value) { t.value = t.value.toUpperCase(); const ins = qa("#i2Juego [data-i2l]"), i = ins.indexOf(t); if (ins[i + 1]) ins[i + 1].focus(); } });
   let qT = 0; document.addEventListener("input", (ev) => { if (ev.target.id !== "i2Q") return; clearTimeout(qT); const val = ev.target.value; qT = setTimeout(() => { S.q = val; pintar(); const i = q("#i2Q"); if (i) { i.focus(); i.setSelectionRange(val.length, val.length); } }, 220); });
   dlg.addEventListener("close", () => { S.abierto = null; });
   [dlg, dsel].forEach((d) => d.addEventListener("click", (ev) => { if (ev.target === d) d.close(); }));
