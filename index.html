@@ -30110,6 +30110,169 @@ try { const it = IS_NAV[0][1].find((x) => x[0] === "act"); if (it) it[3] = `${Ob
   window.vd = { ventanas, frasesDe, abrirFx, narrAbrir, N };
 })();
 
+// =====================================================================
+// CORREOS PRO · borradores, galería de plantillas y bloques, arrastrar para ordenar, elegir imágenes,
+// vista previa como cada clienta y en modo oscuro, nota de calidad y navegación por pasos
+// =====================================================================
+(() => {
+  const q = (s, r) => (r || document).querySelector(s), qa = (s, r) => [...(r || document).querySelectorAll(s)];
+  const TPL_D = { lanzamiento: "Tapa, qué incluye, páginas de muestra y precio", efe: "Recordatorio de la fecha con el material listo", cupon: "Un descuento especial con código", pend: "Ayuda para terminar un pago pendiente", gracias: "Agradecer y pedir su opinión", blanco: "Empezá de cero con tu texto" };
+  const BLQ_D = { hero: "Imagen grande con título", texto: "Párrafos con negrita", datos: "Hojas, formato, nivel", incluye: "Lista de actividades", galeria: "Hasta 4 páginas de muestra", precio: "Precio, tachado y botón", cupon: "Código de descuento", boton: "Un botón con link", testimonio: "Lo que dijo una seño", firma: "Tu cierre y nombre", redes: "Instagram y tu web" };
+  const abs = (u) => !u ? "" : /^https?:|^data:/.test(u) ? u : `${typeof ML_WEB !== "undefined" ? ML_WEB : "https://cofredidactico.com.ar"}/${String(u).replace(/^\.?\//, "")}`;
+
+  try { const st = document.createElement("style"); st.textContent = `
+.co-hub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:8px;border-radius:16px;border:1px solid var(--line);background:var(--card,var(--surface))}
+.co-hub [role=tab]{font:inherit;font-size:13.5px;font-weight:800;padding:8px 14px;border-radius:12px;border:0;background:transparent;color:inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.co-hub [role=tab][aria-selected=true]{background:var(--accent,#3B82F6);color:#fff}
+.co-hub [role=tab] i{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(127,127,127,.2)}
+.co-hub .co-sp{flex:1}.co-tabs,.co-acc{display:flex;gap:6px;align-items:center}
+@media (max-width:700px){.co-hub{display:grid;gap:8px}.co-hub .co-sp{display:none}.co-tabs{overflow-x:auto;scrollbar-width:none}.co-tabs [role=tab]{flex:none;padding:8px 11px;font-size:13px}.co-acc{flex-wrap:wrap}.co-acc .btn{flex:1 1 auto}}
+.co-bor{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:0 0 16px}
+.co-bc{display:grid;gap:8px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card,var(--surface))}
+.co-bc b{font-size:14.5px}.co-bc small{color:var(--muted);font-size:12px}.co-bc p{margin:0;font-size:12.8px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.co-bc .co-a{display:flex;gap:6px;flex-wrap:wrap}
+.co-vacio{padding:26px 16px;text-align:center;border:1.5px dashed var(--line);border-radius:16px;color:var(--muted);margin:0 0 16px}
+.co-pasos{position:sticky;top:64px;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px;margin:0 0 12px;border-radius:14px;background:color-mix(in srgb,var(--bg,#0F1522) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line)}
+.co-pasos button{flex:none;font:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface,transparent);color:inherit;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.co-pasos button i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:10.5px;background:rgba(127,127,127,.25)}
+.co-pasos button.ok i{background:#10B981;color:#fff}
+.co-tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:2px 0 4px}
+.co-tpl button{display:grid;gap:3px;text-align:left;font:inherit;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface,transparent);color:inherit;cursor:pointer;transition:border-color .15s,transform .12s}
+.co-tpl button:hover{transform:translateY(-1px);border-color:var(--accent,#3B82F6)}
+.co-tpl button.on{border-color:var(--accent,#3B82F6);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#3B82F6) 22%,transparent)}
+.co-tpl b{font-size:13px}.co-tpl small{font-size:11.5px;color:var(--muted);line-height:1.35}
+.co-pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px}
+.co-pal button{display:grid;gap:2px;text-align:left;font:inherit;padding:8px 10px;border-radius:12px;border:1.5px dashed var(--line);background:transparent;color:inherit;cursor:pointer}
+.co-pal button:hover{border-style:solid;border-color:var(--accent,#3B82F6)}
+.co-pal b{font-size:12.5px}.co-pal small{font-size:11px;color:var(--muted)}
+.ml-blq .co-agarre{cursor:grab;padding:2px 6px;margin-right:4px;border-radius:6px;color:var(--muted);user-select:none;font-size:15px}
+.ml-blq.co-arr{opacity:.45}.ml-blq.co-sobre{box-shadow:0 -3px 0 var(--accent,#3B82F6)}
+.co-elegir{font:inherit;font-size:12px;font-weight:800;margin-top:4px;padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2,transparent);color:inherit;cursor:pointer}
+.co-img-dlg{border:0;padding:0;border-radius:18px;width:min(760px,96vw);background:var(--surface,#1A2233);color:var(--ink,#E8EDF7);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.co-img-dlg::backdrop{background:rgba(5,10,20,.6)}
+.co-img-in{padding:16px 18px;display:grid;gap:12px}.co-img-h{display:flex;align-items:center;gap:10px}.co-img-h h3{margin:0;flex:1;font-size:16px}
+.co-img-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:60vh;overflow:auto}
+.co-img-g button{position:relative;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;aspect-ratio:3/4}
+.co-img-g button:hover{border-color:var(--accent,#3B82F6)}.co-img-g img{width:100%;height:100%;object-fit:cover;display:block}
+.co-img-g h4{grid-column:1/-1;margin:6px 0 0;font-size:12px;color:var(--muted)}
+.co-prevbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:12.5px}
+.co-prevbar select{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2,transparent);color:inherit;max-width:240px}
+.co-prevbar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.ml2-frame.co-osc iframe{filter:invert(.92) hue-rotate(180deg)}
+.co-nota{display:flex;align-items:center;gap:12px;margin:10px 0 4px}
+.co-ring{--p:0;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c,#10B981) calc(var(--p)*1%),rgba(127,127,127,.2) 0);flex:none}
+.co-ring b{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card,var(--surface));font-size:14px}
+.co-nota div{display:grid}.co-nota small{color:var(--muted);font-size:12px}
+.co-fab{display:none}
+@media (max-width:900px){.co-fab{position:fixed;left:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;padding:11px 16px;border-radius:999px;border:0;background:var(--accent,#3B82F6);color:#fff;font:inherit;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.35);cursor:pointer}.co-pasos{top:56px}}
+`; document.head.appendChild(st); } catch (e) {}
+
+  // ===================== BORRADORES CON NOMBRE =====================
+  const BOR = "borradoresCorreo";
+  const lista = () => { try { return Object.entries(db._all()).filter(([k]) => k.startsWith(BOR + "/")).map(([k, v]) => ({ id: k.split("/")[1], ...v })).sort((a, b) => String(b.updated).localeCompare(String(a.updated))); } catch (e) { return []; } };
+  let VISTA = "crear", ACTUAL = null;
+  async function guardarBorrador(como) {
+    if (!db) return; let nombre = (ACTUAL && !como && ACTUAL.nombre) || "";
+    if (!nombre || como) { const sug = (ML.asunto || "").replace(/\{[^}]+\}/g, "").replace(/[\p{Extended_Pictographic}]/gu, "").trim().slice(0, 50) || "Correo sin título"; nombre = await pedirNombre(como ? `${sug} (copia)` : sug); if (!nombre) return; }
+    const id = (!como && ACTUAL && ACTUAL.id) || ("b" + Date.now().toString(36)), n = (() => { try { return mlAudience().length; } catch (e) { return 0; } })();
+    const doc = { nombre, ml: JSON.parse(JSON.stringify(ML)), seg: segActual(), n, updated: new Date().toISOString() };
+    try { await db.doc(`${BOR}/${id}`).set(doc); ACTUAL = { id, nombre }; toast(`💾 Guardado: “${nombre}”`, "ok"); pintarHub(); } catch (e) { toast("No se pudo guardar el borrador.", "warn"); } }
+  function segActual() { const o = {}; ["mlBase", "mlTema", "mlNoTema", "mlProv", "mlLast"].forEach((id) => { const e = q("#" + id); if (e) o[id] = e.value; }); return o; }
+  function abrirBorrador(id) { const b = lista().find((x) => x.id === id); if (!b || !b.ml) return;
+    ML = { tpl: "blanco", tema: "cofre", asunto: "", pre: "", mat: "", bl: [], ...JSON.parse(JSON.stringify(b.ml)) }; ACTUAL = { id, nombre: b.nombre };
+    Object.entries(b.seg || {}).forEach(([k, v]) => { const e = q("#" + k); if (e && [...e.options].some((o) => o.value === v)) e.value = v; });
+    VISTA = "crear"; mlSync(); try { mlRenderAud(); } catch (e) {} pintarHub(); mejorar(); toast(`Abriste “${b.nombre}”`, "ok"); q("#mlApp").scrollIntoView({ behavior: "smooth", block: "start" }); }
+  async function borrarBorrador(id) { const b = lista().find((x) => x.id === id); if (!b) return; if (!(await confirmar(`¿Borrar el borrador “${b.nombre}”? No se puede deshacer.`))) return; try { await db.doc(`${BOR}/${id}`).delete(); if (ACTUAL && ACTUAL.id === id) ACTUAL = null; toast("Borrador borrado", "info"); pintarHub(); } catch (e) { toast("No se pudo borrar.", "warn"); } }
+  function nuevoCorreo(tpl) { ACTUAL = null; mlCargarTpl(tpl || "lanzamiento", false); try { mlRenderAud(); } catch (e) {} VISTA = "crear"; pintarHub(); mejorar(); }
+  // ventanitas propias (nombre y confirmación) para no usar los diálogos del navegador
+  const dlgMini = document.createElement("dialog"); dlgMini.className = "co-img-dlg"; document.body.appendChild(dlgMini);
+  function pedirNombre(def) { return new Promise((ok) => { dlgMini.innerHTML = `<form class="co-img-in" method="dialog"><div class="co-img-h"><h3>💾 Guardar borrador</h3></div><label class="field"><span>Nombre del borrador</span><input id="coNom" maxlength="70" value="${esc(def)}"></label><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn small" value="no">Cancelar</button><button class="btn small primary" value="si">Guardar</button></div></form>`;
+      dlgMini.onclose = () => ok(dlgMini.returnValue === "si" ? (q("#coNom").value || def).trim() : ""); dlgMini.showModal(); setTimeout(() => { const i = q("#coNom"); i.focus(); i.select(); }, 30); }); }
+  function confirmar(txt) { return new Promise((ok) => { dlgMini.innerHTML = `<form class="co-img-in" method="dialog"><div class="co-img-h"><h3>${esc(txt)}</h3></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn small" value="no">Cancelar</button><button class="btn small danger" value="si">Sí, borrar</button></div></form>`; dlgMini.onclose = () => ok(dlgMini.returnValue === "si"); dlgMini.showModal(); }); }
+  const hace = (iso) => { const d = Math.floor((Date.now() - Date.parse(iso)) / 864e5); return d <= 0 ? "hoy" : d === 1 ? "ayer" : `hace ${d} días`; };
+  function pintarHub() {
+    const app = q("#mlApp"); if (!app) return; let hub = q("#coHub"); const grid = q(".ml2-grid", app);
+    if (!hub) { hub = document.createElement("div"); hub.id = "coHub"; app.insertBefore(hub, grid || app.firstChild); }
+    const L = lista(), env = (() => { try { return Object.keys(db._all()).filter((k) => k.startsWith("correos/")).length; } catch (e) { return 0; } })();
+    hub.innerHTML = `<div class="co-hub"><div class="co-tabs" role="tablist"><button role="tab" type="button" data-cov="crear" aria-selected="${VISTA === "crear"}">✏️ ${ACTUAL ? esc(ACTUAL.nombre.slice(0, 28)) : "Crear correo"}</button><button role="tab" type="button" data-cov="bor" aria-selected="${VISTA === "bor"}">📁 Borradores <i>${L.length}</i></button><button role="tab" type="button" data-cov="env" aria-selected="false">📊 Enviados <i>${env}</i></button></div><span class="co-sp"></span><div class="co-acc">
+      <button type="button" class="btn small" data-coa="guardar">💾 ${ACTUAL ? "Guardar" : "Guardar borrador"}</button>${ACTUAL ? '<button type="button" class="btn small ghost" data-coa="copia">Guardar como…</button>' : ""}<button type="button" class="btn small primary" data-coa="nuevo">＋ Nuevo correo</button></div></div>
+      ${VISTA === "bor" ? (L.length ? `<div class="co-bor">${L.map((b) => `<article class="co-bc"><b>${esc(b.nombre)}</b><p>${esc((b.ml && b.ml.asunto) || "(sin asunto)")}</p><small>${(b.ml && (ML_TPL[b.ml.tpl] || {}).n) || "Correo"} · ${b.n ? `${nf(b.n)} destinatarias · ` : ""}editado ${hace(b.updated)}</small>
+          <div class="co-a"><button type="button" class="btn small primary" data-coab="${b.id}">Abrir</button><button type="button" class="btn small" data-codup="${b.id}">Duplicar</button><button type="button" class="btn small ghost" data-codel="${b.id}">Borrar</button></div></article>`).join("")}</div>`
+        : `<div class="co-vacio">Todavía no guardaste borradores. Armá un correo y tocá <b>💾 Guardar borrador</b> para tenerlo a mano y reutilizarlo.</div>`) : ""}`;
+    if (grid) grid.hidden = VISTA === "bor";
+  }
+  document.addEventListener("click", async (e) => { const t = e.target.closest && e.target.closest("[data-cov],[data-coa],[data-coab],[data-codup],[data-codel]"); if (!t || !t.closest("#view-correos")) return; e.preventDefault();
+    if (t.dataset.cov) { if (t.dataset.cov === "env") { const h = q("#mlHist"); if (h) h.closest(".card").scrollIntoView({ behavior: "smooth", block: "start" }); return; } VISTA = t.dataset.cov; pintarHub(); if (VISTA === "crear") mejorar(); return; }
+    if (t.dataset.coa === "guardar") return guardarBorrador(false); if (t.dataset.coa === "copia") return guardarBorrador(true); if (t.dataset.coa === "nuevo") return nuevoCorreo();
+    if (t.dataset.coab) return abrirBorrador(t.dataset.coab); if (t.dataset.codel) return borrarBorrador(t.dataset.codel);
+    if (t.dataset.codup) { const b = lista().find((x) => x.id === t.dataset.codup); if (!b) return; const id = "b" + Date.now().toString(36); try { await db.doc(`${BOR}/${id}`).set({ ...b, id: undefined, nombre: `${b.nombre} (copia)`, updated: new Date().toISOString() }); toast("Borrador duplicado", "ok"); pintarHub(); } catch (er) { toast("No se pudo duplicar.", "warn"); } } });
+
+  // ===================== GALERÍA DE PLANTILLAS Y DE BLOQUES =====================
+  function galeriaTpl() { const sel = q("#mlTpl"); if (!sel) return; const lab = sel.closest("label"); let g = q("#coTpl");
+    if (!g) { g = document.createElement("div"); g.id = "coTpl"; const sec = sel.closest("section"); const h = q("h3", sec); h.insertAdjacentElement("afterend", g); if (lab) lab.style.display = "none"; }
+    g.innerHTML = `<span class="ml2-lab" style="font-size:12.5px;font-weight:800;color:var(--muted)">Elegí una plantilla</span><div class="co-tpl">${Object.entries(ML_TPL).map(([k, t]) => `<button type="button" data-cotpl="${k}" class="${ML.tpl === k ? "on" : ""}"><b>${esc(t.n)}</b><small>${esc(TPL_D[k] || "")}</small></button>`).join("")}</div>`; }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-cotpl]"); if (!b) return; const sel = q("#mlTpl"); if (!sel) return; sel.value = b.dataset.cotpl; sel.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(mejorar, 30); });
+  function paleta() { const add = q("#mlBlq .ml-add"); if (!add || q(".co-pal", add.parentElement)) return; add.style.display = "none";
+    add.insertAdjacentHTML("afterend", `<div class="co-pal">${Object.entries(ML_BLQ).map(([k, n]) => `<button type="button" data-copal="${k}"><b>＋ ${esc(n)}</b><small>${esc(BLQ_D[k] || "")}</small></button>`).join("")}</div>`); }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-copal]"); if (!b) return; const s = q("#mlAddSel"), a = q("#mlAdd"); if (!s || !a) return; s.value = b.dataset.copal; a.click(); setTimeout(() => { mejorar(); const L = qa("#mlBlq .ml-blq"); const u = L[L.length - 1]; if (u) { u.scrollIntoView({ behavior: "smooth", block: "center" }); u.animate([{ boxShadow: "0 0 0 3px #8B5CF6" }, { boxShadow: "0 0 0 0 transparent" }], { duration: 1200 }); } }, 60); });
+
+  // ===================== ARRASTRAR PARA ORDENAR LOS BLOQUES =====================
+  let arr = null;
+  function agarres() { qa("#mlBlq .ml-blq").forEach((b) => { const h = q(".ml-bh", b); if (h && !q(".co-agarre", h)) { h.insertAdjacentHTML("afterbegin", '<span class="co-agarre" title="Arrastrá para cambiar el orden" aria-hidden="true">⠿</span>'); } b.draggable = true; }); }
+  document.addEventListener("dragstart", (e) => { const b = e.target.closest && e.target.closest("#mlBlq .ml-blq"); if (!b) return; if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "") && b.contains(document.activeElement)) { e.preventDefault(); return; } arr = +b.dataset.mlb; b.classList.add("co-arr"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", String(arr)); } catch (er) {} });
+  document.addEventListener("dragover", (e) => { const b = e.target.closest && e.target.closest("#mlBlq .ml-blq"); if (arr == null || !b) return; e.preventDefault(); qa("#mlBlq .co-sobre").forEach((x) => x.classList.remove("co-sobre")); b.classList.add("co-sobre"); });
+  document.addEventListener("drop", (e) => { const b = e.target.closest && e.target.closest("#mlBlq .ml-blq"); if (arr == null || !b) return; e.preventDefault(); const to = +b.dataset.mlb, from = arr; arr = null; if (from === to) return mlBloques(); const [x] = ML.bl.splice(from, 1); ML.bl.splice(to, 0, x); mlSync(); setTimeout(mejorar, 0); });
+  document.addEventListener("dragend", () => { arr = null; qa("#mlBlq .co-arr,#mlBlq .co-sobre").forEach((x) => x.classList.remove("co-arr", "co-sobre")); });
+
+  // ===================== ELEGIR IMÁGENES (de tu web) =====================
+  const dlgImg = document.createElement("dialog"); dlgImg.className = "co-img-dlg"; document.body.appendChild(dlgImg); let destino = null;
+  function botonesImagen() { qa('#mlBlq [data-mlk="img"], #mlBlq [data-mlk="imgs"]').forEach((i) => { if (i.nextElementSibling && i.nextElementSibling.classList.contains("co-elegir")) return; i.insertAdjacentHTML("afterend", `<button type="button" class="co-elegir" data-coimg>🖼️ ${i.dataset.mlk === "imgs" ? "Elegir páginas" : "Elegir imagen"}</button>`); }); }
+  function abrirImagenes(inp) {
+    destino = inp; const p = typeof mlMatSel === "function" ? mlMatSel() : null, cat = (typeof mlCat !== "undefined" && mlCat) || [], multi = inp.dataset.mlk === "imgs";
+    const del = p ? [p.imagen, ...(p.imagenes || []), ...(p.previews || [])].filter(Boolean) : [], otras = cat.filter((x) => !p || x.id !== p.id).map((x) => x.imagen).filter(Boolean);
+    const card = (u) => `<button type="button" data-coel="${esc(u)}" title="${esc(u)}"><img src="${esc(abs(u))}" alt="" loading="lazy" onerror="this.parentElement.remove()"></button>`;
+    dlgImg.innerHTML = `<div class="co-img-in"><div class="co-img-h"><h3>${multi ? "🖼️ Elegí hasta 4 páginas" : "🖼️ Elegí una imagen"}</h3><button type="button" class="btn small" data-coimgx>Cerrar</button></div>
+      <div class="co-img-g">${del.length ? `<h4>${esc(p.nombre)}</h4>${[...new Set(del)].map(card).join("")}` : `<h4>Elegí un material arriba para ver sus páginas.</h4>`}${otras.length ? `<h4>Tapas de otros materiales</h4>${otras.slice(0, 60).map(card).join("")}` : ""}</div>
+      ${multi ? '<p class="muted" style="margin:0;font-size:12.5px">Tocá varias: se van sumando (máximo 4). Tocá “Cerrar” al terminar.</p>' : ""}</div>`;
+    dlgImg.showModal(); }
+  dlgImg.addEventListener("click", (e) => { if (e.target === dlgImg || e.target.closest("[data-coimgx]")) { dlgImg.close(); return; } const b = e.target.closest("[data-coel]"); if (!b || !destino) return; const u = b.dataset.coel;
+    if (destino.dataset.mlk === "imgs") { const L = destino.value.split("\n").map((x) => x.trim()).filter(Boolean); if (!L.includes(u)) L.push(u); destino.value = L.slice(-4).join("\n"); b.style.borderColor = "#10B981"; }
+    else { destino.value = u; dlgImg.close(); } destino.dispatchEvent(new Event("input", { bubbles: true })); });
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-coimg]"); if (!b) return; e.preventDefault(); abrirImagenes(b.previousElementSibling); });
+
+  // ===================== VISTA PREVIA: COMO CADA CLIENTA, MODO OSCURO Y NOTA =====================
+  let comoIdx = 0, oscuro = false;
+  if (typeof mlAudience === "function") { const _a = mlAudience; mlAudience = function () { const a = _a.apply(this, arguments); if (mlAudience.prev && comoIdx > 0 && a[comoIdx]) { const b = a.slice(); const [x] = b.splice(comoIdx, 1); b.unshift(x); return b; } return a; }; }
+  if (typeof mlRenderPrev === "function") { const _rp = mlRenderPrev; mlRenderPrev = function () { mlAudience.prev = true; try { return _rp.apply(this, arguments); } finally { mlAudience.prev = false; setTimeout(notaCalidad, 0); } }; }
+  function barraPrev() { const fr = q(".ml2-prev .ml2-frame"); if (!fr) return; let bar = q("#coPrevBar"); let a = []; try { a = mlAudience(); } catch (e) {}
+    if (!bar) { bar = document.createElement("div"); bar.id = "coPrevBar"; bar.className = "co-prevbar"; fr.insertAdjacentElement("beforebegin", bar); }
+    if (comoIdx >= a.length) comoIdx = 0;
+    bar.innerHTML = `<span>👀 Ver como</span><select id="coComo" aria-label="Ver el correo como">${a.length ? a.slice(0, 40).map((x, i) => `<option value="${i}" ${i === comoIdx ? "selected" : ""}>${esc(x.name || x.email)}</option>`).join("") : '<option value="0">María (ejemplo)</option>'}</select><label><input type="checkbox" id="coOsc" ${oscuro ? "checked" : ""}> 🌙 Modo oscuro <span class="muted">(aproximado)</span></label>`;
+    fr.classList.toggle("co-osc", oscuro); }
+  document.addEventListener("change", (e) => { if (e.target.id === "coComo") { comoIdx = +e.target.value; mlRenderPrev(); } if (e.target.id === "coOsc") { oscuro = e.target.checked; const fr = q(".ml2-prev .ml2-frame"); if (fr) fr.classList.toggle("co-osc", oscuro); } });
+  function notaCalidad() { const ul = q("#mlCheck"); if (!ul) return; let L = []; try { L = mlChequeo(); } catch (e) { return; } const ok = L.filter((x) => x[0]).length, p = L.length ? Math.round(ok / L.length * 100) : 0;
+    let n = q("#coNota"); if (!n) { n = document.createElement("div"); n.id = "coNota"; n.className = "co-nota"; ul.insertAdjacentElement("beforebegin", n); }
+    const c = p >= 90 ? "#10B981" : p >= 70 ? "#F59E0B" : "#EF4444", txt = p >= 90 ? "¡Listo para enviar!" : p >= 70 ? "Casi: revisá los avisos de abajo" : "Le faltan cosas importantes";
+    n.innerHTML = `<span class="co-ring" style="--p:${p};--c:${c}"><b>${p}</b></span><div><b>Calidad del correo</b><small>${txt} · ${ok} de ${L.length} puntos bien</small></div>`; pasos(); }
+
+  // ===================== PASOS (navegación fija) =====================
+  function pasos() { const grid = q("#mlApp .ml2-grid"); if (!grid) return; let n = q("#coPasos"); if (!n) { n = document.createElement("nav"); n.id = "coPasos"; n.className = "co-pasos"; n.setAttribute("aria-label", "Pasos del correo"); grid.insertAdjacentElement("beforebegin", n); } n.hidden = VISTA === "bor";
+    let aud = 0; try { aud = mlAudience().length; } catch (e) {} const on = (ML.bl || []).filter((b) => b.on).length, secs = qa(".ml2-grid .ml2-col > section");
+    const P = [["1", "Correo", !!ML.asunto, 0], ["2", `Bloques (${on})`, on > 0, 1], ["3", `A quién (${nf(aud)})`, aud > 0, 2], ["✓", "Revisar y enviar", false, "prev"]];
+    n.innerHTML = P.map(([i, t, ok, k]) => `<button type="button" class="${ok ? "ok" : ""}" data-copaso="${k}"><i>${ok ? "✓" : i}</i>${esc(t)}</button>`).join(""); n._secs = secs; }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-copaso]"); if (!b) return; const k = b.dataset.copaso, el = k === "prev" ? q(".ml2-prev") : (q("#coPasos")._secs || [])[+k]; if (el) { const y = el.getBoundingClientRect().top + scrollY - 120; scrollTo({ top: y, behavior: "smooth" }); } });
+  // en el celular: botón para saltar a la vista previa
+  function fab() { const v = q("#view-correos"); if (!v) return; if (!q("#coFab")) v.insertAdjacentHTML("beforeend", '<button type="button" class="co-fab" id="coFab" data-copaso="prev">👀 Ver el correo</button>');
+    const pv = q(".ml2-prev"), f = q("#coFab"); if (pv && "IntersectionObserver" in window && !pv._coIO) { pv._coIO = new IntersectionObserver((es) => { f.style.visibility = es[0].isIntersecting || VISTA === "bor" ? "hidden" : ""; }); pv._coIO.observe(pv); } }
+
+  // ===================== MONTAJE =====================
+  function mejorar() { try { if (!q("#mlApp") || q("#view-correos").hidden) return; pintarHub(); galeriaTpl(); paleta(); agarres(); botonesImagen(); barraPrev(); notaCalidad(); fab(); } catch (e) { console.warn("correos", e); } }
+  ["mlBloques", "mlSync", "mlRenderAud"].forEach((nm) => { try { const f = window[nm]; if (typeof f !== "function") return; window[nm] = function () { const r = f.apply(this, arguments); setTimeout(mejorar, 0); return r; }; } catch (e) {} });
+  if (typeof renderCorreos === "function") { const _r = renderCorreos; renderCorreos = async function () { const r = await _r.apply(this, arguments); mejorar(); return r; }; }
+  if (typeof showView === "function") { const _sv = showView; showView = function (v) { const r = _sv.apply(this, arguments); if (v === "correos") setTimeout(mejorar, 400); return r; }; }
+  window.co = { mejorar, lista, guardarBorrador, abrirBorrador };
+})();
+
 // ---------- (2) GENERADOR DE MENSAJES ----------
 let sampleFn=null, genBusy=false;
 function adForMat(m){ return autodm.find(a=>{ const x=matForAd(a); return x&&x.k===m.k; })||null; }
