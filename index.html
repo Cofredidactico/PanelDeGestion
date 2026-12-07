@@ -29885,6 +29885,231 @@ try { const it = IS_NAV[0][1].find((x) => x[0] === "act"); if (it) it[3] = `${Ob
   window.gx = { chequeos, resumenSalud, proxima, pintarSemana, pintarEmbudoMat, pintarProx, registrar, reg: () => regBuf };
 })();
 
+// =====================================================================
+// ESTUDIO DE VIDEO 1 · cada corte con su transición y su sonido · zoom al punto que elijas
+// · subtítulos que siguen tu voz · narrar con apuntador (cada hoja dura lo que tardás en leerla)
+// =====================================================================
+(() => {
+  const q = (s, r) => (r || document).querySelector(s);
+  const SFX = [["auto", "Automático"], ["whoosh", "💨 Whoosh"], ["pop", "🫧 Pop"], ["chime", "🔔 Campanita"], ["boom", "🥁 Golpe"], ["tick", "⏱️ Tic"], ["ding", "✨ Ding"], ["none", "🔇 Sin sonido"]];
+  const LENTAS = ["cube", "page", "bars", "grid", "blinds", "heart", "libro"];
+  const durTxt = (v) => String(Math.round(v * 10) / 10).replace(".", ",") + " s";
+
+  try { const st = document.createElement("style"); st.textContent = `
+.vs-foto .vd-on{position:absolute;top:6px;right:6px;z-index:2;display:flex;gap:3px}
+.vs-foto .vd-on i{position:static;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(17,24,39,.78);color:#fff;font-style:normal;font-size:11px}
+.vd-dlg{border:0;padding:0;border-radius:20px;max-width:min(860px,96vw);width:860px;background:var(--surface,#1A2233);color:var(--ink,#E8EDF7);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.vd-dlg::backdrop{background:rgba(5,10,20,.6);backdrop-filter:blur(4px)}
+.vd-in{padding:18px 20px;display:grid;gap:14px}
+.vd-h{display:flex;align-items:center;gap:10px}.vd-h h2{margin:0;font-size:18px;flex:1}.vd-h small{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+.vd-x{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font-size:16px;cursor:pointer}
+.vd-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:720px){.vd-g{grid-template-columns:1fr}}
+.vd-img{position:relative;border-radius:14px;overflow:hidden;background:#0B1020;cursor:crosshair;user-select:none;touch-action:none}
+.vd-img canvas{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain;margin:auto}
+.vd-mira{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.4),inset 0 0 0 2px rgba(0,0,0,.25);pointer-events:none;transition:left .12s,top .12s}
+.vd-mira::after{content:"";position:absolute;inset:26px;border-radius:50%;background:#fff}
+.vd-f{display:grid;gap:6px}.vd-f label{font-size:12.5px;font-weight:800;color:var(--muted)}
+.vd-f select{font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2,transparent);color:inherit}
+.vd-nota{font-size:12.5px;line-height:1.45;color:var(--muted);margin:0}
+.vd-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.vd-gl{display:grid;gap:10px;max-height:56vh;overflow:auto;padding-right:4px}
+.vd-gi{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start}
+.vd-gi img{width:64px;height:auto;border-radius:6px;background:#fff}
+.vd-gi textarea{width:100%;font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2,transparent);color:inherit;resize:vertical;min-height:52px}
+.vd-gi b{font-size:12px;color:var(--muted)}
+.vd-ap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:center}@media(max-width:720px){.vd-ap{grid-template-columns:1fr}}
+.vd-ap img{width:100%;max-height:46vh;object-fit:contain;border-radius:12px;background:#fff}
+.vd-lee{font-size:clamp(20px,3.2vw,30px);font-weight:800;line-height:1.35}
+.vd-sig{margin-top:10px;font-size:14px;color:var(--muted)}
+.vd-pr{height:6px;border-radius:999px;background:var(--line);overflow:hidden}.vd-pr i{display:block;height:100%;background:linear-gradient(90deg,#8B5CF6,#3B82F6)}
+.vd-rec{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#EF4444}.vd-rec::before{content:"";width:10px;height:10px;border-radius:50%;background:#EF4444;animation:vdp 1s infinite}
+@keyframes vdp{50%{opacity:.25}}
+.vd-big{font-size:16px!important;padding:12px 18px!important}
+`; document.head.appendChild(st); } catch (e) {}
+
+  // ===================== 5 · CADA HOJA: ZOOM AL PUNTO ELEGIDO, TRANSICIÓN Y SONIDO =====================
+  // la transición y el sonido de cada corte se aplican sobre el plan del video
+  if (typeof vsPlan === "function") { const _plan = vsPlan;
+    vsPlan = function () { const P = _plan.apply(this, arguments); try {
+      P.segs.forEach((s, i) => { if (s.tipo !== "foto" || !s.f) return; const f = s.f;
+        if (i > 0 && f.tr && f.tr !== "auto") { s.tr = f.tr; const lenta = LENTAS.includes(s.tr); s.td = Math.max(0.12, Math.min(lenta ? 0.7 : 0.6, s.d * (lenta ? 0.5 : 0.42))); }
+        if (i > 0 && f.sfx && f.sfx !== "auto") { const j = P.M.findIndex((m) => Math.abs(m[0] - s.t0) < 1e-6 && ["whoosh", "boom", "tick", "pop", "chime", "ding"].includes(m[1]));
+          if (f.sfx === "none") { if (j >= 0) P.M.splice(j, 1); } else if (j >= 0) P.M[j] = [s.t0, f.sfx]; else { P.M.push([s.t0, f.sfx]); P.M.sort((a, b) => a[0] - b[0]); } } });
+    } catch (e) { console.warn(e); } return P; }; }
+  // zoom al punto: solo la foto se acerca (dentro de su marco); textos, logo y sombra quedan quietos
+  let FOCO = null; const ESCALADAS = new WeakSet();
+  if (typeof lzEsc === "function") { const _esc = lzEsc; lzEsc = function (cv) { const r = _esc.apply(this, arguments); if (FOCO && cv === FOCO.img && r) ESCALADAS.add(r); return r; }; }
+  // en "foto completa" la hoja se dibuja como tarjeta (con sombra): se recuerda cuál es para acercarla adentro de su marco
+  const TARJ = new WeakMap();
+  if (typeof vsTarjeta === "function") { const _tj = vsTarjeta; vsTarjeta = function (f, dw, dh) { const S = _tj.apply(this, arguments); try { if (FOCO && f && f.img === FOCO.img && S && S.c) TARJ.set(S.c, { p: S.p || 0, w: dw, h: dh }); } catch (e) {} return S; }; }
+  if (typeof vsEscena === "function") { const _esc2 = vsEscena;
+    vsEscena = function (x, P, s, lt) {
+      if (!s || s.tipo !== "foto" || !s.f || !s.f.foco) return _esc2.apply(this, arguments);
+      const f = s.f, p = Math.max(0, Math.min(1, lt / s.d)), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, z = 1 + (f.zoom || 0.55) * e, orig = x.drawImage;
+      FOCO = { img: f.img };
+      x.drawImage = function (src) {
+        if (TARJ.has(src) && arguments.length === 5) { const T = TARJ.get(src), [, dx, dy, dw, dh] = arguments, k = dw / (T.w + 2 * T.p), ix = dx + T.p * k, iy = dy + T.p * k, iw = T.w * k, ih = T.h * k;
+          // la cámara se acerca a la hoja entera (con su sombra), hacia el punto elegido
+          const px = ix + f.foco.x * iw, py = iy + f.foco.y * ih, tx = px + (ix + iw / 2 - px) * 0.35 * e, ty = py + (iy + ih / 2 - py) * 0.35 * e;
+          return orig.call(this, src, tx - (px - dx) * z, ty - (py - dy) * z, dw * z, dh * z); }
+        if ((src === f.img || ESCALADAS.has(src)) && (arguments.length === 5 || arguments.length === 9)) { const a = [...arguments], n = a.length, dx = a[n - 4], dy = a[n - 3], dw = a[n - 2], dh = a[n - 1];
+          if (dw < P.W * 0.3 && dh < P.H * 0.3) return orig.apply(this, arguments); // el fondo desenfocado y miniaturas no se tocan
+          const px = dx + f.foco.x * dw, py = dy + f.foco.y * dh, cx = Math.max(0, Math.min(P.W, dx + dw / 2)), cy = Math.max(0, Math.min(P.H, dy + dh / 2)), tx = px + (cx - px) * 0.35 * e, ty = py + (cy - py) * 0.35 * e;
+          const ndw = dw * z, ndh = dh * z, ndx = tx - f.foco.x * ndw, ndy = ty - f.foco.y * ndh;
+          this.save(); this.beginPath(); this.rect(dx, dy, dw, dh); this.clip(); a[n - 4] = ndx; a[n - 3] = ndy; a[n - 2] = ndw; a[n - 1] = ndh; const r = orig.apply(this, a); this.restore(); return r; }
+        return orig.apply(this, arguments); };
+      try { return _esc2.apply(this, arguments); } finally { x.drawImage = orig; FOCO = null; } }; }
+  // en la tarjeta de cada hoja: botón 🎯 y marcas de lo que tiene; duraciones exactas (de la narración) también aparecen
+  if (typeof vsFotosHtml === "function") { const _fh = vsFotosHtml;
+    vsFotosHtml = function () { let h = _fh.apply(this, arguments); try {
+      VS.fotos.forEach((f) => { const ini = `data-vsid="${f.id}">`, at = h.indexOf(ini); if (at < 0) return;
+        const marcas = [f.foco ? "🎯" : "", f.tr && f.tr !== "auto" ? "✨" : "", f.sfx && f.sfx !== "auto" ? (f.sfx === "none" ? "🔇" : "🔊") : ""].filter(Boolean);
+        const fin = h.indexOf('<button type="button" class="btn small ghost" data-vsdel', at);
+        if (fin > 0) h = h.slice(0, fin) + `<button type="button" class="btn small ghost" data-vdfx="${f.id}" title="Zoom a un punto, transición y sonido de esta hoja">🎯</button>` + h.slice(fin);
+        if (marcas.length) h = h.replace(ini, `${ini}<span class="vd-on" aria-hidden="true">${marcas.map((m) => `<i>${m}</i>`).join("")}</span>`);
+        if (f.dur && ![0, 0.5, 0.8, 1, 1.5, 2, 3, 4, 5].includes(f.dur)) { const sel = h.indexOf("<select data-vsdur", at); if (sel > 0) { const cierra = h.indexOf(">", sel) + 1; h = h.slice(0, cierra) + `<option value="${f.dur}" selected>${durTxt(f.dur)}</option>` + h.slice(cierra); } } });
+    } catch (e) { console.warn(e); } return h; }; }
+  const dlgFx = document.createElement("dialog"); dlgFx.className = "vd-dlg"; dlgFx.id = "vdFx"; document.body.appendChild(dlgFx);
+  let FX = null;
+  function abrirFx(id) {
+    const f = VS.fotos.find((x) => x.id === +id); if (!f) return; const k = VS.fotos.indexOf(f); FX = { f, foco: f.foco ? { ...f.foco } : null, zoom: f.zoom || 0.55 };
+    dlgFx.innerHTML = `<div class="vd-in"><div class="vd-h"><h2>Hoja ${k + 1}: zoom, transición y sonido<small>Tocá en la hoja el lugar al que querés que se acerque la cámara.</small></h2><button type="button" class="vd-x" data-vdc aria-label="Cerrar">✕</button></div>
+      <div class="vd-g"><div class="vd-img" id="vdImg"><canvas id="vdCv"></canvas><span class="vd-mira" id="vdMira" ${FX.foco ? "" : "hidden"}></span></div>
+        <div style="display:grid;gap:14px">
+          <div class="vd-f"><label>🎯 Zoom al punto</label><select id="vdZoom"><option value="0.3" ${FX.zoom <= 0.3 ? "selected" : ""}>Suave</option><option value="0.55" ${FX.zoom > 0.3 && FX.zoom < 0.8 ? "selected" : ""}>Medio</option><option value="0.95" ${FX.zoom >= 0.8 ? "selected" : ""}>Fuerte</option></select>
+            <p class="vd-nota" id="vdZn">${FX.foco ? "Listo: la cámara se va a acercar a ese punto mientras dura la hoja." : "Sin punto elegido: la hoja se mueve como siempre."}</p></div>
+          <div class="vd-f"><label for="vdTr">✨ Transición al entrar a esta hoja</label><select id="vdTr">${VS_TR.map(([v, n]) => `<option value="${v}" ${(f.tr || "auto") === v ? "selected" : ""}>${v === "auto" ? "Automática (la del diseño)" : n}</option>`).join("")}</select></div>
+          <div class="vd-f"><label for="vdSfx">🔊 Sonido del corte</label><select id="vdSfx">${SFX.map(([v, n]) => `<option value="${v}" ${(f.sfx || "auto") === v ? "selected" : ""}>${n}</option>`).join("")}</select>
+            <p class="vd-nota">${VS.sfx ? "Suena en el momento en que entra esta hoja." : "Ojo: los efectos de sonido están apagados en el diseño (“Efectos de sonido”)."}</p></div>
+          ${k === 0 ? '<p class="vd-nota">Es la primera hoja: la transición y el sonido se aplican si antes hay portada o collage.</p>' : ""}
+        </div></div>
+      <div class="vd-acts"><button type="button" class="btn small ghost" data-vdq>Quitar todo</button><button type="button" class="btn small" data-vdc>Cancelar</button><button type="button" class="btn small primary" data-vdok>Guardar</button></div></div>`;
+    const cv = q("#vdCv"), s = Math.min(1, 900 / Math.max(f.w, f.h)); cv.width = Math.round(f.w * s); cv.height = Math.round(f.h * s); cv.getContext("2d").drawImage(f.img, 0, 0, cv.width, cv.height);
+    ponerMira(); dlgFx.showModal();
+  }
+  function ponerMira() { const m = q("#vdMira"), cv = q("#vdCv"); if (!m || !cv) return; if (!FX.foco) { m.hidden = true; return; } const r = cv.getBoundingClientRect(), b = q("#vdImg").getBoundingClientRect(); m.hidden = false; m.style.left = r.left - b.left + FX.foco.x * r.width + "px"; m.style.top = r.top - b.top + FX.foco.y * r.height + "px"; }
+  dlgFx.addEventListener("pointerdown", (e) => { const cv = e.target.closest && e.target.closest("#vdImg") && q("#vdCv"); if (!cv || !FX) return; const r = cv.getBoundingClientRect(); FX.foco = { x: Math.max(0.03, Math.min(0.97, (e.clientX - r.left) / r.width)), y: Math.max(0.03, Math.min(0.97, (e.clientY - r.top) / r.height)) }; ponerMira(); const n = q("#vdZn"); if (n) n.textContent = "Listo: la cámara se va a acercar a ese punto mientras dura la hoja."; });
+  dlgFx.addEventListener("click", (e) => { const t = e.target; if (t === dlgFx || t.closest("[data-vdc]")) { dlgFx.close(); return; } if (!FX) return; const f = FX.f;
+    if (t.closest("[data-vdq]")) { delete f.foco; delete f.tr; delete f.sfx; delete f.zoom; dlgFx.close(); vsTodo(); toast("Hoja como al principio", "ok"); return; }
+    if (t.closest("[data-vdok]")) { if (FX.foco) { f.foco = FX.foco; f.zoom = +q("#vdZoom").value; } else { delete f.foco; delete f.zoom; } f.tr = q("#vdTr").value; f.sfx = q("#vdSfx").value; dlgFx.close();
+      vsTodo(); try { const s = vsPlanC.segs.find((x) => x.f === f); if (s) { vsT = Math.max(0, s.t0 - 0.4); vsDibujar(); } } catch (er) {} toast("✓ Guardado: mirá la vista previa en ese momento", "ok"); } });
+  addEventListener("resize", () => { if (dlgFx.open) ponerMira(); });
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-vdfx]"); if (!b) return; e.preventDefault(); e.stopPropagation(); abrirFx(b.dataset.vdfx); }, true);
+
+  // ===================== 7 · SUBTÍTULOS QUE SIGUEN TU VOZ =====================
+  // frases de la voz: se detectan las pausas (sin internet y sin mandar el audio a ningún lado)
+  const FRASES = new WeakMap();
+  function frasesDe(buf) {
+    if (FRASES.has(buf)) return FRASES.get(buf); const sr = buf.sampleRate, n = Math.floor(sr * 0.02), ch = buf.numberOfChannels, L = buf.length, E = [];
+    const d0 = buf.getChannelData(0), d1 = ch > 1 ? buf.getChannelData(1) : null;
+    for (let i = 0; i + n <= L; i += n) { let s = 0; for (let j = i; j < i + n; j++) { const v = d1 ? (d0[j] + d1[j]) / 2 : d0[j]; s += v * v; } E.push(Math.sqrt(s / n)); }
+    const o = E.slice().sort((a, b) => a - b), piso = o[Math.floor(o.length * 0.2)] || 0, alto = o[Math.floor(o.length * 0.95)] || 0.1, um = piso + (alto - piso) * 0.16;
+    let segs = [], a = -1; E.forEach((v, i) => { if (v >= um && a < 0) a = i; if (v < um && a >= 0) { segs.push([a, i]); a = -1; } }); if (a >= 0) segs.push([a, E.length]);
+    const out = []; segs.forEach(([x, y]) => { const s = [x * 0.02, y * 0.02]; const ult = out[out.length - 1]; if (ult && s[0] - ult[1] < 0.28) ult[1] = s[1]; else out.push(s); });
+    const r = out.filter((s) => s[1] - s[0] >= 0.18); FRASES.set(buf, r); return r;
+  }
+  function trozos() { const L = []; VS.subs.split("\n").map((z) => z.trim()).filter(Boolean).forEach((z, li) => { const w = z.split(/\s+/); if (w.length <= 6) L.push({ t: z, li }); else { const n = Math.ceil(w.length / 5), per = Math.ceil(w.length / n); for (let i = 0; i < w.length; i += per) L.push({ t: w.slice(i, i + per).join(" "), li }); } }); return L; }
+  // ventana de tiempo (en el video) de cada trozo de subtítulo
+  function ventanas(P) {
+    const V = VS.voz; if (!V || !V.buf) return null; const T = trozos(); if (!T.length) return null; const vi = V.inicio || 0;
+    // narración con apuntador: cada línea va con su hoja; los trozos de una línea se reparten adentro según la voz
+    if (VS.narr && VS.narr.on) { const fs = P.segs.filter((s) => s.tipo === "foto"), out = [];
+      const lineas = [...new Set(T.map((x) => x.li))];
+      lineas.forEach((li) => { const s = fs[li]; if (!s) return; const tz = T.filter((x) => x.li === li), tot = tz.reduce((a, x) => a + x.t.length, 0) || 1; let a = s.t0 + 0.05, acc = 0;
+        tz.forEach((x) => { acc += x.t.length; const b = s.t0 + (s.d - 0.1) * (acc / tot); out.push({ t: x.t, a, b }); a = b; }); });
+      return out; }
+    const F = frasesDe(V.buf).map(([a, b]) => [a + vi, b + vi]); if (!F.length) return null;
+    const S = F.reduce((a, f) => a + f[1] - f[0], 0), tot = T.reduce((a, x) => a + x.t.replace(/\s/g, "").length, 0) || 1;
+    const real = (c) => { let r = c; for (const f of F) { const d = f[1] - f[0]; if (r <= d) return f[0] + r; r -= d; } return F[F.length - 1][1]; };
+    // cada corte cae en la pausa más cercana, si hay una cerca
+    const pausas = F.slice(1).map((f, i) => ({ c: F.slice(0, i + 1).reduce((a, g) => a + g[1] - g[0], 0), t: f[0] }));
+    let acc = 0, a = F[0][0]; const out = [];
+    T.forEach((x, k) => { acc += x.t.replace(/\s/g, "").length; let c = S * acc / tot, b, sig;
+      if (k < T.length - 1) { const p = pausas.reduce((m, z) => (Math.abs(z.c - c) < Math.abs(m.c - c) ? z : m), { c: Infinity }); if (Math.abs(p.c - c) < Math.min(0.9, S / T.length * 0.45)) { b = p.t - 0.02; sig = p.t; } else { b = real(c); sig = b; } } else b = F[F.length - 1][1] + 0.25;
+      out.push({ t: x.t, a, b }); a = sig; });
+    return out;
+  }
+  if (typeof vsSubtitulos === "function") { const _sub = vsSubtitulos;
+    vsSubtitulos = function (x, P, t) {
+      if (!VS.subOn || !VS.subSync || !VS.voz || !VS.voz.buf) return _sub.apply(this, arguments);
+      let W = null; try { W = ventanas(P); } catch (e) { console.warn(e); } if (!W) return _sub.apply(this, arguments);
+      const w = W.find((z) => t >= z.a && t < z.b + 0.12); if (!w) return;
+      const guard = VS.subs; VS.subs = w.t;
+      try { return _sub.call(this, x, { ...P, segs: [{ tipo: "foto", t0: w.a, d: Math.max(0.3, w.b + 0.12 - w.a) }] }, t); } finally { VS.subs = guard; } }; }
+  // casilla "Sincronizar con mi voz" debajo de los subtítulos
+  function casillaSync() { const ta = q("#vsSubs"); if (!ta) return; let c = q("#vdSyncBox");
+    if (!c) { c = document.createElement("div"); c.id = "vdSyncBox"; c.style.cssText = "margin-top:8px;display:grid;gap:4px"; ta.insertAdjacentElement("afterend", c); }
+    const hay = !!(VS.voz && VS.voz.buf), F = hay ? frasesDe(VS.voz.buf) : [];
+    c.innerHTML = `<label class="check"><input type="checkbox" id="vdSync" ${VS.subSync && hay ? "checked" : ""} ${hay ? "" : "disabled"}> 🎙️ Que los subtítulos sigan mi voz</label><small class="muted" style="font-size:12px">${hay ? (VS.narr && VS.narr.on ? "Cada línea aparece con su hoja de la narración." : `Detecté ${F.length} ${F.length === 1 ? "frase" : "frases"} en tu voz: cada línea aparece cuando la decís (una línea por frase queda perfecto).`) : "Grabá o subí tu voz en off y tildá esto: cada frase aparece justo cuando la decís."}</small>`; }
+  document.addEventListener("change", (e) => { if (e.target && e.target.id === "vdSync") { VS.subSync = e.target.checked; if (VS.subSync) VS.subOn = true; try { vsSync(); } catch (er) {} vsRedibujar(); } }, true);
+
+  // ===================== 10 · NARRAR CON APUNTADOR =====================
+  const dlgN = document.createElement("dialog"); dlgN.className = "vd-dlg"; dlgN.id = "vdNarr"; document.body.appendChild(dlgN);
+  const N = { paso: "guion", k: 0, rec: null, marcas: [], t0: 0, lineas: [] };
+  function narrGuion() {
+    N.paso = "guion"; if (!N.lineas.length || N.lineas.length !== VS.fotos.length) N.lineas = VS.fotos.map((f) => f.narr || f.texto || "");
+    dlgN.innerHTML = `<div class="vd-in"><div class="vd-h"><h2>🎙️ Narrar con apuntador<small>1 · Escribí qué vas a decir en cada hoja. 2 · Grabás leyendo y pasás de hoja cuando terminás la frase.</small></h2><button type="button" class="vd-x" data-vn="x" aria-label="Cerrar">✕</button></div>
+      ${VS.fotos.length ? `<div class="vd-gl">${VS.fotos.map((f, i) => `<div class="vd-gi"><img src="${f.thumb}" alt=""><div><b>Hoja ${i + 1}</b><textarea data-vnl="${i}" rows="2" maxlength="220" placeholder="Ej.: Mirá esta sopa de letras para el Día de la Tradición">${esc(N.lineas[i] || "")}</textarea></div></div>`).join("")}</div>
+        <div class="vd-acts"><button type="button" class="btn small" data-vn="ia">✨ Que Claude escriba el guion</button><button type="button" class="btn small primary vd-big" data-vn="grabar">Siguiente: grabar ▶</button></div>`
+      : `<p class="vd-nota">Primero sumá las hojas o fotos del video (por ejemplo con “Traer el carrusel del lanzamiento”) y después volvé acá.</p><div class="vd-acts"><button type="button" class="btn small primary" data-vn="x">Entendido</button></div>`}</div>`;
+  }
+  function narrGrabar() {
+    N.paso = "grabar"; const k = N.k, f = VS.fotos[k], grab = !!N.rec, ult = k === VS.fotos.length - 1, seg = grab ? Math.floor((performance.now() - N.t0) / 1000) : 0;
+    dlgN.innerHTML = `<div class="vd-in"><div class="vd-h"><h2>${grab ? `<span class="vd-rec">Grabando · ${seg} s</span>` : "Listo para grabar"}<small>Hoja ${k + 1} de ${VS.fotos.length} · ${grab ? (ult ? "Cuando termines, tocá “Terminar”." : "Al terminar la frase, tocá “Siguiente” (o la barra espaciadora).") : "Tocá “Empezar” y leé en voz alta, con calma."}</small></h2><button type="button" class="vd-x" data-vn="cancelar" aria-label="Cancelar">✕</button></div>
+      <div class="vd-pr"><i style="width:${Math.round((k + (grab ? 0.5 : 0)) / VS.fotos.length * 100)}%"></i></div>
+      <div class="vd-ap"><img src="${f.thumb}" alt=""><div><div class="vd-lee">${esc(N.lineas[k] || "(sin texto: describí la hoja con tus palabras)")}</div>${VS.fotos[k + 1] ? `<div class="vd-sig">Después: ${esc((N.lineas[k + 1] || "").slice(0, 90))}</div>` : ""}</div></div>
+      <div class="vd-acts">${grab ? `<button type="button" class="btn small" data-vn="cancelar">Cancelar</button><button type="button" class="btn small primary vd-big" data-vn="${ult ? "fin" : "sig"}">${ult ? "✓ Terminar" : "Siguiente hoja ▶"}</button>` : `<button type="button" class="btn small" data-vn="volver">◀ Volver al guion</button><button type="button" class="btn small primary vd-big" data-vn="empezar">⏺ Empezar a grabar</button>`}</div></div>`;
+  }
+  async function narrEmpezar() {
+    try { const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }), mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find((t) => MediaRecorder.isTypeSupported(t)) || "", mr = new MediaRecorder(st, mime ? { mimeType: mime } : {}), ch = [];
+      mr.ondataavailable = (e) => { if (e.data.size) ch.push(e.data); };
+      N.rec = { mr, st, ch, mime, tm: setInterval(() => { const h = q("#vdNarr .vd-rec"); if (h && N.rec) h.textContent = `Grabando · ${Math.floor((performance.now() - N.t0) / 1000)} s`; }, 500) };
+      N.k = 0; N.marcas = [0]; mr.start(250); N.t0 = performance.now(); narrGrabar(); }
+    catch (e) { toast("No se pudo usar el micrófono desde acá. Probá abriendo el panel en el navegador y permitiendo el micrófono.", "warn"); } }
+  function narrParar(guardar) { const R = N.rec; if (!R) return; clearInterval(R.tm); N.rec = null;
+    R.mr.onstop = async () => { R.st.getTracks().forEach((t) => t.stop()); if (!guardar) return; const fin = (performance.now() - N.t0) / 1000; await narrAplicar(new Blob(R.ch, { type: R.mime || "audio/webm" }), fin); }; R.mr.stop(); }
+  async function narrAplicar(blob, fin) {
+    dlgN.innerHTML = `<div class="vd-in"><div class="vd-h"><h2>Armando tu video narrado…</h2></div><p class="vd-nota">Ajusto cada hoja al tiempo que hablaste y pongo los subtítulos.</p></div>`;
+    try { const ac = new (window.AudioContext || window.webkitAudioContext)(), buf = await ac.decodeAudioData(await blob.arrayBuffer()); try { ac.close(); } catch (e) {}
+      const M = N.marcas.concat([Math.min(buf.duration, fin)]);
+      VS.fotos.forEach((f, i) => { const d = Math.max(0.6, M[i + 1] - M[i] + (i === VS.fotos.length - 1 ? 0.5 : 0)); f.dur = Math.round(d * 20) / 20; f.aj = 0; f.narr = N.lineas[i] || ""; });
+      VS.ritmo = false; VS.subs = N.lineas.map((l, i) => l.trim() || (VS.fotos[i].texto || "").trim() || "…").join("\n"); VS.subOn = true; VS.subSync = true; VS.narr = { on: true };
+      if (VS.voz && VS.voz.url) URL.revokeObjectURL(VS.voz.url);
+      VS.voz = { buf, dur: buf.duration, url: URL.createObjectURL(blob), nombre: "narración con apuntador", inicio: 0, vol: 1, duck: true };
+      vsPlanC = vsPlan(); const p1 = vsPlanC.segs.find((s) => s.tipo === "foto"); VS.voz.inicio = p1 ? Math.round(p1.t0 * 100) / 100 : 0;
+      try { vsSync(); } catch (e) {} try { vsVozPintar(); } catch (e) {} vsTodo(); dlgN.close(); vsT = p1 ? Math.max(0, p1.t0 - 0.2) : 0; try { vsDibujar(); } catch (e) {}
+      toast(`✓ Video narrado listo: ${VS.fotos.length} hojas, ${durTxt(buf.duration)} de voz, con subtítulos`, "ok"); }
+    catch (e) { console.warn(e); toast("No pude procesar la grabación. Probá de nuevo.", "warn"); narrGuion(); } }
+  async function narrIA(b) {
+    let sample = null; try { sample = window.claude && claude.use ? await claude.use("sample") : null; } catch (e) {}
+    if (!sample) { toast("Para que Claude escriba el guion, abrí el panel dentro de Claude.", "warn"); return; }
+    b.disabled = true; b.textContent = "✨ Escribiendo…";
+    try { const datos = VS.fotos.map((f, i) => `Hoja ${i + 1}: ${f.nombre || ""}${f.texto ? ` (texto en pantalla: ${f.texto})` : ""}`).join("\n");
+      const r = await sample.json(`Sos la voz de "Cofre Didáctico", una marca argentina de materiales didácticos para docentes de primaria. Escribí el guion para narrar un video corto (reel) que muestra estas hojas, en este orden:\n${datos}\n${VS.titulo ? `Tema del video: ${VS.titulo.replace(/\*/g, "")}.` : ""}${VS.kw ? ` Al final se invita a comentar la palabra ${VS.kw}.` : ""}\nReglas: español rioplatense con voseo, tono cálido de seño a seño, una frase por hoja de 6 a 14 palabras, sin emojis, sin hashtags, la primera frase engancha y la última invita a conseguir el material. Devolvé solo un array JSON de ${VS.fotos.length} strings.`, { modelTier: "quick" });
+      const L = Array.isArray(r) ? r : (r && (r.lineas || r.guion)) || []; if (!L.length) throw new Error("vacío");
+      N.lineas = VS.fotos.map((_, i) => String(L[i] || "").trim()); narrGuion(); toast("✓ Guion listo: revisalo y cambiá lo que quieras", "ok"); }
+    catch (e) { toast("No se pudo escribir el guion ahora. Probá de nuevo o escribilo vos.", "warn"); b.disabled = false; b.textContent = "✨ Que Claude escriba el guion"; } }
+  function narrAbrir() { N.k = 0; narrGuion(); if (!dlgN.open) dlgN.showModal(); }
+  dlgN.addEventListener("input", (e) => { const t = e.target; if (t.dataset && t.dataset.vnl != null) N.lineas[+t.dataset.vnl] = t.value; });
+  dlgN.addEventListener("cancel", (e) => { if (N.rec) { e.preventDefault(); narrParar(false); narrGrabar(); } });
+  dlgN.addEventListener("click", (e) => { const b = e.target.closest("[data-vn]"); if (!b) { if (N.rec && e.target.closest(".vd-ap img")) avanzar(); return; } const a = b.dataset.vn;
+    if (a === "x") dlgN.close(); else if (a === "ia") narrIA(b); else if (a === "grabar") { N.k = 0; narrGrabar(); } else if (a === "volver") narrGuion();
+    else if (a === "empezar") narrEmpezar(); else if (a === "sig") avanzar(); else if (a === "fin") narrParar(true);
+    else if (a === "cancelar") { if (N.rec) narrParar(false); N.k = 0; narrGrabar(); } });
+  function avanzar() { if (!N.rec) return; if (N.k >= VS.fotos.length - 1) { narrParar(true); return; } N.k++; N.marcas.push((performance.now() - N.t0) / 1000); narrGrabar(); }
+  document.addEventListener("keydown", (e) => { if (!dlgN.open || !N.rec) return; if (e.code === "Space" || e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); avanzar(); } }, true);
+  // botones para abrirlo: en la voz en off y junto a "Traer el carrusel"
+  if (typeof vsVozHtml === "function") { const _vh = vsVozHtml; vsVozHtml = function () { const h = _vh.apply(this, arguments); return h + `<div class="vs-fila" style="margin-top:6px"><button type="button" class="btn small" data-vdnarr>🎙️ Narrar con apuntador</button><span class="muted" style="font-size:12px">Leés el texto de cada hoja y cada una dura lo que tardás en decirlo.</span></div>`; }; }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-vdnarr]"); if (!b) return; e.preventDefault(); narrAbrir(); }, true);
+  // si se cambia algo a mano, la narración sigue mientras haya voz
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#vsVozDel")) { VS.narr = null; VS.subSync = false; } }, true);
+  function montarExtras() { try { casillaSync(); const a = q("#view-video .vs-acciones-fotos, #view-video #vsImpHojas"); const fila = a && a.closest(".actions"); if (fila && !q("[data-vdnarr]", fila)) fila.insertAdjacentHTML("beforeend", '<button class="btn small" type="button" data-vdnarr>🎙️ Narrar con apuntador</button>'); } catch (e) {} }
+  if (typeof vsTodo === "function") { const _t = vsTodo; vsTodo = function () { const r = _t.apply(this, arguments); setTimeout(montarExtras, 0); return r; }; }
+  if (typeof vsVozPintar === "function") { const _vp = vsVozPintar; vsVozPintar = function () { const r = _vp.apply(this, arguments); setTimeout(casillaSync, 0); return r; }; }
+  if (typeof showView === "function") { const _sv = showView; showView = function (v) { const r = _sv.apply(this, arguments); if (v === "video") setTimeout(montarExtras, 300); return r; }; }
+  window.vd = { ventanas, frasesDe, abrirFx, narrAbrir, N };
+})();
+
 // ---------- (2) GENERADOR DE MENSAJES ----------
 let sampleFn=null, genBusy=false;
 function adForMat(m){ return autodm.find(a=>{ const x=matForAd(a); return x&&x.k===m.k; })||null; }
