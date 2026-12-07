@@ -29621,6 +29621,270 @@ try { const it = IS_NAV[0][1].find((x) => x[0] === "act"); if (it) it[3] = `${Ob
   window.pk4 = { fabCheck, edAplicar, paleta, renglones, aLineas, hojaDe, vAbrir, vCerrar, MINI, ED };
 })();
 
+// =====================================================================
+// GESTIÓN PRO 1 · Salud y respaldo (nueva) · Clientas para la próxima fecha · Tu semana en Inicio · Embudo por material
+// =====================================================================
+(() => {
+  const q = (s, r) => (r || document).querySelector(s);
+  const DIA = 864e5, hoy0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const hace = (t) => { if (!t) return "nunca"; const d = Math.floor((Date.now() - t) / DIA); return d <= 0 ? "hoy" : d === 1 ? "ayer" : `hace ${d} días`; };
+  const fechaDe = (x) => { if (!x) return null; if (x instanceof Date) return +x; const s = String(x); let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m) return +new Date(+m[1], +m[2] - 1, +m[3], 12); m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(s); if (m) { let y = +m[3]; if (y < 100) y += 2000; return +new Date(y, +m[2] - 1, +m[1], 12); } const t = Date.parse(s); return isNaN(t) ? null : t; };
+  const ICO = {
+    pulso: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>', nube: '<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.5 4.3 4.3 0 0 0 7 18z"/>', carrito: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2.5l2.2 11h11l2-8H6.4"/>',
+    web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', ojo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    git: '<circle cx="6" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M6 7.7v8.6M18 11.2c0 4-6 3-11 5.6"/>', libro: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/>',
+    ig: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/>', caja: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>', disco: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
+  const svg = (k) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k] || ""}</svg>`;
+
+  try { const st = document.createElement("style"); st.textContent = `
+.gx-top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}.gx-top>div{flex:1;min-width:240px}
+.gx-est{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;border:1px solid var(--line)}
+.gx-est.ok{background:color-mix(in srgb,#10B981 14%,transparent);color:#10B981;border-color:color-mix(in srgb,#10B981 35%,transparent)}
+.gx-est.warn{background:color-mix(in srgb,#F59E0B 14%,transparent);color:#D97706;border-color:color-mix(in srgb,#F59E0B 35%,transparent)}
+.gx-est.bad{background:color-mix(in srgb,#EF4444 14%,transparent);color:#EF4444;border-color:color-mix(in srgb,#EF4444 35%,transparent)}
+.gx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:18px}
+.gx-c{position:relative;display:grid;grid-template-columns:40px 1fr;gap:4px 12px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card,var(--surface));min-width:0}
+.gx-c::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--gxc,#94A3B8)}
+.gx-c.ok{--gxc:#10B981}.gx-c.warn{--gxc:#F59E0B}.gx-c.bad{--gxc:#EF4444}.gx-c.off{--gxc:#94A3B8}
+.gx-ic{grid-row:span 3;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--gxc) 14%,transparent);color:var(--gxc)}.gx-ic svg{width:21px;height:21px}
+.gx-c h3{margin:0;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gx-c h3 em{font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--gxc) 16%,transparent);color:var(--gxc)}
+.gx-c p{margin:0;font-size:12.8px;line-height:1.45;color:var(--muted)}.gx-c small{font-size:11.5px;color:var(--muted)}
+.gx-c .gx-a{grid-column:2;margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.gx-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.gx-two{grid-template-columns:1fr}}
+.gx-res{display:grid;gap:10px}.gx-res .gx-k{display:flex;gap:18px;flex-wrap:wrap}.gx-res .gx-k div{display:grid}.gx-res .gx-k b{font-size:20px}.gx-res .gx-k span{font-size:12px;color:var(--muted)}
+.gx-dif{margin-top:10px;display:grid;gap:4px;font-size:13px}.gx-dif div{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:10px;background:var(--surface-2,rgba(127,127,127,.08))}
+.gx-log{display:grid;gap:2px;max-height:420px;overflow:auto;margin-top:6px}.gx-log h4{margin:10px 0 4px;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.gx-li{display:grid;grid-template-columns:44px 22px 1fr;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;font-size:13px}.gx-li:hover{background:var(--surface-2,rgba(127,127,127,.08))}
+.gx-li time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}.gx-li small{color:var(--muted)}
+.gx-sem{margin:0 0 16px;padding:16px 18px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#3B82F6) 9%,var(--card,var(--surface))),var(--card,var(--surface)))}
+.gx-sem-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.gx-sem-h h2{margin:0;font-size:16px}.gx-sem-h .meta{margin-left:auto}
+.gx-sem-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media(max-width:900px){.gx-sem-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gx-sem-k div{padding:10px 12px;border-radius:14px;background:var(--surface-2,rgba(127,127,127,.07));display:grid;gap:2px;min-width:0}
+.gx-sem-k span{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.gx-sem-k b{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-d{font-size:12px;font-weight:800}.gx-d.up{color:#10B981}.gx-d.down{color:#EF4444}.gx-d.eq{color:var(--muted)}
+.gx-sem p.gx-fr{margin:12px 0 0;font-size:13.5px;line-height:1.5}
+.gx-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--line);background:var(--surface-2,transparent);color:inherit;cursor:pointer}
+.gx-chip.ok{color:#10B981}.gx-chip.warn{color:#D97706}.gx-chip.bad{color:#EF4444}
+.gx-prox{margin:0 0 14px;padding:14px 16px;border-radius:18px;border:1px solid color-mix(in srgb,#8B5CF6 35%,var(--line));background:color-mix(in srgb,#8B5CF6 7%,var(--card,var(--surface)))}
+.gx-prox-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.gx-prox-h b{font-size:15px}.gx-prox-h .btn{margin-left:auto}
+.gx-prox-l{display:grid;gap:6px;margin-top:12px;max-height:460px;overflow:auto}
+.gx-pr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.07))}
+.gx-pr div{min-width:0}.gx-pr b{display:block;font-size:13.5px}.gx-pr small{font-size:12px;color:var(--muted)}.gx-pr .gx-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.gx-msg{width:100%;margin-top:10px;font:inherit;font-size:13px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface,transparent);color:inherit;resize:vertical;min-height:84px}
+.gx-em{margin-top:14px}.gx-em table{width:100%;border-collapse:collapse;font-size:13px}.gx-em th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:800;padding:6px 8px;border-bottom:1px solid var(--line)}
+.gx-em td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}.gx-em td.n{font-weight:700;max-width:280px}
+.gx-bar{display:flex;align-items:center;gap:8px;min-width:110px}.gx-bar i{display:block;height:8px;border-radius:999px;background:var(--accent,#3B82F6);min-width:3px}
+.gx-dx{display:inline-block;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px}.gx-dx.warn{background:color-mix(in srgb,#F59E0B 16%,transparent);color:#D97706}.gx-dx.ok{background:color-mix(in srgb,#10B981 16%,transparent);color:#10B981}.gx-dx.n{color:var(--muted)}
+.gx-em-k{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+#gxLogF{font:inherit;font-size:12.5px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2,var(--surface));color:inherit}
+@media(max-width:700px){.gx-em td:nth-child(3),.gx-em th:nth-child(3){display:none}.gx-em td.n{max-width:150px}}
+`; document.head.appendChild(st); } catch (e) {}
+
+  // ===================== REGISTRO DE CAMBIOS (en este dispositivo) =====================
+  const REG_K = "cofre-registro", AREA = { ventas: "Ventas", materiales: "Materiales", links: "Accesos", posts: "Calendario", envios: "Envíos", gastos: "Gastos", pagos: "Pagos", lanzamientos: "Lanzamientos", panel: "Ajustes del panel", motor: "Motor creador", plantillas: "Plantillas", autodm: "Respuestas IG", correos: "Correos", clientes: "Clientes" };
+  const areaDe = (p) => AREA[String(p || "").split("/")[0]] || String(p || "").split("/")[0] || "Datos";
+  let regBuf = lsGet(REG_K, []); if (!Array.isArray(regBuf)) regBuf = [];
+  function registrar(a, p) { try { const t = Date.now(), last = regBuf[0]; if (last && last.p === p && last.a === a && t - last.t < 4000) { last.t = t; last.n = (last.n || 1) + 1; } else regBuf.unshift({ t, a, p: String(p || "").slice(0, 120) }); if (regBuf.length > 400) regBuf.length = 400; lsSet(REG_K, regBuf); if (currentView === "salud") setTimeout(pintarRegistro, 50); } catch (e) {} }
+  function conRegistro(d) {
+    if (!d || d.__gx) return d; const pass = (t, o, names) => { names.forEach((n) => { if (typeof t[n] === "function" && !(n in o)) o[n] = (...a) => t[n](...a); }); return o; };
+    const ref = (r) => { if (!r) return r; const o = { __wrapped: true, __gx: true, get id() { return r.id; }, get path() { return r.path; },
+      set: async (...a) => { const x = await r.set(...a); registrar("guardó", r.path); return x; }, update: async (...a) => { const x = await r.update(...a); registrar("actualizó", r.path); return x; },
+      delete: async (...a) => { const x = await r.delete(...a); registrar("borró", r.path); return x; }, collection: (c) => coll(r.collection(c)) }; return pass(r, o, ["get", "onSnapshot"]); };
+    const coll = (c) => { if (!c) return c; const o = { __wrapped: true, __gx: true, get path() { return c.path; }, get id() { return c.id; }, doc: (...a) => ref(c.doc(...a)), add: async (v) => { const x = await c.add(v); registrar("agregó", (c.path || "") + "/" + (x && x.id || "")); return x; } };
+      return pass(c, o, ["get", "onSnapshot", "where", "orderBy", "limit"]); };
+    const o = { __wrapped: true, __gx: true, doc: (p) => ref(d.doc(p)), collection: (c) => coll(d.collection(c)) };
+    if (typeof d._upsert === "function") o._upsert = async (m) => { const x = await d._upsert(m); Object.keys(m || {}).forEach((k) => registrar("guardó", k)); return x; };
+    if (typeof d._remove === "function") o._remove = async (ps) => { const x = await d._remove(ps); [].concat(ps || []).forEach((k) => registrar("borró", k)); return x; };
+    if (typeof d._replace === "function") o._replace = async (...a) => { const x = await d._replace(...a); registrar("reemplazó todos los datos", "panel"); return x; };
+    return pass(d, o, ["transaction", "runTransaction", "batch", "_all", "_stamps", "_isEmpty", "_poll", "_api"]);
+  }
+  if (typeof wrapDbToasts === "function") { const _w = wrapDbToasts; wrapDbToasts = function (d) { return conRegistro(_w.apply(this, arguments)); }; }
+
+  // ===================== 4 · SALUD Y RESPALDO =====================
+  const RESP_K = "cofre-respaldo-ultimo";
+  const ghTok = () => { try { return localStorage.getItem("cofre-gh-token") || localStorage.getItem("gh_token_panel") || localStorage.getItem("gh_token") || ""; } catch (e) { return ""; } };
+  let ghEstado = null, ghT = 0;
+  async function probarGitHub() { const t = ghTok(); if (!t) { ghEstado = "sin"; return; } if (ghEstado && Date.now() - ghT < 10 * 60e3) return; ghT = Date.now();
+    try { const r = await fetch("https://api.github.com/rate_limit", { headers: { Authorization: "token " + t, Accept: "application/vnd.github+json" } }); ghEstado = r.ok ? "ok" : r.status === 401 ? "vencido" : "error"; } catch (e) { ghEstado = "red"; } }
+  function edad(t, okD, warnD) { if (!t) return "off"; const d = (Date.now() - t) / DIA; return d <= okD ? "ok" : d <= warnD ? "warn" : "bad"; }
+  function chequeos() {
+    const L = [], M = typeof MODE !== "undefined" ? MODE : {};
+    L.push(M.cloud ? { k: "ok", ic: "nube", n: "Guardado de tus datos", e: "En tu cuenta", d: "Se guardan en tu cuenta de Claude y los ves igual en todos tus dispositivos." }
+      : M.supa ? { k: "ok", ic: "nube", n: "Guardado de tus datos", e: "En tu Supabase", d: "Se guardan en tu Supabase y se sincronizan con el panel web." }
+      : { k: "warn", ic: "nube", n: "Guardado de tus datos", e: "Solo este navegador", d: "Si se borran los datos del navegador, se pierden. Descargá un respaldo seguido.", a: [["Descargar respaldo", "respaldo"]] });
+    const sm = typeof salesMeta !== "undefined" && salesMeta, tv = sm && fechaDe(sm.updated), kv = edad(tv, 7, 21);
+    L.push({ k: tv ? kv : "bad", ic: "carrito", n: "Ventas de Empretienda", e: tv ? `Actualizadas ${hace(tv)}` : "Sin datos", d: tv ? `${sm.fuente || "Sincronizadas"}${sm.hasta ? ` · últimas ventas del ${sm.hasta}` : ""}.${kv !== "ok" ? " Conviene sincronizar para ver lo más nuevo." : ""}` : "Todavía no hay ventas cargadas.", a: [["Ir a Ventas", "v:ventas"]] });
+    const ws = typeof webstats !== "undefined" && webstats, tw = ws && fechaDe(ws.gen), kw = edad(tw, 8, 15);
+    L.push({ k: tw ? kw : "off", ic: "web", n: "Visitas de tu web", e: tw ? `Actualizadas ${hace(tw)}` : "Sin datos", d: tw ? `${ws.fuente || "Umami"}: se actualiza los lunes.${kw !== "ok" ? " Pasó más de una semana sin actualizarse." : ""}` : "Las visitas llegan con la actualización semanal de los lunes.", a: [["Ver estadísticas", "v:stats"]] });
+    const vi = typeof visitas !== "undefined" && visitas, tvi = vi && fechaDe(vi.gen);
+    L.push({ k: tvi ? edad(tvi, 8, 15) : "off", ic: "ojo", n: "Interés por material", e: tvi ? `Actualizado ${hace(tvi)}` : "Sin datos", d: tvi ? `${(vi.items || []).length} materiales medidos: vistas, clics en “Comprar” y ventas.` : "Se completa con la actualización semanal de la web.", a: [["Ver embudo", "v:embudo"]] });
+    const g = ghEstado || (ghTok() ? "?" : "sin");
+    L.push({ k: g === "ok" ? "ok" : g === "sin" ? "off" : g === "?" ? "warn" : "bad", ic: "git", n: "GitHub (tu web)", e: { ok: "Conectado", sin: "Sin conectar", vencido: "Clave vencida", error: "No responde", red: "Sin conexión", "?": "Revisando…" }[g],
+      d: { ok: "La clave funciona: podés publicar cambios en tu web desde el panel.", sin: "Solo hace falta para publicar en tu web desde el panel. La clave se carga en Plataformas y queda solo en este navegador.", vencido: "GitHub rechazó la clave. Generá una nueva y cargala de nuevo en el panel.", error: "GitHub respondió con un error. Probá de nuevo en un rato.", red: "No se pudo llegar a GitHub desde esta vista.", "?": "Comprobando la clave…" }[g] });
+    const bs = typeof bbSes === "function" ? bbSes() : null;
+    L.push({ k: bs && bs.token ? "ok" : "off", ic: "libro", n: "Mi biblioteca", e: bs && bs.token ? `Conectada ${hace(bs.at)}` : "Sin conectar", d: bs && bs.token ? "El panel puede ver y habilitar materiales en la biblioteca de tus clientas." : "Conectala desde la sección Mi biblioteca para cargar compras y habilitar materiales." });
+    const ig = typeof igDaily !== "undefined" && igDaily && igDaily.length ? igDaily[igDaily.length - 1].d : null, ti = ig ? +new Date(+ig.slice(0, 4), +ig.slice(4, 6) - 1, +ig.slice(6, 8), 12) : null;
+    L.push({ k: ti ? edad(ti, 3, 10) : "off", ic: "ig", n: "Instagram (Metricool)", e: ti ? `Datos ${hace(ti)}` : "Sin datos en esta vista", d: ti ? "Seguidores, alcance y publicaciones al día." : "Se completa al abrir la sección Instagram con el panel dentro de Claude.", a: [["Abrir Instagram", "v:instagram"]] });
+    const tr = lsGet(RESP_K, 0), kr = edad(tr, 30, 60);
+    L.push({ k: tr ? kr : "warn", ic: "caja", n: "Respaldo de tus datos", e: tr ? `Último ${hace(tr)}` : "Nunca descargaste uno", d: tr ? (kr === "ok" ? "Tenés un respaldo reciente guardado en tu dispositivo." : "Hace más de un mes: conviene descargar uno nuevo.") : "Un archivo con todos tus datos del panel, por si algo falla.", a: [["Descargar respaldo", "respaldo"]] });
+    return L;
+  }
+  const resumenSalud = () => { const L = chequeos(), bad = L.filter((x) => x.k === "bad").length, warn = L.filter((x) => x.k === "warn").length; return { L, bad, warn, k: bad ? "bad" : warn ? "warn" : "ok" }; };
+  // respaldo: todos los documentos del panel, sin claves ni tokens
+  const SECRETO = /token|secret|api_?key|password|contrase(n|ñ)a_?api|refresh/i;
+  function limpiar(v, prof = 0) { if (prof > 12 || v == null || typeof v !== "object") return v; if (Array.isArray(v)) return v.map((x) => limpiar(x, prof + 1)); const o = {}; for (const k of Object.keys(v)) { if (SECRETO.test(k)) continue; o[k] = limpiar(v[k], prof + 1); } return o; }
+  function docsRespaldo() { const all = db && typeof db._all === "function" ? db._all() : {}, out = {}; Object.keys(all).forEach((k) => { if (/^llaves\//.test(k) || /(^|\/)(secret|tokens?)(\/|$)/.test(k)) return; out[k] = limpiar(all[k]); }); return out; }
+  async function descargarRespaldo(b) {
+    if (!db) { toast("Todavía se están cargando tus datos. Probá en un segundo.", "warn"); return; }
+    const docs = docsRespaldo(), n = Object.keys(docs).length, f = new Date(), nom = `Respaldo panel Cofre Didactico ${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, "0")}-${String(f.getDate()).padStart(2, "0")}.json`;
+    const txt = JSON.stringify({ app: "Panel Cofre Didáctico", version: 1, fecha: f.toISOString(), modo: MODE.cloud ? "cuenta de Claude" : MODE.supa ? "Supabase" : "navegador", documentos: n, docs }, null, 1);
+    if (b) b.disabled = true;
+    try { const ok = await saveFile(nom, new Blob([txt], { type: "application/json" }), "application/json"); if (ok !== false) { lsSet(RESP_K, Date.now()); toast(`✓ Respaldo descargado: ${nf(n)} documentos (${(txt.length / 1048576).toFixed(1).replace(".", ",")} MB)`, "ok"); } }
+    catch (e) { toast(e.message || "No se pudo descargar el respaldo.", "warn"); } finally { if (b) b.disabled = false; pintarSalud(); }
+  }
+  function compararRespaldo(file) {
+    const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result), A = j.docs || {}, B = docsRespaldo(), por = {};
+        const k = (p) => areaDe(p); new Set([...Object.keys(A), ...Object.keys(B)]).forEach((p) => { const g = por[k(p)] = por[k(p)] || { nuevos: 0, borrados: 0, cambiados: 0 }; if (!(p in A)) g.nuevos++; else if (!(p in B)) g.borrados++; else if (JSON.stringify(A[p]) !== JSON.stringify(B[p])) g.cambiados++; });
+        const filas = Object.entries(por).filter(([, g]) => g.nuevos + g.borrados + g.cambiados);
+        q("#gxDif").innerHTML = `<p class="muted">Respaldo del ${esc(new Date(j.fecha).toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short" }))} comparado con lo que tenés hoy:</p>` + (filas.length ? filas.map(([a, g]) => `<div><b>${esc(a)}</b><span>${[g.nuevos ? `${g.nuevos} nuevos desde entonces` : "", g.cambiados ? `${g.cambiados} cambiados` : "", g.borrados ? `${g.borrados} que ya no están` : ""].filter(Boolean).join(" · ")}</span></div>`).join("") : "<div><b>Sin diferencias</b><span>Tus datos son iguales a los del respaldo.</span></div>");
+      } catch (e) { toast("Ese archivo no es un respaldo del panel.", "warn"); } }; r.readAsText(file);
+  }
+  function pintarRegistro() {
+    const box = q("#gxLog"); if (!box) return; const fil = (q("#gxLogF") || {}).value || ""; const L = regBuf.filter((x) => !fil || areaDe(x.p) === fil);
+    if (!L.length) { box.innerHTML = `<p class="muted">${regBuf.length ? "No hay cambios en esa área." : "Todavía no hay cambios registrados en este dispositivo. Desde ahora, cada vez que guardes algo queda anotado acá."}</p>`; return; }
+    let dia = "", h = ""; const ic = { guardó: "💾", actualizó: "✏️", borró: "🗑️", agregó: "➕" };
+    L.slice(0, 200).forEach((x) => { const d = new Date(x.t), dd = d.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }); if (dd !== dia) { dia = dd; h += `<h4>${esc(dd)}</h4>`; }
+      const id = String(x.p).split("/").slice(1).join(" / "); h += `<div class="gx-li"><time>${d.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })}</time><span aria-hidden="true">${ic[x.a] || "•"}</span><span><b>${esc(areaDe(x.p))}</b> · ${esc(x.a)}${id ? ` <small>${esc(id.slice(0, 60))}</small>` : ""}${x.n > 1 ? ` <small>(${x.n} veces)</small>` : ""}</span></div>`; });
+    box.innerHTML = h;
+  }
+  function pintarSalud() {
+    const v = q("#view-salud"); if (!v || v.hidden) return; const S = resumenSalud(), n = S.bad + S.warn;
+    const est = S.k === "ok" ? "✅ Todo en orden" : S.bad ? `⛔ ${S.bad} ${S.bad === 1 ? "problema" : "problemas"}${S.warn ? ` y ${S.warn} ${S.warn === 1 ? "aviso" : "avisos"}` : ""}` : `⚠️ ${S.warn} ${S.warn === 1 ? "aviso" : "avisos"}`;
+    const areas = [...new Set(regBuf.map((x) => areaDe(x.p)))].sort();
+    v.innerHTML = `<div class="view-h"><div><h1>Salud y respaldo</h1><p class="lead">El estado de cada conexión de tu panel, tus respaldos y un registro de lo que se fue cambiando.</p></div></div>
+      <div class="gx-top"><div><span class="gx-est ${S.k}">${est}</span></div><button class="btn small" type="button" data-gx="revisar">↻ Revisar de nuevo</button></div>
+      <div class="gx-grid">${S.L.map((x) => `<article class="gx-c ${x.k}"><span class="gx-ic">${svg(x.ic)}</span><h3>${esc(x.n)} <em>${esc(x.e)}</em></h3><p>${esc(x.d)}</p>${x.a ? `<div class="gx-a">${x.a.map(([t, a]) => `<button class="btn small" type="button" data-gx="${a}">${esc(t)}</button>`).join("")}</div>` : ""}</article>`).join("")}</div>
+      <div class="gx-two"><section class="card gx-res"><div class="sec-h" style="margin:0"><h2>${svg("caja").replace("<svg", '<svg width="18" height="18" style="vertical-align:-3px;margin-right:6px"')}Respaldo de tus datos</h2></div>
+          <p class="muted" style="margin:0">Un archivo con todo lo del panel: ventas, clientas, materiales, calendario, accesos y ajustes. No incluye claves ni tokens. Guardalo en tu computadora o en Drive.</p>
+          <div class="gx-k"><div><b>${nf(Object.keys(docsRespaldo()).length)}</b><span>documentos</span></div><div><b>${esc(hace(lsGet(RESP_K, 0)))}</b><span>último respaldo</span></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" type="button" data-gx="respaldo">⬇ Descargar respaldo</button><label class="btn small" style="cursor:pointer">Comparar con un respaldo<input type="file" accept=".json,application/json" data-gxcmp hidden></label></div>
+          <div class="gx-dif" id="gxDif"></div></section>
+        <section class="card"><div class="sec-h" style="margin:0"><h2>${svg("reloj").replace("<svg", '<svg width="18" height="18" style="vertical-align:-3px;margin-right:6px"')}Registro de cambios</h2>
+          <select id="gxLogF" aria-label="Filtrar por área"><option value="">Todas las áreas</option>${areas.map((a) => `<option>${esc(a)}</option>`).join("")}</select></div>
+          <p class="muted" style="margin:4px 0 0;font-size:12.5px">Lo que guardaste desde este dispositivo, con fecha y hora.</p><div class="gx-log" id="gxLog"></div></section></div>`;
+    pintarRegistro();
+    if (!ghEstado || ghEstado === "?") probarGitHub().then(() => { if (currentView === "salud") pintarSalud(); });
+  }
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-gx]"); if (!b) return; const a = b.dataset.gx;
+    if (a === "respaldo") descargarRespaldo(b); else if (a === "revisar") { ghEstado = null; pintarSalud(); toast("Revisado ✓", "ok"); }
+    else if (a.startsWith("v:")) showView(a.slice(2)); else if (a === "salud") showView("salud"); });
+  document.addEventListener("change", (e) => { const t = e.target; if (t.matches && t.matches("[data-gxcmp]") && t.files[0]) compararRespaldo(t.files[0]); if (t.id === "gxLogF") pintarRegistro(); });
+  // la sección nueva: vista, pestaña en Ajustes y navegación
+  function montarSalud() {
+    if (!q("#view-salud")) { const m = document.createElement("main"); m.className = "wrap view"; m.id = "view-salud"; m.hidden = true; const ref = q("#view-datos"); if (ref) ref.insertAdjacentElement("afterend", m); else document.body.appendChild(m); }
+    const tl = q('.side-nav [role="tablist"]') || q('[role="tablist"]');
+    if (tl && !q('.tab[data-view="salud"]')) { const b = document.createElement("button"); b.className = "tab"; b.setAttribute("role", "tab"); b.dataset.view = "salud"; b.setAttribute("aria-selected", "false"); b.innerHTML = `${svg("pulso")}<span>Salud y respaldo</span>`;
+      const sis = tl.querySelector('.nav-g[data-g="sistema"] .nav-gb'), dat = tl.querySelector('.tab[data-view="datos"]'); if (sis) sis.appendChild(b); else if (dat) dat.insertAdjacentElement("afterend", b); else tl.appendChild(b); }
+    try { const g = NAV_GRUPOS.find((x) => x[2].includes("datos")); if (g && !g[2].includes("salud")) g[2].push("salud"); } catch (e) {}
+  }
+  montarSalud(); document.addEventListener("DOMContentLoaded", montarSalud);
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest('.tab[data-view="salud"],[data-favview="salud"],.more-i[data-view="salud"]'); if (!t) return; e.preventDefault(); e.stopImmediatePropagation(); showView("salud"); }, true);
+  const _sv = showView;
+  showView = function (v) {
+    if (v !== "salud") return _sv.apply(this, arguments);
+    montarSalud(); currentView = "salud"; document.querySelectorAll(".view").forEach((m) => (m.hidden = m.id !== "view-salud")); document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.view === "salud")));
+    try { if (location.hash.slice(1) !== "salud") history.replaceState(null, "", "#salud"); } catch (e) {} window.scrollTo(0, 0);
+    try { if (typeof navAbrir === "function") navAbrir("salud"); } catch (e) {} try { if (typeof orAlCambiar === "function") orAlCambiar(); } catch (e) {}
+    pintarSalud();
+  };
+
+  // ===================== 5 · CLIENTAS PARA LA PRÓXIMA FECHA =====================
+  const PX = { abierto: false, msg: null };
+  const efeDeMat = (m) => { try { const e = efeFor(m.name, m.doc); return e ? e[0] : null; } catch (er) { return null; } };
+  function linkMat(k) { try { const it = (visitas && visitas.items || []).find((x) => x.k === k || (x.ks || []).includes(k)); if (it && it.id) return `https://cofredidactico.com.ar/p/${it.id}.html`; } catch (e) {} return "https://cofredidactico.com.ar"; }
+  function proxima() {
+    if (!D || !D.matList) return null; const ups = upcomingEfes(130); // en el verano la próxima fecha con material puede estar a más de dos meses
+    for (const u of ups) { if (u.diff < 4) continue; const mats = D.matList.filter((m) => efeDeMat(m) === u.e[0] && (m.sold > 0 || m.manual)); if (!mats.length) continue;
+      const ks = new Set(mats.map((m) => m.k)), lim = Date.now() - 300 * DIA, top = mats.slice().sort((a, b) => b.sold - a.sold)[0];
+      const L = D.clients.filter((c) => c._ok > 0 && c._last && +c._last >= lim && ![...(c._mats || [])].some((k) => ks.has(k))).sort((a, b) => b._ok - a._ok || b._last - a._last);
+      return { u, mats, top, L }; }
+    return null;
+  }
+  const primerNombre = (n) => String(n || "").trim().split(/\s+/)[0] || "";
+  const msjBase = (P) => `¡Hola {nombre}! 😊 Se viene el ${P.u.e[1]} (${P.u.d.toLocaleDateString("es-AR", { day: "numeric", month: "long" })}) y ya tengo listo “${P.top.name}” para tu aula, con actividades para imprimir y usar ese día. Te dejo el enlace por si te sirve: ${linkMat(P.top.k)} 💛 Cofre Didáctico`;
+  function pintarProx() {
+    const v = q("#view-clientes"); if (!v || v.hidden) return; const P = proxima(); let box = q("#gxProx");
+    if (!P || !P.L.length) { if (box) box.remove(); return; }
+    const ref = v.querySelector("#clSegs") || v.querySelector(".cl-main");
+    if (!box || !box.isConnected || (ref && box.nextElementSibling !== ref)) { if (!box) { box = document.createElement("section"); box.id = "gxProx"; box.className = "gx-prox"; } if (ref) ref.parentElement.insertBefore(box, ref); else v.prepend(box); }
+    if (!v._gxmo) { let t = 0; v._gxmo = new MutationObserver(() => { const b = q("#gxProx"); if (b && b.isConnected) return; clearTimeout(t); t = setTimeout(pintarProx, 60); }); v._gxmo.observe(v, { childList: true, subtree: true }); }
+    if (PX.msg == null || PX.clave !== P.u.e[0]) { PX.msg = msjBase(P); PX.clave = P.u.e[0]; }
+    const filas = P.L.slice(0, 60).map((c, i) => { const tel = waPhone(c.t), txt = PX.msg.replace("{nombre}", primerNombre(c.n));
+      return `<div class="gx-pr"><div><b>${esc(c.n || c.e)}</b><small>${c._ok} ${c._ok === 1 ? "compra" : "compras"} · última ${esc(hace(+c._last))}${c.p ? " · " + esc(c.p) : ""}</small></div><div class="gx-a">${tel ? `<a class="btn small" href="https://wa.me/${tel}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">WhatsApp</a>` : ""}<button class="btn small" type="button" data-gxpx="copiar" data-i="${i}">Copiar mensaje</button></div></div>`; }).join("");
+    box.innerHTML = `<div class="gx-prox-h"><span style="font-size:24px" aria-hidden="true">📅</span><div><b>Para la próxima fecha: ${esc(P.u.e[1])}</b><div class="muted" style="font-size:12.5px">En ${P.u.diff} días · ${nf(P.L.length)} clientas que compraron en los últimos meses todavía no tienen ${P.mats.length === 1 ? `“${esc(P.top.name)}”` : `ninguno de los ${P.mats.length} materiales de esa fecha`}.</div></div><button class="btn small primary" type="button" data-gxpx="toggle">${PX.abierto ? "Ocultar" : "Ver la lista"}</button></div>
+      ${PX.abierto ? `<textarea class="gx-msg" data-gxpxmsg aria-label="Mensaje sugerido">${esc(PX.msg)}</textarea><div class="muted" style="font-size:12px;margin-top:4px">{nombre} se reemplaza por el nombre de cada clienta.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small" type="button" data-gxpx="emails">📋 Copiar ${nf(P.L.length)} emails</button><button class="btn small" type="button" data-gxpx="csv">⬇ Descargar lista</button></div>
+        <div class="gx-prox-l">${filas}</div>${P.L.length > 60 ? `<p class="muted" style="font-size:12px">Y ${P.L.length - 60} más en la lista descargable.</p>` : ""}` : ""}`;
+    box._P = P;
+  }
+  document.addEventListener("click", async (e) => { const b = e.target.closest && e.target.closest("[data-gxpx]"); if (!b) return; const box = q("#gxProx"), P = box && box._P; if (!P) return; const a = b.dataset.gxpx;
+    if (a === "toggle") { PX.abierto = !PX.abierto; pintarProx(); return; }
+    if (a === "copiar") { const c = P.L[+b.dataset.i]; copyText(b, PX.msg.replace("{nombre}", primerNombre(c.n))); return; }
+    if (a === "emails") { copyText(b, P.L.map((c) => c.e).filter(Boolean).join(", ")); return; }
+    if (a === "csv") { const filas = [["Nombre", "Email", "Teléfono", "Provincia", "Compras", "Última compra", "Mensaje"]].concat(P.L.map((c) => [c.n, c.e, c.t, c.p, c._ok, c._last ? new Date(+c._last).toLocaleDateString("es-AR") : "", PX.msg.replace("{nombre}", primerNombre(c.n))]));
+      const csv = "﻿" + filas.map((f) => f.map((x) => `"${String(x == null ? "" : x).replace(/"/g, '""')}"`).join(";")).join("\n");
+      try { await saveFile(`Clientas para ${P.u.e[1]}.csv`.replace(/[\\/:*?"<>|]/g, ""), new Blob([csv], { type: "text/csv" }), "text/csv"); } catch (er) { toast(er.message, "warn"); } } });
+  document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches("[data-gxpxmsg]")) PX.msg = e.target.value; });
+
+  // ===================== 6 · TU SEMANA EN UNA MIRADA (Inicio) =====================
+  function delta(a, b) { if (!b && !a) return ["eq", "igual"]; if (!b) return ["up", "nuevo"]; const p = (a - b) / b; if (Math.abs(p) < 0.02) return ["eq", "≈ igual"]; return [p > 0 ? "up" : "down", `${p > 0 ? "▲" : "▼"} ${Math.round(Math.abs(p) * 100)} %`]; }
+  function pintarSemana() {
+    const v = q("#view-inicio"); if (!v || v.hidden || !D || typeof salesIn !== "function") return; let box = q("#gxSem");
+    if (!box) { box = document.createElement("section"); box.id = "gxSem"; box.className = "gx-sem"; box.setAttribute("aria-labelledby", "gxSemT"); const ref = q("#inDia") || v.firstElementChild; if (ref) ref.insertAdjacentElement("afterend", box); else v.prepend(box); }
+    const ahora = new Date(), lun = hoy0(); lun.setDate(lun.getDate() - ((lun.getDay() + 6) % 7)); const pLun = new Date(+lun - 7 * DIA), pHasta = new Date(+pLun + (+ahora - +lun));
+    const A = salesIn(lun, ahora), B = salesIn(pLun, pHasta), W = typeof webDays === "function" ? webDays() : [];
+    const ses = (f, t) => W.filter((x) => x.d >= f && x.d < t).reduce((s, x) => s + (+x.se || 0), 0), sA = ses(lun, ahora), sB = ses(pLun, pHasta), hayWeb = W.some((x) => x.d >= lun); // la web se actualiza los lunes: si todavía no hay datos de esta semana, no se compara
+    const cA = sA ? A.orders / sA : 0, cB = sB ? B.orders / sB : 0;
+    const K = [["Facturación", money(A.rev), delta(A.rev, B.rev)], ["Pedidos", nf(A.orders), delta(A.orders, B.orders)], ["Clientas nuevas", nf(A.nuevos), delta(A.nuevos, B.nuevos)], ["Visitas a la web", hayWeb ? nf(sA) : "—", hayWeb ? delta(sA, sB) : ["eq", "llegan los lunes"]], ["Conversión", hayWeb && sA ? pctf(cA, 1) : "—", hayWeb && sA ? delta(cA, cB) : ["eq", "pedidos ÷ visitas"]]];
+    const cnt = {}; A.L.forEach((x) => (x.o.i || []).forEach(([qq, n]) => { cnt[n] = (cnt[n] || 0) + qq; })); const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+    const dr = delta(A.rev, B.rev), S = resumenSalud(), dias = Math.round((+hoy0() - +lun) / DIA) + 1;
+    const frase = A.orders ? `Llevás <b>${money(A.rev)}</b> en ${A.orders} ${A.orders === 1 ? "pedido" : "pedidos"} esta semana${B.rev ? `, ${dr[0] === "up" ? "más" : dr[0] === "down" ? "menos" : "casi lo mismo"} que a esta altura de la semana pasada (${money(B.rev)})` : ""}.${top ? ` Lo que más salió: <b>${esc(top[0])}</b>.` : ""}` : `Todavía no hay ventas esta semana${B.orders ? ` (a esta altura de la semana pasada ibas ${money(B.rev)})` : ""}. Un buen momento para publicar o escribirles a tus clientas.`;
+    box.innerHTML = `<div class="gx-sem-h"><span aria-hidden="true" style="font-size:20px">📊</span><h2 id="gxSemT">Tu semana en una mirada</h2><span class="meta">Lunes a hoy (${dias} ${dias === 1 ? "día" : "días"}) vs. la semana pasada a esta altura</span>
+      <button type="button" class="gx-chip ${S.k}" data-gx="salud" title="Ver Salud y respaldo">${S.k === "ok" ? "✅ Sistema en orden" : `${S.bad ? "⛔" : "⚠️"} ${S.bad + S.warn} ${S.bad + S.warn === 1 ? "aviso" : "avisos"} del sistema`}</button></div>
+      <div class="gx-sem-k">${K.map(([l, val, [c, t]]) => `<div><span>${l}</span><b>${esc(val)}</b><em class="gx-d ${c}" style="font-style:normal">${esc(t)}</em></div>`).join("")}</div><p class="gx-fr">${frase}</p>`;
+  }
+
+  // ===================== 7 · EMBUDO POR MATERIAL =====================
+  const EM = { dias: 30, ver: "todos", todo: false };
+  function pintarEmbudoMat() {
+    const v = q("#view-embudo"); if (!v || v.hidden || typeof visRows !== "function") return; let box = q("#gxEm");
+    if (!box) { box = document.createElement("section"); box.id = "gxEm"; box.className = "card gx-em"; const body = q("#ngBody") || v; body.appendChild(box); }
+    if (!box.isConnected || (q("#ngBody") && box.parentElement !== q("#ngBody"))) { (q("#ngBody") || v).appendChild(box); }
+    const R = visRows(EM.dias), L = R.filter((x) => EM.ver === "todos" || (EM.ver === "revisar" ? x.lvl === "warn" : x.lvl === "ok"));
+    const nW = R.filter((x) => x.lvl === "warn").length, nO = R.filter((x) => x.lvl === "ok").length, mx = Math.max(1, ...R.map((x) => x.v));
+    box.innerHTML = `<div class="sec-h" style="margin:0"><h2>🔎 Embudo por material</h2><div class="seg" role="group">${[30, 90, 365].map((d) => `<button type="button" class="btn small${EM.dias === d ? " primary" : ""}" data-gxem="${d}">${d === 365 ? "1 año" : d + " días"}</button>`).join(" ")}</div></div>
+      <p class="muted" style="margin:6px 0 0;font-size:12.8px">Para cada material: cuántas personas lo vieron en tu web, cuántas tocaron “Comprar” y cuántas compras hubo. Así ves dónde se pierde la venta.</p>
+      ${R.length ? `<div class="gx-em-k"><button type="button" class="gx-chip${EM.ver === "todos" ? " ok" : ""}" data-gxemv="todos">Todos (${R.length})</button><button type="button" class="gx-chip${EM.ver === "revisar" ? " warn" : ""}" data-gxemv="revisar">⚠️ Para revisar (${nW})</button><button type="button" class="gx-chip${EM.ver === "bien" ? " ok" : ""}" data-gxemv="bien">🚀 Convierten muy bien (${nO})</button></div>
+      <table><thead><tr><th>Material</th><th>Vieron</th><th>Tocaron “Comprar”</th><th>Vendidos</th><th>Qué hacer</th></tr></thead><tbody>${L.slice(0, EM.todo ? 80 : 12).map((x) => `<tr><td class="n">${esc(x.name)}</td>
+        <td><div class="gx-bar"><i style="width:${Math.max(3, Math.round(x.v / mx * 90))}px"></i>${nf(x.v)}</div></td><td>${nf(x.b)} <small class="muted">(${pctf(x.rate, 1)})</small></td><td>${nf(x.sold)}</td>
+        <td>${x.dx ? `<span class="gx-dx ${x.lvl}" title="${esc(x.dx)}">${x.lvl === "warn" ? "Revisar" : "Para publicidad"}</span><div class="muted" style="font-size:11.5px;margin-top:3px;max-width:260px">${esc(x.dx)}</div>` : '<span class="gx-dx n">Sin alertas</span>'}
+          ${x.lvl === "warn" ? `<div><button type="button" class="linkish" data-gxemmat="${esc(x.name)}" style="font-size:12px">Revisar ficha →</button></div>` : ""}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">No hay materiales en este grupo.</td></tr>`}</tbody></table>${L.length > 12 ? `<p style="margin:10px 0 0"><button type="button" class="btn small" data-gxemtodo>${EM.todo ? "Mostrar menos" : `Mostrar los ${L.length}`}</button></p>` : ""}`
+      : `<p class="muted">Todavía no hay datos de vistas por material: llegan con la actualización semanal de la web.</p>`}`;
+  }
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("[data-gxem],[data-gxemv],[data-gxemmat],[data-gxemtodo]"); if (!t) return; if (t.hasAttribute("data-gxemtodo")) { EM.todo = !EM.todo; pintarEmbudoMat(); return; }
+    if (t.dataset.gxem) { EM.dias = +t.dataset.gxem; pintarEmbudoMat(); } else if (t.dataset.gxemv) { EM.ver = t.dataset.gxemv; pintarEmbudoMat(); }
+    else { showView("materiales"); setTimeout(() => { const i = q("#mq"); if (i) { i.value = t.dataset.gxemmat; i.dispatchEvent(new Event("input", { bubbles: true })); i.focus(); } }, 80); } });
+
+  // ---------- ganchos: cada sección se completa cuando se dibuja ----------
+  const tras = (nombre, fn) => { try { const f = window[nombre]; if (typeof f !== "function") return; window[nombre] = function () { const r = f.apply(this, arguments); try { fn(); } catch (e) { console.warn(nombre, e); } return r; }; } catch (e) {} };
+  tras("renderClients", () => setTimeout(pintarProx, 0)); tras("renderResumen", () => setTimeout(pintarSemana, 0)); tras("ngPintarEmbudo", () => setTimeout(pintarEmbudoMat, 0));
+  const _sv2 = showView; showView = function (v) { const r = _sv2.apply(this, arguments); setTimeout(() => { try { if (v === "clientes") pintarProx(); if (v === "inicio") pintarSemana(); if (v === "embudo") pintarEmbudoMat(); } catch (e) { console.warn(e); } }, 120); return r; };
+  window.gx = { chequeos, resumenSalud, proxima, pintarSemana, pintarEmbudoMat, pintarProx, registrar, reg: () => regBuf };
+})();
+
 // ---------- (2) GENERADOR DE MENSAJES ----------
 let sampleFn=null, genBusy=false;
 function adForMat(m){ return autodm.find(a=>{ const x=matForAd(a); return x&&x.k===m.k; })||null; }
