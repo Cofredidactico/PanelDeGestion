@@ -31031,6 +31031,452 @@ Devolvé SOLO JSON: {"titulo":"...","consigna":"consigna final para el alumno","
   window.ideas2 = { ALL, abrir, pintar, S };
 })();
 
+// =====================================================================
+// VOCES Y RELATOS · audiolibros con voces del navegador y personajes que cuentan su historia (gratis)
+// =====================================================================
+(() => {
+  const VID = "voces", q = (s, r) => (r || document).querySelector(s), qa = (s, r) => [...(r || document).querySelectorAll(s)];
+  const e = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h11l3 3v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 10v4M12 8v8M15 10v4"/></svg>';
+  const TTS = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+  const reducido = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  // ---------------- voces ----------------
+  let VOCES = [];
+  const FEM = /elena|paulina|monica|mónica|helena|sabina|laura|dalia|ximena|elvira|lucia|lucía|isabel|camila|valentina|salome|salomé|paloma|marisol|sofia|sofía|triana|francisca|catalina|carolina|renata|abril|beatriz|candela|irene|larissa|marta|nuria|estrella|vera|female|mujer|femenin/i;
+  const MAS = /jorge|juan|diego|tomas|tomás|pablo|raul|raúl|alvaro|álvaro|alonso|gerardo|carlos|enrique|jose|josé|lorenzo|mateo|federico|emilio|rodrigo|liam|arnau|dario|darío|elias|elías|gonzalo|male|hombre|masculin/i;
+  function cargarVoces() { if (!TTS) return []; const L = speechSynthesis.getVoices().filter((v) => /^es/i.test(v.lang));
+    const pt = (v) => (/es[-_]AR/i.test(v.lang) ? 0 : /es[-_](US|MX|419|CO|CL|UY)/i.test(v.lang) ? 1 : 2) * 10 + (/natural|online|neural|premium|enhanced|mejorad/i.test(v.name) ? 0 : 5);
+    VOCES = L.sort((a, b) => pt(a) - pt(b) || a.name.localeCompare(b.name)); return VOCES; }
+  if (TTS) { cargarVoces(); try { speechSynthesis.addEventListener("voiceschanged", () => { cargarVoces(); if (!q("#view-" + VID)?.hidden) pintarReparto(); }); } catch (er) {} }
+  const vozPor = (uri) => VOCES.find((v) => v.voiceURI === uri) || VOCES[0] || null;
+  const generoVoz = (v) => (v ? (FEM.test(v.name) ? "f" : MAS.test(v.name) ? "m" : "?") : "?");
+  const nombreVoz = (v) => (v ? `${v.name.replace(/^(Microsoft|Google|Apple)\s+/i, "").replace(/\s*\(.*\)\s*$/, "").replace(/\s*-\s*Spanish.*$/i, "")} · ${v.lang}${/natural|online|neural|premium|enhanced/i.test(v.name) ? " ✨" : ""}` : "Voz del sistema");
+  const TIPOS = { narrador: ["📖", "Narrador/a", 1, 0.95], nino: ["👦", "Niño", 1.45, 1.03], nina: ["👧", "Niña", 1.6, 1.03], mujer: ["👩", "Mujer", 1.12, 0.97], hombre: ["👨", "Hombre", 0.82, 0.95], anciana: ["👵", "Anciana", 1.0, 0.86], anciano: ["👴", "Anciano", 0.68, 0.86], criatura: ["🐺", "Animal o criatura", 1.3, 1.08] };
+  const EMO = { normal: [0, 0, 1], alegre: [0.1, 0.05, 1], triste: [-0.12, -0.12, 0.9], asustado: [0.15, 0.1, 1], enojado: [-0.05, 0.06, 1], susurro: [0, -0.15, 0.45], grito: [0.12, 0.05, 1], misterio: [-0.12, -0.15, 0.9] };
+  const COL = ["#4cb4f2", "#f5b53f", "#ec5d9a", "#2fc58d", "#9b7cf8", "#ff8a4c", "#3dd6d0", "#e5484d"];
+  function vozSugerida(tipo, usadas) { if (!VOCES.length) return ""; const quiere = /nina|mujer|anciana/.test(tipo) ? "f" : /nino|hombre|anciano/.test(tipo) ? "m" : "";
+    const cands = VOCES.filter((v) => !quiere || generoVoz(v) === quiere || generoVoz(v) === "?"); const L = cands.length ? cands : VOCES;
+    return (L.find((v) => !usadas.includes(v.voiceURI)) || L[0]).voiceURI; }
+  // frases cortas: Chrome corta las lecturas largas
+  function frases(t) { const out = []; String(t).replace(/\s+/g, " ").trim().split(/(?<=[.!?…;:])\s+/).forEach((f) => { while (f.length > 220) { let k = f.lastIndexOf(",", 200); if (k < 60) k = f.lastIndexOf(" ", 200); if (k < 40) k = 200; out.push(f.slice(0, k + 1).trim()); f = f.slice(k + 1).trim(); } if (f) out.push(f); }); return out; }
+
+  // ---------------- estado ----------------
+  const LIB = { id: null, titulo: "", texto: "", segs: [], cast: {}, i: 0, vel: 1, leyendo: false, gen: 0, prep: false };
+  const PER = { id: null, nombre: "", fechas: "", relato: "", img: null, boca: null, ojos: [], fuente: "tts", voz: "", tono: 0.85, vel: 0.95, marco: "antiguo", formato: "9:16", subt: true, ia: true, tamBoca: 0.09, audioUrl: null, audioNombre: "" };
+  let TAB = "libro";
+  try { const t = localStorage.getItem("cofre-voces-tab"); if (t === "libro" || t === "personaje") TAB = t; } catch (er) {}
+
+  // ---------------- estilos ----------------
+  try { const st = document.createElement("style"); st.textContent = `
+#view-voces .vz-hero{position:relative;overflow:hidden;border-radius:24px;padding:24px 26px;margin:0 0 16px;border:1px solid var(--line);background:radial-gradient(circle at 90% 0%,color-mix(in srgb,var(--v3v,#9b7cf8) 30%,transparent),transparent 45%),radial-gradient(circle at 0% 100%,color-mix(in srgb,var(--v3y,#f5b53f) 20%,transparent),transparent 45%),var(--surface)}
+.vz-hero h1{margin:4px 0 6px;font-size:clamp(24px,3vw,34px)}.vz-hero p{margin:0;max-width:760px;color:var(--muted)}
+.vz-kick{display:inline-flex;gap:6px;font-size:11.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.vz-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:var(--surface);margin:14px 0 0}
+.vz-tabs button{font:inherit;font-weight:800;font-size:13.5px;padding:9px 16px;border-radius:999px;border:0;background:transparent;color:inherit;cursor:pointer}
+.vz-tabs button[aria-selected=true]{background:var(--ink);color:var(--solid,#fff)}
+.vz-gratis{display:inline-flex;align-items:center;gap:6px;margin-left:10px;font-size:12px;font-weight:800;color:var(--v3g,#2fc58d)}
+.vz-grid{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;align-items:start}
+.vz-card{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:16px;display:grid;gap:12px}
+.vz-card h3{margin:0;font-size:15px;display:flex;gap:8px;align-items:center}.vz-card h3 i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--solid,#fff);font-size:12px}
+.vz-drop{display:grid;place-items:center;gap:6px;text-align:center;padding:20px 14px;border-radius:16px;border:2px dashed var(--line);background:var(--surface-2);cursor:pointer;transition:border-color .15s,background .15s;font-size:13px;color:var(--muted)}
+.vz-drop:hover,.vz-drop.over{border-color:var(--acc1,#4cb4f2);background:color-mix(in srgb,var(--acc1,#4cb4f2) 10%,var(--surface-2))}
+.vz-drop b{color:var(--ink);font-size:14px}.vz-drop span.big{font-size:30px}
+.vz-in{width:100%;font:inherit;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:inherit;box-sizing:border-box}
+textarea.vz-in{min-height:130px;resize:vertical;line-height:1.45}
+.vz-lab{display:grid;gap:5px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.vz-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vz-mini{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
+.vz-lib{display:flex;gap:6px;flex-wrap:wrap}
+.vz-lib button{font:inherit;font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:inherit;cursor:pointer;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vz-lib button.on{border-color:var(--acc1,#4cb4f2);background:color-mix(in srgb,var(--acc1,#4cb4f2) 15%,var(--surface-2))}
+.vz-cast{display:grid;gap:8px}
+.vz-actor{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;padding:10px 12px;border-radius:14px;border:1px solid var(--line);border-left:5px solid var(--c);background:var(--surface-2)}
+.vz-actor .av{grid-row:span 2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--c) 22%,transparent)}
+.vz-actor b{font-size:14px}.vz-actor small{color:var(--muted);font-size:11.5px}
+.vz-actor .ctl{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vz-actor select,.vz-sel{font:inherit;font-size:12.5px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:inherit;min-width:0;width:100%}
+.vz-rng{display:grid;gap:2px;font-size:11px;color:var(--muted);font-weight:700}.vz-rng input{width:100%;accent-color:var(--c)}
+.vz-ico{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:inherit;cursor:pointer;font-size:14px}
+.vz-book{position:relative;border-radius:18px;padding:30px clamp(18px,4vw,46px) 90px;background:#fbf7ee;color:#2b2a26;box-shadow:inset 0 0 0 1px #eadfca,0 24px 50px -24px rgba(0,0,0,.5);font-family:Georgia,"Times New Roman",serif;font-size:clamp(16px,1.5vw,18.5px);line-height:1.75;min-height:360px}
+.vz-book h2{font-family:inherit;text-align:center;margin:0 0 18px;font-size:clamp(22px,2.6vw,30px);color:#5b3b14}
+.vz-book .orn{text-align:center;color:#b48a4a;letter-spacing:.4em;margin:-8px 0 18px}
+.vz-seg{border-radius:8px;padding:2px 4px;margin:0 -4px;cursor:pointer;transition:background .2s}
+.vz-seg:hover{background:rgba(180,138,74,.12)}
+.vz-seg.d{display:block;margin:10px 0;padding:8px 12px 8px 14px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:4px 12px 12px 4px}
+.vz-seg.p{display:block;margin:0 0 12px;text-indent:1.5em}
+.vz-seg.on{background:#fff1c9;box-shadow:0 0 0 2px #f2c45c}
+.vz-seg .w{background:#f5b53f;color:#2b2a26;border-radius:3px}
+.vz-who{font:800 11px Nunito,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--c);border:0;border-radius:999px;padding:2px 8px;margin-right:6px;cursor:pointer;vertical-align:2px;max-width:150px}
+.vz-emo{font-size:12px;margin-right:4px}
+.vz-player{position:sticky;bottom:12px;z-index:6;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-70px;padding:10px 14px;border-radius:18px;background:color-mix(in srgb,var(--solid,#111) 92%,transparent);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.35);backdrop-filter:blur(8px)}
+.vz-play{width:50px;height:50px;border-radius:50%;border:0;background:var(--acc1,#4cb4f2);color:#06121e;font-size:20px;cursor:pointer;box-shadow:0 6px 16px color-mix(in srgb,var(--acc1,#4cb4f2) 45%,transparent)}
+.vz-prog{flex:1;min-width:160px;display:grid;gap:4px}
+.vz-prog .bar{height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden;cursor:pointer}.vz-prog .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc1,#4cb4f2),var(--v3v,#9b7cf8));transition:width .3s}
+.vz-prog small{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.vz-wave{display:flex;gap:3px;align-items:center;height:22px}.vz-wave i{width:3px;border-radius:3px;background:var(--acc1,#4cb4f2);height:4px}
+.vz-wave.on i{animation:vzw .9s ease-in-out infinite}.vz-wave i:nth-child(2){animation-delay:.15s}.vz-wave i:nth-child(3){animation-delay:.3s}.vz-wave i:nth-child(4){animation-delay:.45s}
+@keyframes vzw{50%{height:20px}}
+.vz-vacio{display:grid;place-items:center;gap:8px;text-align:center;padding:40px 16px;border-radius:18px;border:2px dashed var(--line);color:var(--muted)}
+.vz-vacio span{font-size:44px}
+.vz-aviso{padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.45;background:color-mix(in srgb,var(--v3y,#f5b53f) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--v3y,#f5b53f) 40%,var(--line))}
+.vz-busy{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700}
+.vz-spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:vzg .8s linear infinite}@keyframes vzg{to{transform:rotate(360deg)}}
+.vz-stagew{position:sticky;top:76px;display:grid;gap:10px}
+.vz-stage{position:relative;border-radius:20px;overflow:hidden;background:#0d0f14;display:grid;place-items:center;box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+.vz-stage canvas{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain;cursor:crosshair}
+.vz-stage .hint{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.72);color:#fff;font-size:13px;font-weight:700;text-align:center;pointer-events:none}
+.vz-seg2{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);flex-wrap:wrap}
+.vz-seg2 button{font:inherit;font-size:12.5px;font-weight:800;padding:6px 11px;border-radius:999px;border:0;background:transparent;color:inherit;cursor:pointer}
+.vz-seg2 button[aria-pressed=true]{background:var(--ink);color:var(--solid,#fff)}
+.vz-chk{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;cursor:pointer}
+.vz-dlg{border:0;padding:0;border-radius:22px;width:min(760px,96vw);background:var(--solid,#fff);color:var(--ink);box-shadow:0 30px 90px rgba(0,0,0,.5)}
+.vz-dlg::backdrop{background:rgba(6,12,24,.7)}
+.vz-dlgin{padding:18px 20px;display:grid;gap:14px}
+.vz-tele{min-height:180px;max-height:46vh;overflow:auto;padding:18px;border-radius:16px;background:#111827;color:#e5e7eb;font-size:clamp(20px,2.6vw,28px);line-height:1.5;font-weight:700}
+.vz-tele .ya{opacity:.35}.vz-tele .ahora{color:#fff;background:rgba(245,181,63,.18);border-radius:8px;padding:2px 6px}
+.vz-rec{display:inline-flex;align-items:center;gap:8px;font-weight:900;color:#e5484d}.vz-rec i{width:12px;height:12px;border-radius:50%;background:#e5484d;animation:vzr 1s infinite}@keyframes vzr{50%{opacity:.25}}
+@media (max-width:980px){.vz-grid{grid-template-columns:1fr}.vz-stagew{position:static}}
+@media (max-width:640px){.vz-player{bottom:calc(84px + env(safe-area-inset-bottom));padding-right:70px}.vz-hero{padding:18px 16px}.vz-book{padding:22px 16px 90px}.vz-player{gap:8px}.vz-actor .ctl{grid-template-columns:1fr}.vz-tabs{display:flex}.vz-tabs button{flex:1;padding:9px 8px}.vz-gratis{margin:8px 0 0}}
+`; document.head.appendChild(st); } catch (er) {}
+
+  // ---------------- PDF y texto ----------------
+  async function textoDePdf(file) { if (typeof lzPdfjs !== "function") throw new Error("No se encontró el lector de PDF del panel."); const L = await lzPdfjs(); const doc = await L.getDocument({ data: new Uint8Array(await file.arrayBuffer()), disableFontFace: true }).promise;
+    const pars = []; for (let p = 1; p <= Math.min(doc.numPages, 120); p++) { const pg = await doc.getPage(p); const tc = await pg.getTextContent(); let lastY = null, cur = "", alto = 12;
+      tc.items.forEach((it) => { const s = it.str; if (!s && !it.hasEOL) return; const y = it.transform ? it.transform[5] : null; const h = Math.abs(it.transform ? it.transform[3] : 12) || 12; alto = h;
+        if (lastY !== null && y !== null && Math.abs(lastY - y) > alto * 1.9 && cur.trim()) { pars.push(cur.trim()); cur = ""; } cur += (cur && !/[\s-]$/.test(cur) && !/^\s/.test(s) ? " " : "") + s; if (y !== null) lastY = y; });
+      if (cur.trim()) pars.push(cur.trim()); }
+    return { texto: pars.map((t) => t.replace(/(\w)-\s+(\w)/g, "$1$2").replace(/\s+/g, " ").trim()).filter((t) => t && !/^\d{1,3}$/.test(t)).join("\n\n"), paginas: doc.numPages }; }
+
+  // ---------------- preparar lectura (rápido, sin Claude) ----------------
+  const VERBOS = "dijo|pregunt[oó]|respondi[oó]|grit[oó]|exclam[oó]|contest[oó]|susurr[oó]|murmur[oó]|agreg[oó]|a[ñn]adi[oó]|explic[oó]|pens[oó]|llor[oó]|ri[oó]|insisti[oó]|replic[oó]|coment[oó]|aull[oó]|rugi[oó]";
+  function quienDe(inciso, previo) { const m = inciso.match(new RegExp(`(?:${VERBOS})\\s+(?:(?:el|la|los|las|don|doña|su)\\s+)?([^\\s,.;:!?¡¿—–"«»]+)(?:\\s+([^\\s,.;:!?¡¿—–"«»]+))?`, "i")); if (!m) return previo || "Personaje"; let n = m[1]; if (m[2] && /^[A-ZÁÉÍÓÚÑ]/.test(m[2]) && /^[A-ZÁÉÍÓÚÑ]/.test(n)) n += " " + m[2]; if (/^(con|que|en|a|de|y|mientras|muy|despacito|bajito)$/i.test(n)) return previo || "Personaje"; return n.charAt(0).toUpperCase() + n.slice(1); }
+  function emoDe(t) { if (/susurr|en voz baja|bajito/i.test(t)) return "susurro"; if (/grit|¡[^!]{0,60}!{1,}/.test(t) && /grit|exclam/i.test(t)) return "grito"; if (/llor|triste|pena/i.test(t)) return "triste"; if (/asust|miedo|temblan/i.test(t)) return "asustado"; if (/enoj|furios|rabia/i.test(t)) return "enojado"; if (/ri[oó]|feliz|alegr/i.test(t)) return "alegre"; return "normal"; }
+  function prepararRapido(texto) { const segs = []; let ultimo = null;
+    texto.split(/\n{2,}|\n(?=\s*[—–-]\s)/).map((p) => p.trim()).filter(Boolean).forEach((p) => {
+      if (/^[—–-]\s?/.test(p)) { const partes = p.replace(/^[—–-]\s?/, "").split(/\s*[—–]\s*/); let quien = null; for (let k = 1; k < partes.length; k += 2) quien = quienDe(partes[k], null) || quien; quien = quien || (ultimo && ultimo !== "Personaje" ? (segs.filter((s) => s.p !== "Narrador").slice(-2, -1)[0] || {}).p : null) || "Personaje";
+        partes.forEach((t, k) => { if (!t.trim()) return; if (k % 2 === 0) segs.push({ p: quien, t: t.trim(), e: emoDe(partes[k + 1] || "") }); else segs.push({ p: "Narrador", t: t.trim().replace(/^[a-záéíóú]/, (c) => c), e: "normal", inc: 1 }); }); ultimo = quien; }
+      else { const re = /([«"“])([^»"”]{2,400})([»"”])/g; let last = 0, m; let alguno = false; while ((m = re.exec(p))) { alguno = true; const antes = p.slice(last, m.index).trim(); if (antes) segs.push({ p: "Narrador", t: antes, e: "normal" }); const despues = p.slice(re.lastIndex, re.lastIndex + 80); const qn = quienDe(despues, null) || quienDe(antes.slice(-80), null) || "Personaje"; segs.push({ p: qn, t: m[2].trim(), e: emoDe(despues) }); last = re.lastIndex; }
+        const resto = p.slice(last).trim(); if (resto || !alguno) segs.push({ p: "Narrador", t: alguno ? resto : p, e: "normal", par: 1 }); } });
+    segs.forEach((s) => { s.t = s.t.replace(/^[\s.,;:]+/, "").trim(); }); return segs.filter((s) => s.t && /[\wáéíóúñ]/i.test(s.t)); }
+  function tipoDe(nombre) { const f = fold(nombre); if (f === "narrador") return "narrador"; if (/sap|rana|garz|loro|pez|pajar|aguila|carpincho|hormig|abej|mariposa|grillo|lob|zorr|perr|gat|leon|tigre|oso|rat|sapo|pajar|buho|dragon|bruj|monstru|duende|gigante|ogro|hada|conej|tortug|vaca|chancho|cerdo|pato|gallin|caballo|burro|mono|elefant|jirafa/.test(f)) return "criatura"; if (/abuela|anciana|vieja|senora mayor/.test(f)) return "anciana"; if (/abuelo|anciano|viejo|rey|mago/.test(f)) return "anciano"; if (/nina|chica|hija|princesa|caperucita|alumna|nena/.test(f)) return "nina"; if (/nino|chico|hijo|principe|alumno|nene|pibe/.test(f)) return "nino"; if (/madre|mama|reina|senora|maestra|seño|tia|mujer|bruja/.test(f)) return "mujer"; if (/a$/.test(f)) return "mujer"; return "hombre"; }
+  function armarReparto(segs, tiposClaude) { const nombres = [...new Set(segs.map((s) => s.p))].sort((a, b) => (a === "Narrador" ? -1 : b === "Narrador" ? 1 : 0)); const usadas = [], cast = {};
+    nombres.forEach((n, i) => { const prev = LIB.cast[n]; const tipo = (tiposClaude && tiposClaude[n]) || (prev && prev.tipo) || tipoDe(n); const T = TIPOS[tipo] || TIPOS.hombre; const voz = (prev && prev.voz) || vozSugerida(tipo, usadas); usadas.push(voz);
+      cast[n] = prev || { tipo, voz, tono: T[2], vel: T[3], col: n === "Narrador" ? "#b48a4a" : COL[(i - 1 + COL.length) % COL.length] }; });
+    return cast; }
+
+  // ---------------- preparar con Claude ----------------
+  async function prepararConClaude(texto, avance) { const sf = typeof getSample === "function" ? await getSample() : null; if (!sf) return null;
+    const pars = texto.split(/\n{2,}/), bloques = []; let cur = ""; pars.forEach((p) => { if ((cur + p).length > 4200 && cur) { bloques.push(cur); cur = ""; } cur += (cur ? "\n\n" : "") + p; }); if (cur) bloques.push(cur);
+    const segs = [], tipos = {}; let conocidos = [];
+    for (let b = 0; b < bloques.length; b++) { avance && avance(b + 1, bloques.length);
+      const prompt = `Vas a preparar un cuento para leerlo en voz alta como audiolibro con distintas voces. Dividí el texto en segmentos: lo que dice el narrador y lo que dice cada personaje.
+Reglas: copiá el texto EXACTO, sin resumir, sin cambiar ni omitir palabras (podés sacar las rayas de diálogo y las comillas). Cada segmento lo dice una sola voz. En los diálogos con inciso ("—Hola —dijo el lobo—. ¿Cómo estás?"), el inciso va como segmento del Narrador. Usá siempre el mismo nombre para cada personaje.${conocidos.length ? " Personajes ya conocidos: " + conocidos.join(", ") + "." : ""}
+Emociones posibles: normal, alegre, triste, asustado, enojado, susurro, grito, misterio. Tipos de personaje: narrador, nino, nina, mujer, hombre, anciana, anciano, criatura.
+Devolvé SOLO JSON: {"personajes":[{"nombre":"Narrador","tipo":"narrador"}],"segmentos":[{"p":"Narrador","t":"texto","e":"normal"}]}
+TEXTO:
+${bloques[b]}`;
+      let r = null; try { r = await sf.json(prompt, { modelTier: "default", cache: false }); } catch (er) { if (er && er.code === "not_granted") throw er; r = null; }
+      const S2 = r && Array.isArray(r.segmentos) ? r.segmentos.filter((s) => s && s.t).map((s) => ({ p: String(s.p || "Narrador").slice(0, 40), t: String(s.t), e: EMO[s.e] ? s.e : "normal" })) : [];
+      const cubre = S2.reduce((a, s) => a + s.t.length, 0) / Math.max(1, bloques[b].replace(/[—–«»"“”]/g, "").length);
+      if (S2.length && cubre > 0.8) { segs.push(...S2); (r.personajes || []).forEach((p) => { if (p && p.nombre && TIPOS[p.tipo]) tipos[p.nombre] = p.tipo; }); conocidos = [...new Set([...conocidos, ...S2.map((s) => s.p)])].slice(0, 20); }
+      else segs.push(...prepararRapido(bloques[b])); }
+    return { segs, tipos }; }
+
+  // ---------------- reproducción ----------------
+  let colaRef = [];
+  function decir(texto, cfg, emo, onWord) { return new Promise((ok) => { if (!TTS) return ok(); const E = EMO[emo] || EMO.normal; const u = new SpeechSynthesisUtterance(texto); const v = vozPor(cfg.voz); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "es-AR";
+      u.pitch = Math.max(0.1, Math.min(2, (cfg.tono || 1) + E[0])); u.rate = Math.max(0.5, Math.min(2, (cfg.vel || 1) * (1 + E[1]) * (LIB.vel || 1))); u.volume = E[2];
+      let hecho = false; const fin = () => { if (hecho) return; hecho = true; clearTimeout(guard); ok(); }; u.onend = fin; u.onerror = fin; if (onWord) u.onboundary = (ev) => { if (ev.name === "word" || ev.name === undefined) onWord(ev.charIndex, ev.charLength); };
+      const guard = setTimeout(fin, 4000 + texto.length * 160); colaRef.push(u); if (colaRef.length > 30) colaRef.shift(); speechSynthesis.speak(u); }); }
+  const pausaTras = (s, sig) => (s.par || (sig && sig.p !== s.p) ? 380 : 120);
+  async function leerDesde(i) { if (!TTS) { toast("Este navegador no tiene voces para leer en voz alta.", "warn"); return; } if (!LIB.segs.length) return; speechSynthesis.cancel(); const gen = ++LIB.gen; LIB.leyendo = true; LIB.i = Math.max(0, Math.min(i, LIB.segs.length - 1)); pintarPlayer();
+    while (LIB.leyendo && gen === LIB.gen && LIB.i < LIB.segs.length) { const s = LIB.segs[LIB.i], cfg = LIB.cast[s.p] || LIB.cast.Narrador || {}; marcarSeg(LIB.i);
+      const F = frases(s.t); let off = 0; for (const f of F) { if (!LIB.leyendo || gen !== LIB.gen) return; const ini = s.t.indexOf(f.slice(0, 12), off); const base = ini >= 0 ? ini : off; await decir(f, cfg, s.e, (ci, cl) => marcarPalabra(LIB.i, base + ci, cl)); off = base + f.length; }
+      if (!LIB.leyendo || gen !== LIB.gen) return; await new Promise((r) => setTimeout(r, pausaTras(s, LIB.segs[LIB.i + 1]))); if (gen !== LIB.gen) return; LIB.i++; pintarPlayer(); }
+    if (gen === LIB.gen) { LIB.leyendo = false; if (LIB.i >= LIB.segs.length) { LIB.i = 0; toast("📖 ¡Fin del cuento!", "ok"); } marcarSeg(-1); pintarPlayer(); } }
+  function detener() { LIB.gen++; LIB.leyendo = false; if (TTS) speechSynthesis.cancel(); pintarPlayer(); }
+  function marcarSeg(i) { qa(".vz-seg.on").forEach((x) => { x.classList.remove("on"); const t = q(".tx", x); if (t && t.dataset.raw) t.textContent = t.dataset.raw; }); if (i < 0) return; const el = q(`.vz-seg[data-vzi="${i}"]`); if (!el) return; el.classList.add("on"); const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 110) el.scrollIntoView({ block: "center", behavior: reducido() ? "auto" : "smooth" }); }
+  function marcarPalabra(i, ci, cl) { const el = q(`.vz-seg[data-vzi="${i}"] .tx`); if (!el) return; const raw = el.dataset.raw || el.textContent; el.dataset.raw = raw; let fin = cl ? ci + cl : ci + ((raw.slice(ci).match(/^[\wáéíóúñü¿¡]+/i) || [""])[0].length || 1); el.innerHTML = e(raw.slice(0, ci)) + '<span class="w">' + e(raw.slice(ci, fin)) + "</span>" + e(raw.slice(fin)); }
+
+  // ---------------- guardado ----------------
+  const docs = (tipo) => { try { return Object.entries(db._all()).filter(([k, v]) => k.startsWith("voces/") && v && v.tipo === tipo).map(([k, v]) => ({ id: k.slice(6), ...v })).sort((a, b) => String(b.at).localeCompare(String(a.at))); } catch (er) { return []; } };
+  async function guardarLibro(silencio) { if (!LIB.segs.length) return; if (!LIB.id) LIB.id = "l" + uid(); const d = { tipo: "libro", titulo: LIB.titulo || "Cuento sin título", segs: LIB.segs.slice(0, 3000), cast: LIB.cast, at: new Date().toISOString() };
+    try { await db.doc("voces/" + LIB.id).set(d); if (!silencio) toast("💾 Cuento guardado", "ok"); } catch (er) { if (!silencio) toast("No se pudo guardar el cuento.", "warn"); } }
+  let gT = 0; const guardarDeb = () => { clearTimeout(gT); gT = setTimeout(() => guardarLibro(true), 2500); };
+  async function guardarPer(silencio) { if (!PER.img) { toast("Primero subí una imagen.", "warn"); return; } if (!PER.id) PER.id = "p" + uid(); const { audioUrl, audioNombre, ...resto } = PER; const d = { tipo: "personaje", ...resto, at: new Date().toISOString() };
+    try { await db.doc("voces/" + PER.id).set(d); if (!silencio) toast("💾 Personaje guardado (el audio grabado no se guarda: exportá el video)", "ok"); } catch (er) { toast("No se pudo guardar el personaje.", "warn"); } }
+
+  // ---------------- vista ----------------
+  function vista() { let v = q("#view-" + VID); if (v) return v; v = document.createElement("main"); v.className = "wrap view"; v.id = "view-" + VID; v.hidden = true; const ref = q("#view-ideas2") || q("#view-motor"); if (ref) ref.insertAdjacentElement("afterend", v); else document.body.appendChild(v); return v; }
+  function nav() { try { const g = NAV_GRUPOS.find((x) => x[0] === "crear"); if (g && !g[2].includes(VID)) { const i = g[2].indexOf("ideas2") >= 0 ? g[2].indexOf("ideas2") : g[2].indexOf("motor"); g[2].splice(i >= 0 ? i + 1 : g[2].length, 0, VID); } } catch (er) {}
+    let b = q(`.side-nav .tab[data-view="${VID}"]`); if (!b) { b = document.createElement("button"); b.className = "tab"; b.setAttribute("role", "tab"); b.dataset.view = VID; b.setAttribute("aria-selected", "false"); b.innerHTML = `${IC}<span>Voces y relatos</span>`; }
+    const ref = q('.side-nav .tab[data-view="ideas2"]') || q('.side-nav .tab[data-view="motor"]'); if (ref && ref.nextElementSibling !== b) ref.insertAdjacentElement("afterend", b);
+    const cnt = q('.nav-g[data-g="crear"] .nav-gh i'), gb = q('.nav-g[data-g="crear"] .nav-gb'); if (cnt && gb) cnt.textContent = gb.querySelectorAll(".tab").length; }
+
+  function pintar() { const v = vista(); if (v.hidden) return;
+    v.innerHTML = `<section class="vz-hero"><span class="vz-kick">🎙️ Estudio de voces · gratis</span><h1>Voces y relatos</h1><p>Convertí un cuento en audiolibro con una voz para cada personaje, o hacé que un personaje histórico cuente su propia historia desde su retrato. Todo funciona con las voces de tu navegador, sin pagar servicios extra.</p>
+      <div class="vz-row"><div class="vz-tabs" role="tablist"><button type="button" role="tab" data-vztab="libro" aria-selected="${TAB === "libro"}">📖 Audiolibro</button><button type="button" role="tab" data-vztab="personaje" aria-selected="${TAB === "personaje"}">🎭 Personaje que cuenta</button></div><span class="vz-gratis">✓ ${TTS ? VOCES.length + " voces en español en este navegador" : "Este navegador no tiene voces"}</span></div></section>
+      <div id="vzBody"></div>`;
+    if (TAB === "libro") pintarLibro(); else pintarPer(); }
+
+  // ---------------- AUDIOLIBRO: interfaz ----------------
+  function pintarLibro() { const b = q("#vzBody"); if (!b) return; const guardados = docs("libro");
+    b.innerHTML = `<div class="vz-grid"><div style="display:grid;gap:14px">
+      <section class="vz-card"><h3><i>1</i> Cargá el cuento</h3>
+        <label class="vz-drop" id="vzDropL"><span class="big">📄</span><b>Subí el PDF del cuento</b><span>o arrastralo acá · también podés pegar el texto abajo</span><input type="file" accept="application/pdf,.pdf,.txt" hidden id="vzPdf"></label>
+        <label class="vz-lab">Título<input class="vz-in" id="vzTit" value="${e(LIB.titulo)}" placeholder="Ej.: El sapo que quería volar"></label>
+        <label class="vz-lab">Texto del cuento<textarea class="vz-in" id="vzTxt" placeholder="Pegá acá el cuento. Los diálogos con raya (—) o comillas se detectan solos.">${e(LIB.texto)}</textarea></label>
+        <div class="vz-row"><button type="button" class="btn primary" data-vzprep="claude" ${LIB.prep ? "disabled" : ""}>✨ Preparar con Claude</button><button type="button" class="btn" data-vzprep="rapido" ${LIB.prep ? "disabled" : ""}>⚡ Preparar rápido</button></div>
+        <p class="vz-mini">Claude separa con precisión al narrador y a cada personaje y marca emociones. “Rápido” lo hace al instante con reglas simples, ideal para textos cortos.</p>
+        ${guardados.length ? `<div class="vz-lab">Tus cuentos guardados<div class="vz-lib">${guardados.map((g) => `<button type="button" data-vzabrirl="${g.id}" class="${g.id === LIB.id ? "on" : ""}" title="${e(g.titulo)}">📖 ${e(g.titulo)}</button>`).join("")}</div></div>` : ""}
+      </section>
+      <section class="vz-card"><h3><i>2</i> Reparto de voces</h3><div id="vzCast"></div></section>
+      ${TTS ? "" : `<div class="vz-aviso">⚠️ Este navegador no tiene voces de lectura. Probá con Chrome, Edge o Safari.</div>`}
+      <div class="vz-aviso">💡 <b>Para que suene más humano:</b> abrí el panel en <b>Microsoft Edge</b>, que trae voces “Natural” en español (algunas con acento argentino), o en Mac/iPhone descargá voces “Mejoradas” en Ajustes › Accesibilidad › Contenido leído. Las voces del navegador suenan pero no se pueden descargar; para un audio descargable usá <b>🎙️ Grabar con mi voz</b>.</div>
+    </div>
+    <div><div id="vzLector"></div></div></div>`;
+    pintarReparto(); pintarLector(); }
+  function pintarReparto() { const c = q("#vzCast"); if (!c) return; const N = Object.keys(LIB.cast);
+    if (!N.length) { c.innerHTML = `<p class="vz-mini">Cuando prepares el cuento, acá vas a ver a cada personaje con su voz. Vas a poder cambiar la voz, el tono y la velocidad de cada uno.</p>`; return; }
+    c.innerHTML = `<div class="vz-cast">${N.map((n) => { const a = LIB.cast[n], T = TIPOS[a.tipo] || TIPOS.hombre, cuenta = LIB.segs.filter((s) => s.p === n).length; return `<div class="vz-actor" style="--c:${a.col}"><span class="av">${T[0]}</span><div><b>${e(n)}</b><br><small>${T[1]} · ${cuenta} ${cuenta === 1 ? "parte" : "partes"}</small></div><button type="button" class="vz-ico" data-vzprobar="${e(n)}" aria-label="Escuchar la voz de ${e(n)}">▶</button>
+      <div class="ctl"><select data-vzvoz="${e(n)}" aria-label="Voz de ${e(n)}">${VOCES.length ? VOCES.map((v) => `<option value="${e(v.voiceURI)}" ${v.voiceURI === a.voz ? "selected" : ""}>${e(nombreVoz(v))}</option>`).join("") : '<option value="">Voz del sistema</option>'}</select><select data-vztipo="${e(n)}" aria-label="Tipo de ${e(n)}">${Object.entries(TIPOS).map(([k, t]) => `<option value="${k}" ${k === a.tipo ? "selected" : ""}>${t[0]} ${t[1]}</option>`).join("")}</select>
+      <label class="vz-rng">Tono<input type="range" min="0.4" max="2" step="0.05" value="${a.tono}" data-vztono="${e(n)}"></label><label class="vz-rng">Velocidad<input type="range" min="0.6" max="1.4" step="0.05" value="${a.vel}" data-vzvel="${e(n)}"></label></div></div>`; }).join("")}</div>`; }
+  function pintarLector() { const L = q("#vzLector"); if (!L) return;
+    if (!LIB.segs.length) { L.innerHTML = `<div class="vz-vacio"><span>📚</span><b>Tu audiolibro va a aparecer acá</b><span style="font-size:13px">Subí un PDF o pegá un cuento y tocá “Preparar”.</span></div>`; return; }
+    const nom = Object.keys(LIB.cast);
+    L.innerHTML = `<article class="vz-book" id="vzBook"><h2>${e(LIB.titulo || "Cuento")}</h2><div class="orn">✦ ✦ ✦</div>${LIB.segs.map((s, i) => { const a = LIB.cast[s.p] || {}; const dlg = s.p !== "Narrador"; return `<span class="vz-seg ${dlg ? "d" : s.par ? "p" : ""}" data-vzi="${i}" style="--c:${a.col || "#999"}" title="Leer desde acá">${dlg ? `<select class="vz-who" data-vzwho="${i}" aria-label="¿Quién dice esto?" style="background:${a.col}">${nom.map((n) => `<option ${n === s.p ? "selected" : ""}>${e(n)}</option>`).join("")}</select>${s.e !== "normal" ? `<span class="vz-emo" title="${e(s.e)}">${{ alegre: "😊", triste: "😢", asustado: "😨", enojado: "😠", susurro: "🤫", grito: "📢", misterio: "🕯️" }[s.e] || ""}</span>` : ""}` : ""}<span class="tx">${e(s.t)}</span></span>${s.par || !dlg && LIB.segs[i + 1] && LIB.segs[i + 1].p === "Narrador" && LIB.segs[i + 1].par ? "" : " "}`; }).join("")}</article>
+      <div class="vz-player" id="vzPlayer"></div>`;
+    pintarPlayer(); }
+  function pintarPlayer() { const p = q("#vzPlayer"); if (!p) return; const n = LIB.segs.length, i = Math.min(LIB.i, n - 1), chars = LIB.segs.reduce((a, s) => a + s.t.length, 0), hechos = LIB.segs.slice(0, i).reduce((a, s) => a + s.t.length, 0), mins = (c) => Math.max(1, Math.round(c / 14 / 60 / (LIB.vel || 1)));
+    p.innerHTML = `<button type="button" class="vz-ico" data-vzmov="-1" aria-label="Parte anterior">⏮</button><button type="button" class="vz-play" data-vzplay aria-label="${LIB.leyendo ? "Pausar" : "Reproducir"}">${LIB.leyendo ? "⏸" : "▶"}</button><button type="button" class="vz-ico" data-vzmov="1" aria-label="Parte siguiente">⏭</button>
+      <span class="vz-wave ${LIB.leyendo ? "on" : ""}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div class="vz-prog"><div class="bar" data-vzbar title="Ir a otra parte"><i style="width:${n ? Math.round(hechos / Math.max(1, chars) * 100) : 0}%"></i></div><small><span>Parte ${n ? i + 1 : 0} de ${n} · ${e((LIB.segs[i] || {}).p || "")}</span><span>≈ ${mins(chars - hechos)} min restantes</span></small></div>
+      <select class="vz-sel" data-vzvelg style="width:auto" aria-label="Velocidad general">${[0.8, 0.9, 1, 1.1, 1.25].map((x) => `<option value="${x}" ${x === LIB.vel ? "selected" : ""}>${x}×</option>`).join("")}</select>
+      <button type="button" class="btn small" data-vzrec>🎙️ Grabar con mi voz</button><button type="button" class="vz-ico" data-vzguion title="Descargar el guion" aria-label="Descargar el guion">⬇</button><button type="button" class="vz-ico" data-vzguardarl title="Guardar el cuento" aria-label="Guardar el cuento">💾</button>`; }
+
+  async function cargarArchivo(file) { if (!file) return; const tit = q("#vzTit"), txt = q("#vzTxt"); try {
+      if (/\.txt$/i.test(file.name) || file.type === "text/plain") { LIB.texto = await file.text(); }
+      else { toast("📄 Leyendo el PDF…", "info"); const r = await textoDePdf(file); if (!r.texto || r.texto.length < 40) throw new Error("No encontré texto en el PDF. Si es un PDF escaneado (imágenes), pegá el texto a mano."); LIB.texto = r.texto; toast(`📄 PDF leído: ${r.paginas} ${r.paginas === 1 ? "página" : "páginas"}`, "ok"); const p1 = r.texto.split(/\n\n/)[0]; if (p1 && p1.length < 70 && !/[.!?…:]$/.test(p1) && (!LIB.titulo || LIB.titulo === (tit && tit.value))) { LIB.titulo = p1; LIB.texto = r.texto.slice(p1.length).trim(); } }
+      if (!LIB.titulo) LIB.titulo = file.name.replace(/\.(pdf|txt)$/i, "").replace(/[_-]+/g, " ").trim(); if (tit) tit.value = LIB.titulo; if (txt) txt.value = LIB.texto; }
+    catch (er) { toast((er && er.message) || "No se pudo leer el archivo.", "warn"); } }
+  async function preparar(modo) { const txt = q("#vzTxt"), tit = q("#vzTit"); LIB.texto = (txt ? txt.value : LIB.texto).trim(); LIB.titulo = (tit ? tit.value : LIB.titulo).trim(); if (LIB.texto.length < 20) { toast("Pegá o subí el texto del cuento primero.", "warn"); return; }
+    detener(); LIB.prep = true; LIB.i = 0; const lec = q("#vzLector"); const btns = qa("[data-vzprep]"); btns.forEach((b) => (b.disabled = true));
+    try { let res = null; if (modo === "claude") { if (lec) lec.innerHTML = `<div class="vz-vacio"><span>✨</span><div class="vz-busy"><span class="vz-spin"></span><span id="vzAv">Claude está leyendo el cuento…</span></div></div>`;
+        try { res = await prepararConClaude(LIB.texto, (a, b2) => { const x = q("#vzAv"); if (x) x.textContent = `Claude está preparando el cuento (parte ${a} de ${b2})…`; }); } catch (er) { toast(er && er.code === "not_granted" ? "Para usar Claude, permití que el panel lo use. Preparé el cuento en modo rápido." : "Claude no respondió. Preparé el cuento en modo rápido.", "warn"); }
+        if (!res) toast("Claude funciona en el panel abierto desde Claude. Preparé el cuento en modo rápido.", "info"); }
+      const segs = res ? res.segs : prepararRapido(LIB.texto); LIB.segs = segs; LIB.cast = armarReparto(segs, res && res.tipos);
+      if (!LIB.cast.Narrador) LIB.cast = armarReparto([{ p: "Narrador", t: "" }, ...segs], res && res.tipos);
+      const per = Object.keys(LIB.cast).filter((n) => n !== "Narrador").length; toast(`📖 Listo: ${segs.length} partes · ${per} ${per === 1 ? "personaje" : "personajes"}`, "ok"); await guardarLibro(true); }
+    finally { LIB.prep = false; pintarLibro(); } }
+
+  // grabar con mi voz (apuntador)
+  const dlg = document.createElement("dialog"); dlg.className = "vz-dlg"; dlg.id = "vzDlg";
+  let REC = null;
+  function abrirGrabador(fuente) { if (!dlg.isConnected) document.body.appendChild(dlg); detener();
+    const L = fuente === "per" ? frases(PER.relato).map((t) => ({ t })) : LIB.segs; if (!L.length) { toast(fuente === "per" ? "Escribí primero el relato." : "Prepará el cuento primero.", "warn"); return; }
+    REC = { fuente, L, i: 0, mr: null, chunks: [], t0: 0, stream: null, url: null, tick: 0 };
+    dlg.innerHTML = `<div class="vz-dlgin"><div class="vz-row" style="justify-content:space-between"><b style="font-size:17px">🎙️ Grabar con mi voz</b><button type="button" class="vz-ico" data-vzcerrar aria-label="Cerrar">✕</button></div>
+      <p class="vz-mini">Leé el texto resaltado. Tocá <b>Siguiente</b> (o la barra espaciadora) para avanzar. ${fuente === "per" ? "La boca del personaje se va a mover con tu voz." : "Podés cambiar la voz para cada personaje: ¡actuá!"}</p>
+      <div class="vz-tele" id="vzTele"></div>
+      <div class="vz-row"><button type="button" class="btn primary" data-vzrecgo>⏺ Empezar a grabar</button><button type="button" class="btn" data-vzrecnext disabled>Siguiente ⏭</button><button type="button" class="btn ghost" data-vzrecfin disabled>⏹ Terminar</button><span class="vz-rec" id="vzRecSt" hidden><i></i><span>0:00</span></span></div>
+      <div id="vzRecOut"></div></div>`;
+    pintarTele(); dlg.showModal(); }
+  function pintarTele() { const t = q("#vzTele"); if (!t || !REC) return; t.innerHTML = REC.L.map((s, i) => `<span class="${i < REC.i ? "ya" : i === REC.i ? "ahora" : ""}">${s.p && s.p !== "Narrador" ? `<small style="font-size:.55em;opacity:.7">[${e(s.p)}] </small>` : ""}${e(s.t)}</span> `).join(""); const a = q(".ahora", t); if (a) a.scrollIntoView({ block: "center" }); }
+  async function recEmpezar() { if (!navigator.mediaDevices || !window.MediaRecorder) { toast("Este navegador no permite grabar audio.", "warn"); return; }
+    try { REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (er) { toast("No hay permiso para usar el micrófono. Revisá los permisos del navegador.", "warn"); return; }
+    const mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+    REC.mr = new MediaRecorder(REC.stream, mime ? { mimeType: mime } : undefined); REC.chunks = []; REC.mr.ondataavailable = (ev) => ev.data && ev.data.size && REC.chunks.push(ev.data);
+    REC.mr.onstop = () => { REC.stream.getTracks().forEach((t) => t.stop()); const blob = new Blob(REC.chunks, { type: REC.mr.mimeType || "audio/webm" }); recListo(blob); };
+    REC.mr.start(250); REC.t0 = Date.now(); q("[data-vzrecgo]", dlg).disabled = true; q("[data-vzrecnext]", dlg).disabled = false; q("[data-vzrecfin]", dlg).disabled = false; const st = q("#vzRecSt"); st.hidden = false;
+    REC.tick = setInterval(() => { const s = Math.floor((Date.now() - REC.t0) / 1000); const x = q("#vzRecSt span"); if (x) x.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 500); }
+  function recSiguiente() { if (!REC || !REC.mr) return; if (REC.i < REC.L.length - 1) { REC.i++; pintarTele(); } else recTerminar(); }
+  function recTerminar() { if (!REC || !REC.mr || REC.mr.state === "inactive") return; clearInterval(REC.tick); REC.mr.stop(); const st = q("#vzRecSt"); if (st) st.hidden = true; qa("[data-vzrecnext],[data-vzrecfin]", dlg).forEach((b) => (b.disabled = true)); }
+  function recListo(blob) { const url = URL.createObjectURL(blob); const ext = /mp4/.test(blob.type) ? "m4a" : /ogg/.test(blob.type) ? "ogg" : "webm"; const nombre = (REC.fuente === "per" ? (PER.nombre || "personaje") : (LIB.titulo || "cuento")).replace(/[^\wáéíóúñ ]+/gi, "").trim().replace(/\s+/g, "-").toLowerCase() || "audio";
+    if (REC.fuente === "per") { if (PER.audioUrl) URL.revokeObjectURL(PER.audioUrl); PER.audioUrl = url; PER.audioNombre = "Mi grabación"; PER.fuente = "audio"; prepararAudio(); }
+    const out = q("#vzRecOut"); if (out) out.innerHTML = `<div class="vz-card" style="padding:12px"><b>✅ ¡Grabación lista!</b><audio controls src="${url}" style="width:100%"></audio><div class="vz-row"><button type="button" class="btn primary" data-vzrecdl>⬇ Descargar audio (.${ext})</button>${REC.fuente === "per" ? '<button type="button" class="btn" data-vzcerrar>Usar en el personaje</button>' : '<button type="button" class="btn ghost" data-vzrecotra>↺ Grabar de nuevo</button>'}</div></div>`;
+    REC.blob = blob; REC.ext = ext; REC.nombre = nombre; if (REC.fuente === "per") pintarPer(); }
+
+  // ---------------- PERSONAJE QUE CUENTA ----------------
+  const cv = document.createElement("canvas"), face = document.createElement("canvas"); let IMG = null, raf = 0, AUD = null, ACtx = null, AN = null, SRC = null, DEST = null, habla = { on: false, t0: 0, frase: "", desde: 0, dur: 0, tts: false, pico: 0 }, parpadeo = 0, grabandoVideo = false;
+  const FORM = { "9:16": [720, 1280], "16:9": [1280, 720], "1:1": [1080, 1080] };
+  function cargarImg(src) { return new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ko(new Error("No se pudo abrir la imagen.")); im.src = src; }); }
+  async function subirImagen(file) { if (!file || !/^image\//.test(file.type)) { toast("Elegí una imagen (JPG o PNG).", "warn"); return; }
+    const url = URL.createObjectURL(file); try { const im = await cargarImg(url); const k = Math.min(1, 900 / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      PER.img = c.toDataURL("image/jpeg", 0.85); IMG = await cargarImg(PER.img); PER.boca = null; PER.ojos = []; if (!PER.nombre) PER.nombre = file.name.replace(/\.\w+$/, "").replace(/[_-]+/g, " "); pintarPer(); toast("🖼️ Imagen lista. Ahora tocá la boca del personaje en la imagen.", "info"); } catch (er) { toast(er.message, "warn"); } finally { URL.revokeObjectURL(url); } }
+  let marcando = "boca";
+  function pintarPer() { const b = q("#vzBody"); if (!b || TAB !== "personaje") return; const guardados = docs("personaje"); const [W, H] = FORM[PER.formato];
+    b.innerHTML = `<div class="vz-grid"><div style="display:grid;gap:14px">
+      <section class="vz-card"><h3><i>1</i> Imagen del personaje</h3>
+        <label class="vz-drop" id="vzDropP"><span class="big">🖼️</span><b>${PER.img ? "Cambiar la imagen" : "Subí el retrato"}</b><span>Una imagen de frente, con la cara bien visible</span><input type="file" accept="image/*" hidden id="vzImg"></label>
+        ${PER.img ? `<div class="vz-row"><span class="vz-mini" style="flex:1">${PER.boca ? "✅ Boca marcada" : "👆 Tocá la <b>boca</b> en la imagen de la derecha"}${PER.ojos.length === 2 ? " · ✅ Ojos marcados" : ""}</span></div><div class="vz-row"><button type="button" class="btn small ${marcando === "boca" ? "primary" : ""}" data-vzmarca="boca">👄 Marcar boca</button><button type="button" class="btn small ${marcando === "ojos" ? "primary" : ""}" data-vzmarca="ojos">👀 Marcar ojos (opcional)</button></div>
+        <label class="vz-rng">Tamaño de la boca<input type="range" min="0.04" max="0.2" step="0.005" value="${PER.tamBoca}" data-vzbocat></label>` : ""}
+        ${guardados.length ? `<div class="vz-lab">Tus personajes guardados<div class="vz-lib">${guardados.map((g) => `<button type="button" data-vzabrirp="${g.id}" class="${g.id === PER.id ? "on" : ""}">🎭 ${e(g.nombre || "Personaje")}</button>`).join("")}</div></div>` : ""}
+      </section>
+      <section class="vz-card"><h3><i>2</i> El relato en primera persona</h3>
+        <div class="vz-row"><label class="vz-lab" style="flex:2;min-width:160px">Nombre<input class="vz-in" data-vzp="nombre" value="${e(PER.nombre)}" placeholder="Martín Miguel de Güemes"></label><label class="vz-lab" style="flex:1;min-width:110px">Años<input class="vz-in" data-vzp="fechas" value="${e(PER.fechas)}" placeholder="1785 – 1821"></label></div>
+        <label class="vz-lab">Qué cuenta<textarea class="vz-in" data-vzp="relato" placeholder="Escribí el relato en primera persona, o pedíselo a Claude.">${e(PER.relato)}</textarea></label>
+        <div class="vz-row"><button type="button" class="btn" data-vzescribir>✨ Escribir con Claude</button><span class="vz-mini">${PER.relato ? `${PER.relato.split(/\s+/).filter(Boolean).length} palabras · ≈ ${Math.max(10, Math.round(PER.relato.split(/\s+/).length / 2.4))} s` : "Ideal: entre 80 y 200 palabras (30 a 90 segundos)."}</span></div>
+      </section>
+      <section class="vz-card"><h3><i>3</i> La voz</h3>
+        <div class="vz-seg2" role="group" aria-label="Fuente de la voz"><button type="button" data-vzfuente="tts" aria-pressed="${PER.fuente === "tts"}">🔊 Voz del navegador</button><button type="button" data-vzfuente="rec" aria-pressed="${PER.fuente === "audio" && PER.audioNombre === "Mi grabación"}">🎙️ Grabar mi voz</button><button type="button" data-vzfuente="file" aria-pressed="${PER.fuente === "audio" && PER.audioNombre !== "Mi grabación"}">📁 Subir audio</button><input type="file" accept="audio/*" hidden id="vzAud"></div>
+        ${PER.fuente === "tts" ? `<div class="vz-actor" style="--c:#b48a4a;grid-template-columns:1fr"><div class="ctl" style="grid-column:1"><select data-vzpvoz aria-label="Voz">${VOCES.length ? VOCES.map((v) => `<option value="${e(v.voiceURI)}" ${v.voiceURI === (PER.voz || (VOCES.find((x) => generoVoz(x) === "m") || VOCES[0]).voiceURI) ? "selected" : ""}>${e(nombreVoz(v))}</option>`).join("") : '<option value="">Voz del sistema</option>'}</select><span></span><label class="vz-rng">Tono<input type="range" min="0.4" max="1.6" step="0.05" value="${PER.tono}" data-vzptono></label><label class="vz-rng">Velocidad<input type="range" min="0.6" max="1.3" step="0.05" value="${PER.vel}" data-vzpvel></label></div></div><p class="vz-mini">Con la voz del navegador podés ver la animación, pero el video se exporta sin sonido. Para un video con voz, grabá tu voz o subí un audio.</p>`
+          : `<p class="vz-mini">🎧 ${PER.audioUrl ? `Usando: <b>${e(PER.audioNombre)}</b>. La boca se mueve con el volumen de la voz.` : "Todavía no hay audio."}</p>`}
+      </section>
+      <section class="vz-card"><h3><i>4</i> Estilo</h3>
+        <div class="vz-lab">Marco<div class="vz-seg2" role="group">${[["antiguo", "📜 Antiguo"], ["museo", "🖼️ Museo"], ["moderno", "✨ Moderno"]].map(([k, n]) => `<button type="button" data-vzmarco="${k}" aria-pressed="${PER.marco === k}">${n}</button>`).join("")}</div></div>
+        <div class="vz-lab">Formato<div class="vz-seg2" role="group">${[["9:16", "📱 Reel"], ["16:9", "🖥️ Horizontal"], ["1:1", "⬛ Cuadrado"]].map(([k, n]) => `<button type="button" data-vzform="${k}" aria-pressed="${PER.formato === k}">${n}</button>`).join("")}</div></div>
+        <label class="vz-chk"><input type="checkbox" data-vzsubt ${PER.subt ? "checked" : ""}> Subtítulos</label>
+        <label class="vz-chk"><input type="checkbox" data-vzia ${PER.ia ? "checked" : ""}> Cartel “Recreación con IA” <span class="vz-mini">(recomendado para el aula)</span></label>
+      </section></div>
+      <div class="vz-stagew"><div class="vz-stage" id="vzStage">${PER.img ? "" : `<div class="vz-vacio" style="border:0;color:#9aa3ad;min-height:420px"><span>🎭</span><b>Subí un retrato para empezar</b><span style="font-size:13px">Por ejemplo, un retrato de Güemes, Belgrano o Juana Azurduy.</span></div>`}</div>
+        <div class="vz-row"><button type="button" class="vz-play" data-vzpplay aria-label="Reproducir" ${PER.img && PER.relato ? "" : "disabled"}>${habla.on ? "⏹" : "▶"}</button><button type="button" class="btn" data-vzexport ${PER.img && PER.relato ? "" : "disabled"}>⬇ Exportar video</button><button type="button" class="btn ghost" data-vzguardarp ${PER.img ? "" : "disabled"}>💾 Guardar</button><span class="vz-mini" id="vzPerSt"></span></div></div></div>`;
+    if (PER.img) { const st = q("#vzStage"); cv.width = W; cv.height = H; st.innerHTML = ""; st.appendChild(cv); if (!PER.boca) st.insertAdjacentHTML("beforeend", `<div class="hint">👆 Tocá la boca del personaje</div>`); else if (marcando === "ojos" && PER.ojos.length < 2) st.insertAdjacentHTML("beforeend", `<div class="hint">👀 Tocá ${PER.ojos.length ? "el otro ojo" : "un ojo"}</div>`); arrancar(); } }
+  // dónde dibujamos el retrato dentro del lienzo
+  function marcoRect() { const [W, H] = [cv.width, cv.height]; const pad = PER.marco === "moderno" ? 0 : Math.round(Math.min(W, H) * 0.07); const top = PER.formato === "9:16" ? Math.round(H * 0.1) : pad; const bottom = PER.formato === "9:16" ? Math.round(H * 0.24) : Math.round(H * 0.16);
+    return PER.marco === "moderno" ? { x: 0, y: 0, w: W, h: H } : { x: pad, y: top, w: W - pad * 2, h: H - top - bottom }; }
+  function ajuste(r) { const k = Math.max(r.w / IMG.width, r.h / IMG.height); let fx = PER.boca ? PER.boca.x : 0.5, fy = PER.boca ? PER.boca.y - 0.12 : 0.4; const w = IMG.width * k, h = IMG.height * k; let x = r.x + r.w / 2 - fx * w, y = r.y + r.h / 2 - fy * h; x = Math.min(r.x, Math.max(r.x + r.w - w, x)); y = Math.min(r.y, Math.max(r.y + r.h - h, y)); return { x, y, w, h, k }; }
+  function apertura(t) { if (!habla.on) return 0; if (AN && !habla.tts) { const a = new Uint8Array(AN.fftSize); AN.getByteTimeDomainData(a); let s = 0; for (let i = 0; i < a.length; i++) { const d = (a[i] - 128) / 128; s += d * d; } const rms = Math.sqrt(s / a.length); return Math.max(0, Math.min(1, (rms - 0.015) * 7)); }
+    if (habla.tts) { if (!habla.hablando) return 0; const base = 0.45 + 0.4 * Math.sin(t * 17) * Math.sin(t * 5.3 + 1); habla.pico *= 0.9; return Math.max(0, Math.min(1, base + habla.pico)); } return 0; }
+  let boca = 0;
+  function cuadro(ts) { if (!IMG || (!cv.isConnected && !grabandoVideo)) { raf = 0; return; } raf = requestAnimationFrame(cuadro); const t = ts / 1000, x = cv.getContext("2d"), W = cv.width, H = cv.height, r = marcoRect(), A = ajuste(r);
+    boca += (apertura(t) - boca) * 0.45;
+    // la cara con la boca que se mueve
+    face.width = IMG.width; face.height = IMG.height; const f = face.getContext("2d"); f.drawImage(IMG, 0, 0);
+    if (PER.boca) { const mw = IMG.width * PER.tamBoca, mx = PER.boca.x * IMG.width, my = PER.boca.y * IMG.height, d = boca * mw * 0.32;
+      if (d > 0.6) { f.save(); f.beginPath(); f.ellipse(mx, my + mw * 0.55, mw * 1.05, mw * 0.95, 0, 0, Math.PI * 2); f.clip(); f.drawImage(IMG, mx - mw * 1.2, my, mw * 2.4, mw * 1.6, mx - mw * 1.2, my + d, mw * 2.4, mw * 1.6); f.restore();
+        const g = f.createRadialGradient(mx, my + d / 2, 1, mx, my + d / 2, mw * 0.45); g.addColorStop(0, "#1a0606"); g.addColorStop(1, "#4a1d1a"); f.fillStyle = g; f.beginPath(); f.ellipse(mx, my + d / 2, mw * 0.42 * (0.8 + boca * 0.2), Math.max(1, d / 2 + 0.5), 0, 0, Math.PI * 2); f.fill(); } }
+    if (PER.ojos.length === 2 && (t > parpadeo && t < parpadeo + 0.13)) { const ew = IMG.width * PER.tamBoca * 0.42; PER.ojos.forEach((o) => { const ox = o.x * IMG.width, oy = o.y * IMG.height; const px = f.getImageData(Math.max(0, ox | 0), Math.max(0, (oy - ew * 1.3) | 0), 1, 1).data; f.fillStyle = `rgb(${px[0]},${px[1]},${px[2]})`; f.beginPath(); f.ellipse(ox, oy, ew, ew * 0.55, 0, 0, Math.PI * 2); f.fill(); f.strokeStyle = "rgba(40,25,20,.55)"; f.lineWidth = Math.max(1, ew * 0.12); f.beginPath(); f.moveTo(ox - ew, oy + ew * 0.1); f.quadraticCurveTo(ox, oy + ew * 0.45, ox + ew, oy + ew * 0.1); f.stroke(); }); }
+    if (t > parpadeo + 0.13) parpadeo = t + 2.5 + Math.random() * 3;
+    // fondo y marco
+    x.save(); x.clearRect(0, 0, W, H);
+    if (PER.marco === "antiguo") { const g = x.createRadialGradient(W / 2, H * 0.45, 10, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, "#f3e6c8"); g.addColorStop(1, "#b99b67"); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+    else if (PER.marco === "museo") { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2b1d18"); g.addColorStop(1, "#140d0b"); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+    else { x.filter = "blur(28px) brightness(.55)"; x.drawImage(IMG, -40, -40, W + 80, H + 80); x.filter = "none"; }
+    // retrato con un leve movimiento de cabeza y zoom lento
+    const vivo = reducido() ? 0 : 1, kb = 1 + 0.06 * Math.min(1, (habla.on ? (performance.now() / 1000 - habla.t0) : 0) / Math.max(8, habla.dur || 30)), sway = vivo * Math.sin(t * 0.7) * 0.006 + vivo * boca * 0.004, resp = 1 + vivo * 0.006 * Math.sin(t * 1.6);
+    x.save(); x.beginPath(); x.rect(r.x, r.y, r.w, r.h); x.clip(); const cxp = A.x + (PER.boca ? PER.boca.x : 0.5) * A.w, cyp = A.y + (PER.boca ? PER.boca.y : 0.5) * A.h;
+    x.translate(cxp, r.y + r.h); x.rotate(sway); x.scale(kb * resp, kb * resp); x.translate(-cxp, -(r.y + r.h));
+    if (PER.marco === "antiguo") x.filter = "sepia(.35) contrast(1.04) saturate(.9)"; x.drawImage(face, A.x, A.y, A.w, A.h); x.filter = "none"; x.restore();
+    if (PER.marco === "antiguo") { const v = x.createRadialGradient(r.x + r.w / 2, r.y + r.h / 2, Math.min(r.w, r.h) * 0.35, r.x + r.w / 2, r.y + r.h / 2, Math.max(r.w, r.h) * 0.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(60,35,10,.55)"); x.fillStyle = v; x.fillRect(r.x, r.y, r.w, r.h); x.strokeStyle = "#5b3b14"; x.lineWidth = 6; x.strokeRect(r.x, r.y, r.w, r.h); }
+    if (PER.marco === "museo") { const b = Math.round(Math.min(W, H) * 0.035); const g = x.createLinearGradient(r.x, r.y, r.x + r.w, r.y + r.h); g.addColorStop(0, "#f7d77a"); g.addColorStop(0.5, "#a8741f"); g.addColorStop(1, "#f1c95c"); x.strokeStyle = g; x.lineWidth = b; x.strokeRect(r.x - b / 2, r.y - b / 2, r.w + b, r.h + b); x.strokeStyle = "rgba(0,0,0,.45)"; x.lineWidth = 2; x.strokeRect(r.x, r.y, r.w, r.h); }
+    // nombre
+    const fs = Math.round(Math.min(W, H) * 0.045); if (PER.nombre) { const ny = PER.formato === "9:16" ? Math.round(H * 0.045) : r.y + r.h + Math.round(fs * 0.4); x.textAlign = "center"; x.textBaseline = "top"; x.font = `800 ${fs}px Georgia, serif`;
+      const tw = x.measureText(PER.nombre).width, ph = fs * (PER.fechas ? 2.1 : 1.45); const by = PER.formato === "9:16" ? ny : Math.min(H - ph - 6, ny);
+      x.fillStyle = PER.marco === "museo" ? "#c9a24a" : PER.marco === "moderno" ? "rgba(0,0,0,.55)" : "#5b3b14"; if (PER.marco !== "antiguo") { x.beginPath(); x.roundRect ? x.roundRect(W / 2 - tw / 2 - fs, by - fs * 0.25, tw + fs * 2, ph, fs * 0.4) : x.rect(W / 2 - tw / 2 - fs, by - fs * 0.25, tw + fs * 2, ph); x.fill(); }
+      x.fillStyle = PER.marco === "antiguo" ? "#3e2508" : PER.marco === "museo" ? "#1e140b" : "#fff"; x.fillText(PER.nombre, W / 2, by); if (PER.fechas) { x.font = `700 ${Math.round(fs * 0.62)}px Georgia, serif`; x.fillText(PER.fechas, W / 2, by + fs * 1.15); } }
+    // subtítulos
+    if (PER.subt && habla.on && habla.frase) { const sf = Math.round(Math.min(W, H) * 0.05); x.font = `800 ${sf}px Nunito, Arial, sans-serif`; x.textAlign = "center"; x.textBaseline = "middle"; const lineas = []; let cur = ""; habla.frase.split(" ").forEach((w) => { const p = cur ? cur + " " + w : w; if (x.measureText(p).width > W * 0.84 && cur) { lineas.push(cur); cur = w; } else cur = p; }); if (cur) lineas.push(cur);
+      const L3 = lineas.slice(-3), lh = sf * 1.3, base = PER.formato === "9:16" ? H * 0.84 : H - lh * L3.length - sf * 0.6; L3.forEach((l, i) => { const yy = base + i * lh; const w2 = x.measureText(l).width; x.fillStyle = "rgba(0,0,0,.72)"; x.beginPath(); x.roundRect ? x.roundRect(W / 2 - w2 / 2 - sf * 0.4, yy - lh / 2, w2 + sf * 0.8, lh, sf * 0.3) : x.rect(W / 2 - w2 / 2 - sf * 0.4, yy - lh / 2, w2 + sf * 0.8, lh); x.fill(); x.fillStyle = "#fff"; x.fillText(l, W / 2, yy); }); }
+    if (PER.ia) { const ff = Math.round(Math.min(W, H) * 0.026); x.font = `800 ${ff}px Nunito, Arial, sans-serif`; x.textAlign = "right"; x.textBaseline = "top"; const tx = "Recreación con IA · Cofre Didáctico", tw = x.measureText(tx).width; x.fillStyle = "rgba(0,0,0,.55)"; x.fillRect(W - tw - ff * 1.6, ff * 0.8, tw + ff, ff * 1.6); x.fillStyle = "#fff"; x.fillText(tx, W - ff * 1.1, ff * 1.1); }
+    // marcas de ayuda cuando no habla
+    if (!habla.on && !grabandoVideo) { if (PER.boca) { x.strokeStyle = "#f5b53f"; x.lineWidth = 3; x.setLineDash([6, 5]); const mx = A.x + PER.boca.x * A.w, my = A.y + PER.boca.y * A.h, mw = A.w * PER.tamBoca; x.beginPath(); x.ellipse(mx, my, mw * 0.6, mw * 0.32, 0, 0, Math.PI * 2); x.stroke(); x.setLineDash([]); }
+      PER.ojos.forEach((o) => { x.strokeStyle = "#4cb4f2"; x.lineWidth = 3; x.beginPath(); x.arc(A.x + o.x * A.w, A.y + o.y * A.h, A.w * PER.tamBoca * 0.35, 0, Math.PI * 2); x.stroke(); }); }
+    x.restore();
+    // subtítulos con audio: avanzan según el tiempo
+    if (habla.on && !habla.tts && AUD && habla.trozos) { const ct = AUD.currentTime; const k = habla.trozos.findIndex((z) => ct >= z.a && ct < z.b); if (k >= 0) habla.frase = habla.trozos[k].t; } }
+  function arrancar() { if (!raf) raf = requestAnimationFrame(cuadro); }
+  cv.addEventListener("click", (ev) => { if (!IMG) return; const R = cv.getBoundingClientRect(), px = (ev.clientX - R.left) * cv.width / R.width, py = (ev.clientY - R.top) * cv.height / R.height, A = ajuste(marcoRect()); const ix = (px - A.x) / A.w, iy = (py - A.y) / A.h; if (ix < 0 || ix > 1 || iy < 0 || iy > 1) return;
+    if (marcando === "ojos") { if (PER.ojos.length >= 2) PER.ojos = []; PER.ojos.push({ x: ix, y: iy }); if (PER.ojos.length === 2) { marcando = "boca"; toast("👀 Ojos marcados: ahora parpadea", "ok"); } }
+    else { PER.boca = { x: ix, y: iy }; toast("👄 Boca marcada. Tocá ▶ para verlo hablar.", "ok"); } pintarPer(); });
+
+  function trozosTexto(t, dur) { const F = frases(t).flatMap((f) => { const w = f.split(" "), out = []; for (let i = 0; i < w.length; i += 9) out.push(w.slice(i, i + 9).join(" ")); return out; }); const tot = F.reduce((a, f) => a + f.length, 0) || 1; let a = 0.15; const D2 = Math.max(1, dur - 0.3); return F.map((f) => { const d = f.length / tot * D2; const z = { t: f, a, b: a + d }; a += d; return z; }); }
+  function prepararAudio() { if (!PER.audioUrl) return; if (!AUD) { AUD = new Audio(); AUD.crossOrigin = "anonymous"; AUD.preload = "auto"; } if (AUD.src !== PER.audioUrl) AUD.src = PER.audioUrl; }
+  function asegurarGrafo() { if (!ACtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; ACtx = new AC(); AN = ACtx.createAnalyser(); AN.fftSize = 1024; DEST = ACtx.createMediaStreamDestination(); } if (!SRC && AUD) { SRC = ACtx.createMediaElementSource(AUD); SRC.connect(AN); AN.connect(ACtx.destination); SRC.connect(DEST); } if (ACtx.state === "suspended") ACtx.resume(); return true; }
+  async function reproducirPer(paraVideo) { if (habla.on) { pararPer(); return; } if (!PER.relato.trim()) { toast("Escribí el relato primero.", "warn"); return; } if (!PER.boca) toast("Tip: marcá la boca para que se mueva al hablar.", "info");
+    habla = { on: true, t0: performance.now() / 1000, frase: "", tts: PER.fuente === "tts", pico: 0, dur: 0, hablando: false }; actualizarBotones();
+    if (PER.fuente === "tts") { if (!TTS) { toast("Este navegador no tiene voces.", "warn"); pararPer(); return; } speechSynthesis.cancel(); const F = frases(PER.relato); habla.dur = PER.relato.length / 14; const gen = ++LIB.gen;
+      for (const f of F) { if (!habla.on || gen !== LIB.gen) break; habla.frase = f; habla.hablando = true; await decir(f, { voz: PER.voz || (VOCES.find((v) => generoVoz(v) === "m") || VOCES[0] || {}).voiceURI, tono: PER.tono, vel: PER.vel }, "normal", () => { habla.pico = 0.5; }); habla.hablando = false; await new Promise((r) => setTimeout(r, 220)); }
+      if (gen === LIB.gen) pararPer(); return; }
+    prepararAudio(); if (!AUD) { toast("Grabá o subí un audio primero.", "warn"); pararPer(); return; } asegurarGrafo(); AUD.currentTime = 0;
+    const dur0 = await duracion(AUD); AUD.currentTime = 0;
+    let dur = dur0; if (!isFinite(dur)) { dur = PER.relato.length / 14; } habla.dur = dur; habla.trozos = trozosTexto(PER.relato, dur);
+    AUD.onended = () => { if (!paraVideo) pararPer(); }; try { await AUD.play(); } catch (er) { toast("No se pudo reproducir el audio.", "warn"); pararPer(); } }
+  // los audios grabados en el navegador a veces no informan su duración: la calculamos
+  function duracion(A) { return new Promise((ok) => { let listo = false; const fin = () => { if (listo) return; listo = true; A.removeEventListener("durationchange", dc); ok(isFinite(A.duration) ? A.duration : NaN); };
+      const dc = () => { if (isFinite(A.duration)) { fin(); } }; const meta = () => { if (isFinite(A.duration)) fin(); else { A.addEventListener("durationchange", dc); try { A.currentTime = 1e7; } catch (er) {} } };
+      if (A.readyState >= 1) meta(); else A.addEventListener("loadedmetadata", meta, { once: true }); setTimeout(fin, 3000); }); }
+  function pararPer() { habla.on = false; habla.frase = ""; LIB.gen++; if (TTS) speechSynthesis.cancel(); if (AUD) { AUD.pause(); } actualizarBotones(); }
+  function actualizarBotones() { const b = q("[data-vzpplay]"); if (b) { b.textContent = habla.on ? "⏹" : "▶"; b.setAttribute("aria-label", habla.on ? "Detener" : "Reproducir"); } }
+  async function exportarVideo() { if (grabandoVideo) return; if (!cv.captureStream || !window.MediaRecorder) { toast("Este navegador no puede exportar video. Probá con Chrome o Edge.", "warn"); return; }
+    const conAudio = PER.fuente === "audio" && PER.audioUrl; const st = q("#vzPerSt");
+    const mime = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+    pararPer(); const vs = cv.captureStream(30); const tracks = [...vs.getVideoTracks()]; if (conAudio) { prepararAudio(); asegurarGrafo(); DEST.stream.getAudioTracks().forEach((t) => tracks.push(t)); }
+    const mr = new MediaRecorder(new MediaStream(tracks), mime ? { mimeType: mime, videoBitsPerSecond: 5e6 } : undefined); const ch = []; mr.ondataavailable = (ev) => ev.data && ev.data.size && ch.push(ev.data);
+    grabandoVideo = true; if (st) st.innerHTML = `<span class="vz-rec"><i></i>Grabando el video…</span>`; mr.start(500);
+    await new Promise((r) => setTimeout(r, 600)); await reproducirPer(true);
+    if (conAudio) await new Promise((ok) => { const fin = () => ok(); AUD.onended = fin; setTimeout(fin, (habla.dur + 3) * 1000); });
+    await new Promise((r) => setTimeout(r, 700)); pararPer(); mr.stop(); await new Promise((r) => (mr.onstop = r)); grabandoVideo = false;
+    const blob = new Blob(ch, { type: mr.mimeType || "video/webm" }), ext = /mp4/.test(blob.type) ? "mp4" : "webm"; if (st) st.textContent = "";
+    const nombre = `${(PER.nombre || "personaje").replace(/[^\wáéíóúñ ]+/gi, "").trim().replace(/\s+/g, "-").toLowerCase()}-cuenta-su-historia.${ext}`;
+    try { await saveFile(nombre, blob, blob.type); toast(conAudio ? "🎬 Video exportado" : "🎬 Video exportado sin sonido (la voz del navegador no se puede grabar)", "ok"); } catch (er) { toast("No se pudo guardar el video.", "warn"); } }
+  async function escribirRelato() { const sf = typeof getSample === "function" ? await getSample() : null; if (!sf) { toast("Escribir con Claude funciona en el panel abierto desde Claude.", "info"); return; } const nom = (PER.nombre || "").trim(); if (!nom) { toast("Escribí el nombre del personaje.", "warn"); return; }
+    const b = q("[data-vzescribir]"); if (b) { b.disabled = true; b.innerHTML = '<span class="vz-spin"></span> Escribiendo…'; }
+    try { const r = await sf.json(`Escribí un relato breve en PRIMERA PERSONA, como si ${nom}${PER.fechas ? " (" + PER.fechas + ")" : ""} se presentara y contara su historia a chicos de 9 a 12 años de una escuela argentina. Entre 120 y 170 palabras, español rioplatense, tono cálido y cercano, oraciones cortas para leer en voz alta. Solo hechos históricos comprobados; no inventes citas textuales ni frases famosas atribuidas. Terminá con un mensaje para los chicos. Devolvé SOLO JSON: {"relato":"..."}${PER.relato ? "\nIdeas que quiere incluir la docente: " + PER.relato.slice(0, 600) : ""}`, { modelTier: "default", cache: false });
+      if (r && r.relato) { PER.relato = String(r.relato).trim(); toast("✨ Relato listo. Revisalo antes de usarlo.", "ok"); } else toast("Claude no devolvió el relato. Probá de nuevo.", "warn"); }
+    catch (er) { toast(er && er.code === "not_granted" ? "Para usar Claude, permití que el panel lo use." : "No se pudo escribir el relato. Probá de nuevo.", "warn"); }
+    pintarPer(); }
+
+  // ---------------- eventos ----------------
+  document.addEventListener("click", async (ev) => { const t = ev.target.closest && ev.target.closest("#view-voces [data-vztab],#view-voces [data-vzprep],#view-voces [data-vzabrirl],#view-voces [data-vzprobar],#view-voces [data-vzplay],#view-voces [data-vzmov],#view-voces [data-vzbar],#view-voces [data-vzrec],#view-voces [data-vzguion],#view-voces [data-vzguardarl],#view-voces .vz-seg,#view-voces [data-vzmarca],#view-voces [data-vzfuente],#view-voces [data-vzmarco],#view-voces [data-vzform],#view-voces [data-vzpplay],#view-voces [data-vzexport],#view-voces [data-vzguardarp],#view-voces [data-vzescribir],#view-voces [data-vzabrirp],#vzDlg [data-vzcerrar],#vzDlg [data-vzrecgo],#vzDlg [data-vzrecnext],#vzDlg [data-vzrecfin],#vzDlg [data-vzrecdl],#vzDlg [data-vzrecotra]"); if (!t) return; const d = t.dataset;
+    if (d.vztab) { detener(); pararPer(); TAB = d.vztab; try { localStorage.setItem("cofre-voces-tab", TAB); } catch (er) {} pintar(); return; }
+    if (d.vzprep) { preparar(d.vzprep); return; }
+    if (d.vzabrirl) { const g = docs("libro").find((x) => x.id === d.vzabrirl); if (!g) return; detener(); Object.assign(LIB, { id: g.id, titulo: g.titulo, segs: g.segs || [], cast: g.cast || {}, i: 0, texto: (g.segs || []).map((s) => s.t).join(" ") }); LIB.cast = armarReparto(LIB.segs); pintarLibro(); return; }
+    if (d.vzprobar) { const n = d.vzprobar, a = LIB.cast[n]; detener(); const muestra = (LIB.segs.find((s) => s.p === n) || {}).t || "Hola, esta es mi voz para el cuento."; decir(frases(muestra)[0].slice(0, 160), a, "normal"); return; }
+    if (d.vzplay !== undefined) { if (LIB.leyendo) detener(); else leerDesde(LIB.i); return; }
+    if (d.vzmov) { const n = Math.max(0, Math.min(LIB.segs.length - 1, LIB.i + +d.vzmov)); if (LIB.leyendo) leerDesde(n); else { LIB.i = n; marcarSeg(n); pintarPlayer(); } return; }
+    if (d.vzbar !== undefined) { const R = t.getBoundingClientRect(), p = (ev.clientX - R.left) / R.width, tot = LIB.segs.reduce((a, s) => a + s.t.length, 0); let acc = 0, k = 0; for (; k < LIB.segs.length; k++) { acc += LIB.segs[k].t.length; if (acc / tot >= p) break; } if (LIB.leyendo) leerDesde(k); else { LIB.i = k; marcarSeg(k); pintarPlayer(); } return; }
+    if (t.classList.contains("vz-seg")) { if (ev.target.closest("select")) return; leerDesde(+t.dataset.vzi); return; }
+    if (d.vzrec !== undefined) { abrirGrabador("libro"); return; }
+    if (d.vzguion !== undefined) { const txt = `${LIB.titulo || "Cuento"}\nGuion de narración · Cofre Didáctico\n\nReparto:\n${Object.entries(LIB.cast).map(([n, a]) => `• ${n} (${(TIPOS[a.tipo] || TIPOS.hombre)[1]}) — ${nombreVoz(vozPor(a.voz))}`).join("\n")}\n\n${LIB.segs.map((s) => `[${s.p}${s.e !== "normal" ? " · " + s.e : ""}] ${s.t}`).join("\n")}`; try { await saveFile(`${(LIB.titulo || "cuento").replace(/[^\wáéíóúñ ]+/gi, "").trim().replace(/\s+/g, "-").toLowerCase()}-guion.txt`, new Blob([txt], { type: "text/plain;charset=utf-8" }), "text/plain"); } catch (er) { toast("No se pudo descargar.", "warn"); } return; }
+    if (d.vzguardarl !== undefined) { await guardarLibro(false); pintarLibro(); return; }
+    if (d.vzmarca) { marcando = d.vzmarca; if (marcando === "ojos") PER.ojos = []; pintarPer(); return; }
+    if (d.vzfuente) { pararPer(); if (d.vzfuente === "tts") { PER.fuente = "tts"; pintarPer(); } else if (d.vzfuente === "rec") abrirGrabador("per"); else { const i = q("#vzAud"); if (i) i.click(); } return; }
+    if (d.vzmarco) { PER.marco = d.vzmarco; pintarPer(); return; }
+    if (d.vzform) { PER.formato = d.vzform; pintarPer(); return; }
+    if (d.vzpplay !== undefined) { reproducirPer(false); return; }
+    if (d.vzexport !== undefined) { exportarVideo(); return; }
+    if (d.vzguardarp !== undefined) { await guardarPer(false); pintarPer(); return; }
+    if (d.vzescribir !== undefined) { const ta = q('[data-vzp="relato"]'); if (ta) PER.relato = ta.value; escribirRelato(); return; }
+    if (d.vzabrirp) { const g = docs("personaje").find((x) => x.id === d.vzabrirp); if (!g) return; pararPer(); Object.assign(PER, { ...g, id: g.id, audioUrl: null, audioNombre: "", fuente: g.fuente === "audio" ? "tts" : g.fuente || "tts" }); delete PER.tipo; delete PER.at; try { IMG = await cargarImg(PER.img); } catch (er) { IMG = null; } pintarPer(); return; }
+    if (d.vzcerrar !== undefined) { if (REC && REC.mr && REC.mr.state !== "inactive") recTerminar(); dlg.close(); return; }
+    if (d.vzrecgo !== undefined) { recEmpezar(); return; }
+    if (d.vzrecnext !== undefined) { recSiguiente(); return; }
+    if (d.vzrecfin !== undefined) { recTerminar(); return; }
+    if (d.vzrecotra !== undefined) { abrirGrabador(REC ? REC.fuente : "libro"); return; }
+    if (d.vzrecdl !== undefined && REC && REC.blob) { try { await saveFile(`${REC.nombre}.${REC.ext}`, REC.blob, REC.blob.type); } catch (er) { toast("No se pudo descargar.", "warn"); } return; } });
+  document.addEventListener("change", async (ev) => { const t = ev.target; if (!t.closest) return;
+    if (t.id === "vzPdf") { await cargarArchivo(t.files[0]); t.value = ""; return; }
+    if (t.id === "vzImg") { await subirImagen(t.files[0]); t.value = ""; return; }
+    if (t.id === "vzAud") { const f = t.files[0]; if (!f) return; if (PER.audioUrl) URL.revokeObjectURL(PER.audioUrl); PER.audioUrl = URL.createObjectURL(f); PER.audioNombre = f.name; PER.fuente = "audio"; prepararAudio(); t.value = ""; pintarPer(); toast("🎧 Audio cargado", "ok"); return; }
+    if (t.dataset.vzvoz) { LIB.cast[t.dataset.vzvoz].voz = t.value; guardarDeb(); return; }
+    if (t.dataset.vztipo) { const a = LIB.cast[t.dataset.vztipo], T = TIPOS[t.value]; a.tipo = t.value; a.tono = T[2]; a.vel = T[3]; pintarReparto(); guardarDeb(); return; }
+    if (t.dataset.vzwho) { const s = LIB.segs[+t.dataset.vzwho]; s.p = t.value; guardarLibro(true); pintarLector(); pintarReparto(); return; }
+    if (t.dataset.vzvelg !== undefined) { LIB.vel = +t.value; if (LIB.leyendo) leerDesde(LIB.i); else pintarPlayer(); return; }
+    if (t.dataset.vzpvoz !== undefined) { PER.voz = t.value; return; }
+    if (t.dataset.vzsubt !== undefined) { PER.subt = t.checked; return; }
+    if (t.dataset.vzia !== undefined) { PER.ia = t.checked; return; }
+    if (t.dataset.vztono || t.dataset.vzvel) guardarDeb(); });
+  document.addEventListener("input", (ev) => { const t = ev.target; if (!t.dataset) return;
+    if (t.dataset.vztono) LIB.cast[t.dataset.vztono].tono = +t.value; if (t.dataset.vzvel) LIB.cast[t.dataset.vzvel].vel = +t.value;
+    if (t.dataset.vzp) { PER[t.dataset.vzp] = t.value; if (t.dataset.vzp !== "relato") return; } if (t.dataset.vzptono !== undefined) PER.tono = +t.value; if (t.dataset.vzpvel !== undefined) PER.vel = +t.value; if (t.dataset.vzbocat !== undefined) PER.tamBoca = +t.value; });
+  document.addEventListener("keydown", (ev) => { if (dlg.open && REC && REC.mr && REC.mr.state === "recording" && (ev.code === "Space" || ev.key === "ArrowRight") && !ev.target.closest("input,textarea,select")) { ev.preventDefault(); recSiguiente(); return; }
+    const v = q("#view-" + VID); if (!v || v.hidden || dlg.open || ev.target.closest("input,textarea,select,button")) return; if (ev.code === "Space" && TAB === "libro" && LIB.segs.length) { ev.preventDefault(); if (LIB.leyendo) detener(); else leerDesde(LIB.i); } });
+  ["dragover", "dragleave", "drop"].forEach((tipo) => document.addEventListener(tipo, (ev) => { const z = ev.target.closest && ev.target.closest("#vzDropL,#vzDropP"); if (!z) return; ev.preventDefault(); z.classList.toggle("over", tipo === "dragover"); if (tipo === "drop") { const f = ev.dataTransfer.files[0]; if (z.id === "vzDropL") cargarArchivo(f); else subirImagen(f); } }));
+  dlg.addEventListener("close", () => { if (REC && REC.mr && REC.mr.state !== "inactive") recTerminar(); if (REC && REC.stream) REC.stream.getTracks().forEach((t) => t.stop()); });
+  document.addEventListener("click", (ev) => { const b = ev.target.closest && ev.target.closest(`.tab[data-view="${VID}"],[data-favview="${VID}"],.more-i[data-view="${VID}"]`); if (!b) return; ev.preventDefault(); ev.stopImmediatePropagation(); showView(VID); try { const sn = q(".side-nav"); if (sn && sn.classList.contains("open")) sn.classList.remove("open"); } catch (er) {} }, true);
+
+  nav(); document.addEventListener("DOMContentLoaded", nav);
+  { const _sv = showView; showView = function (v) {
+      if (v !== VID) { detener(); if (habla.on) pararPer(); const r = _sv.apply(this, arguments); const pv = q("#view-" + VID); if (pv) pv.hidden = true; const t = q(`.side-nav .tab[data-view="${VID}"]`); if (t) t.setAttribute("aria-selected", "false"); if (v === "motor" || v === "ideas2") nav(); return r; }
+      vista(); nav(); currentView = VID; qa(".view").forEach((m) => (m.hidden = m.id !== "view-" + VID)); qa(".tab").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.view === VID)));
+      try { if (location.hash.slice(1) !== VID) history.replaceState(null, "", "#" + VID); } catch (er) {} window.scrollTo(0, 0); try { navAbrir(VID); } catch (er) {} try { if (typeof orAlCambiar === "function") orAlCambiar(); } catch (er) {} cargarVoces(); pintar(); }; }
+  try { if (location.hash.slice(1) === VID) setTimeout(() => showView(VID), 0); } catch (er) {}
+  window.voces = { LIB, PER, prepararRapido, frases, cargarVoces, leerDesde, detener, reproducirPer, pararPer, exportarVideo, _st: () => ({ habla, boca }) };
+})();
+
 // ---------- (2) GENERADOR DE MENSAJES ----------
 let sampleFn=null, genBusy=false;
 function adForMat(m){ return autodm.find(a=>{ const x=matForAd(a); return x&&x.k===m.k; })||null; }
