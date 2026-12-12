@@ -31464,7 +31464,7 @@ ${bloques[b]}`;
   function actualizarCara(t, dt) { const ahora = t;
     // objetivo de la boca
     if (habla.on && habla.tts) { if (habla.hablando && habla.palabra) { const k = Math.floor((ahora - habla.pIni) / habla.pChar); const w = habla.palabra; if (k < w.length) { const v = visDe(w[k]) || [0.3, 1]; OBJ.open = v[0]; OBJ.wide = v[1]; } else { OBJ.open = 0.06; OBJ.wide = 1; } } else { OBJ.open = 0; OBJ.wide = 1; } }
-    else if (habla.on && ((AN2 && AUD2 && !AUD2.paused) || (AN && AUD && !AUD.paused))) { const AQ = AN2 && AUD2 && !AUD2.paused ? AN2 : AN; const N = AQ.fftSize, td = new Uint8Array(N); AQ.getByteTimeDomainData(td); let s = 0; for (let i = 0; i < N; i++) { const x = (td[i] - 128) / 128; s += x * x; } const rms = Math.sqrt(s / N);
+    else if (habla.on && ((AN2 && ((AUD2 && !AUD2.paused) || (STREAM && ACtx.currentTime < STREAM.fin))) || (AN && AUD && !AUD.paused))) { const AQ = AN2 && ((AUD2 && !AUD2.paused) || (STREAM && ACtx.currentTime < STREAM.fin)) ? AN2 : AN; const N = AQ.fftSize, td = new Uint8Array(N); AQ.getByteTimeDomainData(td); let s = 0; for (let i = 0; i < N; i++) { const x = (td[i] - 128) / 128; s += x * x; } const rms = Math.sqrt(s / N);
       const fd = new Uint8Array(AQ.frequencyBinCount); AQ.getByteFrequencyData(fd); const hz = ACtx.sampleRate / 2 / fd.length; let num = 0, den = 0; for (let i = Math.floor(200 / hz); i < Math.min(fd.length, Math.floor(4000 / hz)); i++) { num += i * hz * fd[i]; den += fd[i]; } const cen = den ? num / den : 1200;
       OBJ.open = clamp((rms - 0.012) * 7, 0, 1); OBJ.wide = lerp(0.72, 1.16, clamp((cen - 700) / 1500, 0, 1)); }
     else { OBJ.open = 0; OBJ.wide = 1; }
@@ -31625,13 +31625,13 @@ ${bloques[b]}`;
         await decir(f, vozPer(), "normal", (ci, cl, rate, sw) => { const w = sw || (f.slice(ci).match(/^[\wáéíóúñü]+/i) || [""])[0]; habla.palabra = w; habla.pIni = performance.now() / 1000; habla.pChar = 0.068 / (rate || 1); habla.wIdx = idxDe(ci); });
         habla.hablando = false; habla.palabra = ""; if (SUBLOG && SUBLOG.L.length) SUBLOG.L[SUBLOG.L.length - 1].fin = performance.now() / 1000 - SUBLOG.t0; await new Promise((r) => setTimeout(r, Math.round(260 * (PER.pausa || 1)))); }
       await new Promise((r) => setTimeout(r, Math.round(350 * (PER.pausa || 1)))); } }
-  async function reproducirPer(paraVideo, o) { if (habla.on && !paraVideo) { pararPer(); return; } if (!PER.relato.trim()) { toast("Escribí el relato primero.", "warn"); return; } if (!puntos()) toast("Tip: marcá la boca (o detectá la cara) para que se mueva al hablar.", "info");
+  async function reproducirPer(paraVideo, o) { if (habla.on && !paraVideo) { pararPer(); return; } pararMuestra(); if (!PER.relato.trim()) { toast("Escribí el relato primero.", "warn"); return; } if (!puntos()) toast("Tip: marcá la boca (o detectá la cara) para que se mueva al hablar.", "info");
     Object.assign(habla, { on: true, t0: performance.now() / 1000, frase: "", tts: PER.fuente === "tts", hablando: false, palabra: "", esc: 0, trozos: null }); actualizarBotones(); if (!paraVideo) musica(true); const gen = ++LIB.gen;
     if (PER.fuente === "tts") { if (!TTS) { toast("Este navegador no tiene voces.", "warn"); pararPer(); return; } speechSynthesis.cancel(); await hablarTTS(gen, o); if (gen === LIB.gen && !paraVideo) pararPer(); return; }
     prepararAudio(); if (!AUD) { toast("Grabá o subí un audio primero.", "warn"); pararPer(); return; } grafo(); const d0 = await duracion(AUD); AUD.currentTime = 0; const dur = isFinite(d0) ? d0 : PER.relato.length / 13; habla.dur = dur; habla.trozos = aplicarCortes(trozosTexto(dur), dur); AUD.ontimeupdate = null;
     if (o && o.desdeEsc != null) { const zs = habla.trozos.filter((z) => z.esc === o.desdeEsc); if (zs.length) { AUD.currentTime = o.desdeT != null ? o.desdeT : zs[0].a; if (o.soloEsc) { const fin = zs[zs.length - 1].b; AUD.ontimeupdate = () => { if (AUD.currentTime >= fin) { AUD.ontimeupdate = null; AUD.pause(); if (AUD.onended) AUD.onended(); } }; } } }
     await new Promise(async (ok) => { AUD.onended = ok; try { await AUD.play(); } catch (er) { toast("No se pudo reproducir el audio.", "warn"); ok(); } }); if (gen === LIB.gen && !paraVideo) pararPer(); }
-  function pararPer() { habla.on = false; habla.frase = ""; habla.hablando = false; LIB.gen++; if (TTS) speechSynthesis.cancel(); if (AUD) AUD.pause(); if (AUD2) AUD2.pause(); if (!grabandoVideo) musica(false); actualizarBotones(); }
+  function pararPer() { habla.on = false; habla.frase = ""; habla.hablando = false; LIB.gen++; if (TTS) speechSynthesis.cancel(); if (AUD) AUD.pause(); if (AUD2) AUD2.pause(); cortarStream(); if (!grabandoVideo) musica(false); actualizarBotones(); }
   function actualizarBotones() { const b = q("[data-vzpplay]"); if (b) { b.textContent = habla.on ? "⏹" : "▶"; b.setAttribute("aria-label", habla.on ? "Detener" : "Reproducir"); } }
 
   // ---------------- exportar el reel ----------------
@@ -32066,7 +32066,7 @@ Devolvé SOLO JSON: {"escenas":[{"texto":"...","fondo":"campo","plano":"medio"}]
     if (d.vzpprobar !== undefined) { if (TTS) { speechSynthesis.cancel(); decir(`Hola, chicos. Soy ${PER.nombre || "su narrador"} y hoy les voy a contar mi historia.`, vozPer(), "normal"); } return; }
     if (d.vzdetectar !== undefined) { autoDetectar(); return; }
     if (d.vzmarca) { marcando = d.vzmarca; if (marcando === "ojos") PER.ojos = []; if (marcando === "boca") { PER.boca = null; PER.lm = null; } MALLA = null; pintarPer(); return; }
-    if (d.vzfuente) { pararPer(); if (d.vzfuente === "neuro") { PER.modoNeuro = true; if (!PER.neuro) PER.fuente = "tts"; pintarPer(); return; } if (PER.modoNeuro) { PER.modoNeuro = false; if (PER.neuro) { PER.neuro = null; PER.audioUrl = null; PER.audioNombre = ""; PER.cortes = null; } } if (d.vzfuente === "tts") { PER.fuente = "tts"; pintarPer(); } else if (d.vzfuente === "rec") abrirGrabador("per"); else { const i = q("#vzAud"); if (i) i.click(); } return; }
+    if (d.vzfuente) { pararPer(); if (d.vzfuente === "neuro") { PER.modoNeuro = true; if (!PER.neuro) PER.fuente = "tts"; pintarPer(); setTimeout(precargarVoces, 60); return; } if (PER.modoNeuro) { PER.modoNeuro = false; if (PER.neuro) { PER.neuro = null; PER.audioUrl = null; PER.audioNombre = ""; PER.cortes = null; } } if (d.vzfuente === "tts") { PER.fuente = "tts"; pintarPer(); } else if (d.vzfuente === "rec") abrirGrabador("per"); else { const i = q("#vzAud"); if (i) i.click(); } return; }
     if (d.vzestilo) { PER.estilo = d.vzestilo; pintarPer(); return; }
     if (d.vzpresent) { PER.present = d.vzpresent; pintarPer(); return; }
     if (d.vzform) { PER.formato = d.vzform; pintarPer(); return; }
@@ -32175,7 +32175,7 @@ Devolvé SOLO JSON: {"escenas":[{"texto":"...","fondo":"campo","plano":"medio"}]
     x.restore(); }
 
   // ---------- el personaje dice un texto cualquiera (respuestas del modo aula) ----------
-  async function decirPersonaje(texto) { const g = ++LIB.gen; if (TTS) speechSynthesis.cancel(); if (AUD) AUD.pause(); if (AUD2) AUD2.pause(); if (PER.modoNeuro && PER.neuro) { try { await decirNeuro(texto, g); return; } catch (er) {} } Object.assign(habla, { on: true, tts: true, hablando: false, palabra: "", trozos: null, t0: performance.now() / 1000 });
+  async function decirPersonaje(texto) { const g = ++LIB.gen; if (TTS) speechSynthesis.cancel(); if (AUD) AUD.pause(); if (AUD2) AUD2.pause(); cortarStream(); pararMuestra(); if (PER.modoNeuro && PER.neuro) { try { await decirNeuro(texto, g); return; } catch (er) {} } Object.assign(habla, { on: true, tts: true, hablando: false, palabra: "", trozos: null, t0: performance.now() / 1000 });
     for (const f of frases(texto)) { if (g !== LIB.gen) return; nuevaFrase(f); habla.hablando = true; habla.wIdx = -1; const palabras = f.split(" "); let wi = 0, pos = 0; const idxDe = (ci) => { while (wi < palabras.length - 1 && pos + palabras[wi].length < ci) { pos += palabras[wi].length + 1; wi++; } return wi; };
       await decir(f, vozPer(), emocionDe(f) === "alegre" ? "alegre" : "normal", (ci, cl, rate, sw) => { const w = sw || (f.slice(ci).match(/^[\wáéíóúñü]+/i) || [""])[0]; habla.palabra = w; habla.pIni = performance.now() / 1000; habla.pChar = 0.068 / (rate || 1); habla.wIdx = idxDe(ci); });
       habla.hablando = false; habla.palabra = ""; await new Promise((r) => setTimeout(r, 200)); }
@@ -32291,6 +32291,18 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
 .vz-subest{display:flex;gap:6px;flex-wrap:wrap}
 .vz-vlist10{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.vz-recm{font-style:normal;font:800 9.5px Nunito,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:#c9f2df;color:#0b5a3a;padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:1px}
 .vz-tomas{border-top:1px dashed rgba(124,92,255,.3);padding-top:6px}.vz-tomas summary{cursor:pointer;font-weight:800;font-size:13px}.vz-tomas .tm{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:13px;border-bottom:1px solid var(--line,#e3e7ee)}.vz-tomas .tm span{flex:1}
+.vz-vlist10 .it{position:relative;padding-left:6px;transition:border-color .2s,box-shadow .2s,transform .15s}.vz-vlist10 .it:hover{transform:translateY(-1px)}
+.vz-vlist10 .av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 15px Nunito,sans-serif;color:#fff;background:linear-gradient(135deg,#4cb4f2,#2563eb)}.vz-vlist10 .av.f{background:linear-gradient(135deg,#f472b6,#a855f7)}
+.vz-vlist10 .mu{position:relative;width:38px;height:38px}.vz-vlist10 .mu>*{display:none}.vz-vlist10 .it .mu .pl{display:inline}
+.vz-vlist10 .it[data-estado=carga] .mu .pl,.vz-vlist10 .it[data-estado=sonando] .mu .pl{display:none}.vz-vlist10 .it[data-estado=carga] .mu .vz-spin{display:inline-block}
+.vz-vlist10 .it[data-estado=sonando]{border-color:#7c5cff;box-shadow:0 0 0 3px rgba(124,92,255,.22)}.vz-vlist10 .it[data-estado=sonando] .mu .eq{display:flex}.vz-vlist10 .it[data-estado=sonando] .mu:hover .eq{display:none}.vz-vlist10 .it[data-estado=sonando] .mu:hover .st{display:inline}
+.vz-vlist10 .it[data-estado=carga]::after{content:"Preparando…";position:absolute;right:46px;bottom:4px;font:800 10px Nunito,sans-serif;color:#7c5cff}
+.vz-vlist10 .eq{gap:2px;align-items:flex-end;justify-content:center;height:16px}.vz-vlist10 .eq i{width:3px;background:#7c5cff;border-radius:2px;animation:vzeq .8s ease-in-out infinite}.vz-vlist10 .eq i:nth-child(2){animation-delay:.15s}.vz-vlist10 .eq i:nth-child(3){animation-delay:.3s}.vz-vlist10 .eq i:nth-child(4){animation-delay:.45s}
+@keyframes vzeq{0%,100%{height:4px}50%{height:16px}}
+.vz-nload{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:rgba(124,92,255,.1);font-size:12.5px;font-weight:700}.vz-nload .bar{height:8px;border-radius:9px;background:rgba(0,0,0,.08);overflow:hidden}.vz-nload .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c5cff,#4cb4f2);transition:width .3s}.vz-nload.listo{background:rgba(47,197,141,.14)}
+.vz-neuro.ocupado .vz-vlist10,.vz-neuro.ocupado [data-vznvel]{pointer-events:none;opacity:.55;filter:saturate(.6)}
+@media (prefers-reduced-motion:reduce){.vz-vlist10 .eq i{animation:none;height:10px}}
+.au-stage{position:relative}.au-stage.prep::after{content:"🎙️ Preparando la voz…";position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(15,20,35,.85);color:#fff;font:800 14px Nunito,sans-serif;padding:8px 14px;border-radius:99px;animation:aup 1.2s infinite}
 .vz-neuro,.vz-neuroL{display:grid;gap:8px;padding:12px;border-radius:14px;background:linear-gradient(135deg,rgba(124,92,255,.08),rgba(76,180,242,.08));border:1px solid rgba(124,92,255,.25)}
 .btn.au-cta{background:linear-gradient(135deg,#7c5cff,#4cb4f2);color:#fff;border:0;box-shadow:0 6px 18px rgba(124,92,255,.3)}.btn.au-cta:disabled{opacity:.5;box-shadow:none}`; document.head.appendChild(st); })();
 
@@ -32347,19 +32359,22 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
     const sr = C.ae.sample_rate, chunk = C.ae.base_chunk_size * C.ttl.chunk_compress_factor, L = Math.max(1, Math.ceil(Math.floor(dur * sr) / chunk)), D = C.ttl.latent_dim * C.ttl.chunk_compress_factor;
     let x = new Float32Array(D * L); const temp = o.temp != null ? o.temp : 0.8; for (let i = 0; i < x.length; i++) x[i] = gauss() * temp;
     const lMask = new ort.Tensor("float32", new Float32Array(L).fill(1), [1, 1, L]), pasos = o.pasos || 8, tot = new ort.Tensor("float32", Float32Array.from([pasos]), [1]);
-    for (let s = 0; s < pasos; s++) { const r = await S.ve.run({ noisy_latent: new ort.Tensor("float32", x, [1, D, L]), text_emb: emb, style_ttl: st.ttl, latent_mask: lMask, text_mask: tMask, current_step: new ort.Tensor("float32", Float32Array.from([s]), [1]), total_step: tot }); x = Float32Array.from(r.denoised_latent.data); }
+    for (let s = 0; s < pasos; s++) { if (o.paso) o.paso(s / pasos); await new Promise((z) => setTimeout(z, 0)); const r = await S.ve.run({ noisy_latent: new ort.Tensor("float32", x, [1, D, L]), text_emb: emb, style_ttl: st.ttl, latent_mask: lMask, text_mask: tMask, current_step: new ort.Tensor("float32", Float32Array.from([s]), [1]), total_step: tot }); x = Float32Array.from(r.denoised_latent.data); }
     const w = (await S.vo.run({ latent: new ort.Tensor("float32", x, [1, D, L]) })).wav_tts.data; return w.subarray(0, Math.min(w.length, Math.floor(dur * sr))); }
 
   const vozLista = () => !!ST.ses;
   const cargarNeuro = (k, avance) => cargarST(avance);
   // texto -> audio con prosodia: las preguntas un poco más lentas, las exclamaciones con más energía y el cierre de cada escena más pausado
-  async function sintetizar(k, texto, o) { o = o || {}; await cargarST(o.avance); const sr = ST.cfg.ae.sample_rate; const voz = NEURO[k] ? k : "M1";
+  // una sola generación por vez: evita que se pisen las voces y que el equipo se trabe
+  let COLA_ST = Promise.resolve(); const enCola = (fn) => { const p = COLA_ST.then(fn, fn); COLA_ST = p.catch(() => {}); return p; };
+  const sintetizar = (k, texto, o) => enCola(() => sintetizarYa(k, texto, o));
+  async function sintetizarYa(k, texto, o) { o = o || {}; await cargarST(o.avance); const sr = ST.cfg.ae.sample_rate; const voz = NEURO[k] ? k : "M1";
     const fr = (o.frases || frases(texto)).map((f) => f.trim()).filter(Boolean), out = [], partes = []; let t = 0;
     // las frases muy cortas ("¡Hola, chicos!") se dicen junto con la siguiente: suenan más naturales y estables
     const grupos = []; for (let i = 0; i < fr.length; i++) { const g = grupos[grupos.length - 1]; if (g && g.len < 38 && !(o.finEsc && o.finEsc.has(g.idx[g.idx.length - 1]))) { g.idx.push(i); g.len += fr[i].length + 1; } else grupos.push({ idx: [i], len: fr[i].length }); }
     for (let gi = 0; gi < grupos.length; gi++) { if (o.cancelar && o.cancelar()) break; const G = grupos[gi], ult = G.idx[G.idx.length - 1]; o.avance && o.avance(`Generando la voz (${gi + 1} de ${grupos.length})…`, gi / grupos.length);
       const f = G.idx.map((i) => fr[i]).join(" "), fin = o.finEsc && o.finEsc.has(ult), vel = clamp((o.vel || 1) * (/\?$/.test(f) ? 0.97 : /!$/.test(f) ? 1.03 : 1) * (fin ? 0.96 : 1), 0.7, 1.4);
-      const a = await fraseST(pron(f).s, voz, { vel, pasos: o.pasos || 12 });
+      const a = await fraseST(pron(f).s, voz, { vel, pasos: o.pasos || 12, paso: (pf) => o.avance && o.avance(`Generando la voz · frase ${gi + 1} de ${grupos.length}`, (gi + pf) / grupos.length) });
       const fade = Math.min(a.length, Math.round(sr * 0.012)); for (let j = 0; j < fade; j++) { a[a.length - 1 - j] *= j / fade; }
       const dur = a.length / sr, tot = G.idx.reduce((s2, i) => s2 + fr[i].length, 0) || 1; let t2 = t; G.idx.forEach((i) => { const d2 = (fr[i].length / tot) * dur; partes.push({ t: fr[i], a: t2, b: t2 + d2 }); t2 += d2; });
       out.push(a); t += dur; G.audio = a; G.texto = f; G.vel = vel;
@@ -32374,21 +32389,38 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
 
   const hashTxt = (t) => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; };
   if (!NEURO[PER.nvoz]) PER.nvoz = "M1"; if (!PER.nvel) PER.nvel = 1;
-  function htmlNeuro() { const n = PER.neuro, viejo = n && n.hash !== hashTxt(PER.relato + "|" + n.k + "|" + n.vel);
-    return `<div class="vz-neuro"><div class="vz-vlist vz-vlist10">${Object.entries(NEURO).map(([k, V]) => `<div class="it ${PER.nvoz === k ? "on" : ""}"><button type="button" class="pick" data-vznvoz="${k}" aria-pressed="${PER.nvoz === k}"><b>${V.genero === "f" ? "👩" : "👨"} ${V.nombre}${V.rec ? ' <i class="vz-recm">recomendada</i>' : ""}</b><small>${e(V.desc)}</small></button><button type="button" class="vz-ico" data-vznmuestra="${k}" aria-label="Escuchar ${e(V.nombre)}">▶</button></div>`).join("")}</div>
+  function htmlNeuro() { const n = PER.neuro && PER.audioUrl ? PER.neuro : null, viejo = n && n.hash !== hashTxt(PER.relato + "|" + n.k + "|" + n.vel);
+    return `<div class="vz-neuro ${GEN_ON ? "ocupado" : ""}"><div class="vz-vlist vz-vlist10">${Object.entries(NEURO).map(([k, V]) => `<div class="it ${PER.nvoz === k ? "on" : ""}" data-vzk="${k}" data-estado="${MU.sonando === k ? "sonando" : MU.cargando === k ? "carga" : ""}"><span class="av ${V.genero}">${V.nombre[0]}</span><button type="button" class="pick" data-vznvoz="${k}" aria-pressed="${PER.nvoz === k}"><b>${V.nombre}${V.rec ? ' <i class="vz-recm">recomendada</i>' : ""}</b><small>${e(V.desc)}</small></button><button type="button" class="vz-ico mu" data-vznmuestra="${k}" aria-label="Escuchar a ${e(V.nombre)}"><span class="pl">▶</span><span class="st">⏹</span><span class="vz-spin"></span><span class="eq"><i></i><i></i><i></i><i></i></span></button></div>`).join("")}</div>
+      ${ST.ses ? "" : `<div class="vz-nload" id="vzNLoad"><div class="bar"><i style="width:${Math.round(CARGA.f * 100)}%"></i></div><span>${e(CARGA.m || "Las voces se preparan la primera vez que las usás (unos 135 MB). Después quedan guardadas y cargan al instante.")}</span></div>`}
       <label class="vz-rng">Velocidad<input type="range" min="0.8" max="1.25" step="0.05" value="${PER.nvel}" data-vznvel></label>
       <div class="vz-row"><button type="button" class="btn primary" data-vzngen ${PER.relato.trim() ? "" : "disabled"}>🎙️ ${n ? "Volver a generar la voz" : "Generar la voz del relato"}</button><span class="vz-mini" id="vzNSt">${n ? (viejo ? "⚠️ Cambiaste el relato, la voz o la velocidad: generala de nuevo." : `✅ Voz lista · ${Math.round(n.dur)} s. Tocá ▶ para verlo hablar.`) : ""}</span></div>
       <div class="vz-prog2"><i id="vzNProg"></i></div>
       ${n && NEU && !viejo ? `<details class="vz-tomas"><summary>🎧 Revisar frase por frase (${NEU.grupos.length})</summary><p class="vz-mini">Escuchá cada frase. Si alguna no te convence, tocá 🔄 para pedir otra toma: cada una sale un poco distinta.</p>${NEU.grupos.map((G, i) => `<div class="tm"><button type="button" class="vz-ico" data-vzntoca="${i}" aria-label="Escuchar la frase ${i + 1}">▶</button><span>${e(G.texto)}</span><button type="button" class="vz-ico" data-vznrehacer="${i}" aria-label="Otra toma de la frase ${i + 1}">🔄</button></div>`).join("")}</details>` : ""}
       <p class="vz-mini">Voces humanas que se generan <b>dentro del panel</b>: quedan en el video y en el MP3, y la boca se mueve con ellas. La primera vez se descargan (unos 135 MB) y quedan guardadas en esta computadora; después funcionan sin internet. Tip: escribí los nombres difíciles en <b>🗣️ Pronunciación</b>.</p></div>`; }
-  const avanceN = (m, f) => { const s = q("#vzNSt"), b = q("#vzNProg"); if (s) s.textContent = m; if (b) b.style.width = Math.round((f || 0) * 100) + "%"; };
-  async function muestraNeuro(k, btn) { if (btn) btn.disabled = true; try { const R = await sintetizar(k, muestraVoz(), { vel: PER.nvel, avance: avanceN }); avanceN("", 0); const a = new Audio(URL.createObjectURL(wavDe(R.pcm, R.sr))); a.play().catch(() => {}); }
-    catch (er) { avanceN("⚠️ " + ((er && er.message) || "No se pudo cargar la voz."), 0); } finally { if (btn) btn.disabled = false; } }
-  async function generarNeuro(btn) { if (!PER.relato.trim()) return; pararPer(); if (btn) btn.disabled = true; const k = PER.nvoz, vel = PER.nvel;
+  // progreso con tiempo estimado
+  let GEN_T0 = 0, GEN_ON = false;
+  const avanceN = (m, f) => { const s2 = q("#vzNSt"), b = q("#vzNProg"); f = clamp(f || 0, 0, 1); let eta = ""; if (GEN_T0 && f > 0.06 && f < 0.99) { const seg = ((performance.now() - GEN_T0) / 1000) * (1 - f) / f; eta = seg > 2 ? ` · ≈ ${seg < 60 ? Math.ceil(seg) + " s" : Math.ceil(seg / 60) + " min"}` : ""; } if (s2) s2.textContent = m + (m && f > 0 && f < 1 ? ` ${Math.round(f * 100)}%` : "") + eta; if (b) b.style.width = Math.round(f * 100) + "%"; };
+  // carga de las voces en segundo plano, con barra
+  const CARGA = { f: 0, m: "" };
+  const avanceCarga = (m, f) => { CARGA.f = f || 0; CARGA.m = m; const L = q("#vzNLoad"); if (!L) return; const i = q(".bar i", L), sp = q("span", L); if (i) i.style.width = Math.round(CARGA.f * 100) + "%"; if (sp) sp.textContent = `${m} ${Math.round(CARGA.f * 100)}%`; };
+  function precargarVoces() { if (ST.ses || ST.cargando) return; cargarST(avanceCarga).then(() => { const L = q("#vzNLoad"); if (L) { L.classList.add("listo"); const sp = q("span", L); if (sp) sp.textContent = "✅ Voces listas: tocá ▶ en cualquiera para escucharla."; setTimeout(() => L.remove(), 2600); } }).catch((er) => { const L = q("#vzNLoad span"); if (L) L.textContent = "⚠️ " + ((er && er.message) || "No se pudieron cargar las voces."); }); }
+  // muestras: una sola suena a la vez, se guardan para escucharlas al instante y se pueden cortar
+  const MU = { audio: new Audio(), tok: 0, cache: new Map(), sonando: null, cargando: null };
+  const textoMuestra = (k) => `Hola, soy ${NEURO[k].nombre}. Así sueno cuando les cuento una historia a los chicos.`;
+  function marcarVoz(k, est) { qa(`.vz-neuro .it[data-vzk]`).forEach((it) => { if (it.dataset.vzk === k) it.dataset.estado = est; else if (est && it.dataset.estado) it.dataset.estado = ""; }); }
+  function pararMuestra() { MU.tok++; try { MU.audio.pause(); } catch (er) {} MU.sonando = null; MU.cargando = null; qa(".vz-neuro .it[data-estado]").forEach((it) => (it.dataset.estado = "")); }
+  async function muestraNeuro(k) { if (MU.sonando === k || MU.cargando === k) { pararMuestra(); return; } pararMuestra(); pararPerSinMuestra(); const tok = ++MU.tok, key = k + "|" + PER.nvel; MU.cargando = k; marcarVoz(k, "carga");
+    let url = MU.cache.get(key);
+    if (!url) { try { const R = await sintetizar(k, textoMuestra(k), { vel: PER.nvel, pasos: 10, cancelar: () => tok !== MU.tok, avance: ST.ses ? null : avanceCarga }); if (tok !== MU.tok || !R || !R.pcm.length) return; url = URL.createObjectURL(wavDe(R.pcm, R.sr)); MU.cache.set(key, url); const L = q("#vzNLoad"); if (L) L.remove(); }
+      catch (er) { if (tok === MU.tok) { MU.cargando = null; marcarVoz(k, ""); toast("⚠️ " + ((er && er.message) || "No se pudo cargar la voz."), "warn"); } return; } }
+    if (tok !== MU.tok) return; MU.cargando = null; MU.sonando = k; marcarVoz(k, "sonando"); MU.audio.src = url; MU.audio.onended = () => { if (MU.sonando === k) { MU.sonando = null; marcarVoz(k, ""); } }; MU.audio.play().catch(() => { MU.sonando = null; marcarVoz(k, ""); }); }
+  // elegir una voz sin redibujar todo el apartado
+  function elegirVoz(k) { PER.nvoz = k; qa(".vz-neuro .it[data-vzk]").forEach((it) => { const on = it.dataset.vzk === k; it.classList.toggle("on", on); const b = q(".pick", it); if (b) b.setAttribute("aria-pressed", String(on)); }); const st = q("#vzNSt"); if (st && PER.neuro && PER.audioUrl) st.textContent = PER.neuro.k === k ? `✅ Voz lista · ${Math.round(PER.neuro.dur)} s. Tocá ▶ para verlo hablar.` : `Elegiste a ${NEURO[k].nombre}: tocá “Volver a generar la voz” para usarla.`; muestraNeuro(k); }
+  async function generarNeuro(btn) { if (!PER.relato.trim() || GEN_ON) return; pararPer(); pararMuestra(); GEN_ON = true; GEN_T0 = performance.now(); const box = q(".vz-neuro"); if (box) box.classList.add("ocupado"); if (btn) { btn.disabled = true; btn.innerHTML = '<span class="vz-spin"></span> Generando la voz…'; } const k = PER.nvoz, vel = PER.nvel;
     try { const T = sincEscenas(), fr = [], finEsc = new Set(); T.forEach((tx) => { frases(tx).forEach((f) => fr.push(f)); finEsc.add(fr.length - 1); });
       const R = await sintetizar(k, null, { frases: fr, vel, finEsc, pausa: PER.pausa > 1 ? 1.15 : 1, avance: avanceN }); aplicarNeuro(R, k, vel); toast("🎙️ Voz generada: ya queda en el video", "ok"); }
     catch (er) { toast("No se pudo generar la voz: " + ((er && er.message) || "error"), "warn"); }
-    finally { if (btn) btn.disabled = false; pintarPer(); } }
+    finally { GEN_ON = false; GEN_T0 = 0; if (btn) btn.disabled = false; pintarPer(); } }
   let NEU = null;
   function aplicarNeuro(R, k, vel) { NEU = R; const d = R.pcm.length / R.sr; const fr = R.fr;
       if (PER.audioUrl && PER.neuro) try { URL.revokeObjectURL(PER.audioUrl); } catch (er) {}
@@ -32397,18 +32429,27 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
       const a = []; if (R.partes.length === fr.length) R.partes.forEach((pz) => { const w = pz.t.split(" "), ch = []; for (let i = 0; i < w.length; i += 9) ch.push(w.slice(i, i + 9).join(" ")); const tot = ch.reduce((s, c) => s + c.length, 0) || 1; let t = pz.a; ch.forEach((c) => { a.push(t); t += (c.length / tot) * (pz.b - pz.a); }); });
       PER.cortes = a.length ? { k: `${PER.audioNombre}|${d.toFixed(2)}|${a.length}`, a } : null; if (AUD) { AUD.pause(); AUD.src = PER.audioUrl; } }
   // rehacer una sola frase: cada toma sale un poco distinta, como pedirle otra toma al locutor
-  async function rehacerFrase(gi, btn) { if (!NEU || !NEU.grupos[gi]) return; pararPer(); if (btn) { btn.disabled = true; btn.textContent = "…"; } const G = NEU.grupos[gi];
-    try { await cargarST(); const a = await fraseST(pron(G.texto).s, NEU.voz, { vel: G.vel, pasos: 12 }); const fade = Math.min(a.length, Math.round(NEU.sr * 0.012)); for (let j = 0; j < fade; j++) a[a.length - 1 - j] *= j / fade; G.audio = a;
+  async function rehacerFrase(gi, btn) { if (!NEU || !NEU.grupos[gi] || GEN_ON) return; pararPer(); pararMuestra(); if (btn) { btn.disabled = true; btn.textContent = "…"; } const G = NEU.grupos[gi];
+    try { await cargarST(); const a = await enCola(() => fraseST(pron(G.texto).s, NEU.voz, { vel: G.vel, pasos: 12 })); const fade = Math.min(a.length, Math.round(NEU.sr * 0.012)); for (let j = 0; j < fade; j++) a[a.length - 1 - j] *= j / fade; G.audio = a;
       const R = armarGrupos(NEU.fr, NEU.grupos, NEU.sr, NEU.voz); aplicarNeuro(R, PER.neuro.k, PER.neuro.vel); pintarPer(); setTimeout(() => tocarFrase(gi), 150); toast("🔄 Nueva toma lista", "ok"); }
     catch (er) { toast("No se pudo rehacer la frase.", "warn"); if (btn) { btn.disabled = false; btn.textContent = "🔄"; } } }
-  function tocarFrase(gi) { if (!NEU) return; prepararAudio(); if (!AUD) return; const G = NEU.grupos[gi], i0 = G.idx[0], i1 = G.idx[G.idx.length - 1], a = NEU.partes[i0].a, b = NEU.partes[i1].b; grafo(); AUD.currentTime = a; AUD.ontimeupdate = () => { if (AUD.currentTime >= b + 0.05) { AUD.pause(); AUD.ontimeupdate = null; } }; AUD.play().catch(() => {}); }
+  function tocarFrase(gi) { if (!NEU) return; pararMuestra(); prepararAudio(); if (!AUD) return; const G = NEU.grupos[gi], i0 = G.idx[0], i1 = G.idx[G.idx.length - 1], a = NEU.partes[i0].a, b = NEU.partes[i1].b; grafo(); AUD.currentTime = a; AUD.ontimeupdate = () => { if (AUD.currentTime >= b + 0.05) { AUD.pause(); AUD.ontimeupdate = null; } }; AUD.play().catch(() => {}); }
   // respuestas del modo aula con la voz neuronal
   var AUD2 = null, AN2 = null;
-  async function decirNeuro(texto, g) { const R = await sintetizar(PER.neuro.k, texto, { vel: PER.neuro.vel }); if (g !== LIB.gen) return; grafo();
-    if (!AUD2) { AUD2 = new Audio(); const src = ACtx.createMediaElementSource(AUD2); AN2 = ACtx.createAnalyser(); AN2.fftSize = 1024; src.connect(AN2); src.connect(ACtx.destination); }
-    AUD2.src = URL.createObjectURL(wavDe(R.pcm, R.sr)); Object.assign(habla, { on: true, tts: false, trozos: null, hablando: false });
-    await new Promise((ok) => { AUD2.onended = ok; AUD2.onpause = ok; AUD2.play().catch(ok); const loop = () => { if (!AUD2 || AUD2.paused || g !== LIB.gen) return; const t = AUD2.currentTime, pz = R.partes.find((z) => t >= z.a && t < z.b + 0.35); if (pz) { if (pz.t !== habla.frase) nuevaFrase(pz.t); const nw = pz.t.split(" ").length; habla.wIdx = clamp(Math.floor(((t - pz.a) / Math.max(0.1, pz.b - pz.a)) * nw), 0, nw - 1); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
-    if (g === LIB.gen) { habla.on = false; habla.frase = ""; } }
+  // respuestas del modo aula en streaming: empieza a hablar apenas está lista la primera frase y genera las siguientes mientras habla
+  var STREAM = null;
+  async function decirNeuro(texto, g) { grafo(); if (!AN2) { AN2 = ACtx.createAnalyser(); AN2.fftSize = 1024; } if (!AUD2) { AUD2 = new Audio(); const src = ACtx.createMediaElementSource(AUD2); src.connect(AN2); src.connect(ACtx.destination); }
+    const fr = frases(texto).filter(Boolean); if (!fr.length) return; const stg = q("#auStage"); if (stg) stg.classList.add("prep");
+    const gen1 = (f) => sintetizar(PER.neuro.k, f, { vel: PER.neuro.vel, pasos: 8, cancelar: () => g !== LIB.gen });
+    STREAM = { fuentes: [], fin: 0, g }; Object.assign(habla, { on: true, tts: false, trozos: null, hablando: false }); let t0 = 0, sig = gen1(fr[0]);
+    for (let i = 0; i < fr.length; i++) { let R; try { R = await sig; } catch (er) { break; } if (g !== LIB.gen) return; sig = i + 1 < fr.length ? gen1(fr[i + 1]) : null; if (stg) stg.classList.remove("prep"); if (!R || !R.pcm.length) continue;
+      const b = ACtx.createBuffer(1, R.pcm.length, R.sr); b.copyToChannel(R.pcm, 0); const s2 = ACtx.createBufferSource(); s2.buffer = b; s2.connect(AN2); s2.connect(ACtx.destination);
+      const ini = Math.max(ACtx.currentTime + 0.04, STREAM.fin); s2.start(ini); STREAM.fuentes.push(s2); STREAM.fin = ini + b.duration + 0.32; if (!t0) t0 = ini;
+      const f = fr[i], nw = f.split(" ").length, dur = b.duration; setTimeout(() => { if (g !== LIB.gen) return; nuevaFrase(f); const loop = () => { if (g !== LIB.gen || !STREAM) return; const t = ACtx.currentTime - ini; if (t > dur) return; habla.wIdx = clamp(Math.floor((t / dur) * nw), 0, nw - 1); requestAnimationFrame(loop); }; loop(); }, Math.max(0, (ini - ACtx.currentTime) * 1000));
+    }
+    await new Promise((ok) => { const chk = () => { if (g !== LIB.gen || !STREAM || ACtx.currentTime >= STREAM.fin) ok(); else setTimeout(chk, 120); }; chk(); });
+    if (STREAM && STREAM.g === g) STREAM = null; if (g === LIB.gen) { habla.on = false; habla.frase = ""; } }
+  function cortarStream() { if (!STREAM) return; STREAM.fuentes.forEach((s2) => { try { s2.stop(); } catch (er) {} }); STREAM = null; }
   // audiolibro: todas las partes con voz neuronal
   LIB.neuroNarr = NEURO[LIB.neuroNarr] ? LIB.neuroNarr : "F1";
   // cada personaje con su propia voz: por tipo (niña, abuelo…) y sin repetir la de la narración
@@ -32430,8 +32471,8 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
     const it = setInterval(() => { if (gen !== LIB.gen) return clearInterval(it); const f = (performance.now() - t0) / 1000 / dur; const pos = f * tot; const w = ws.find((m) => m.index + m[0].length >= pos) || ws[ws.length - 1]; if (w) marcarPalabra(i, w.index, w[0].length); }, 90);
     await new Promise((ok) => { src.onended = ok; src.start(); }); clearInterval(it); LIB.src = null; }
   document.addEventListener("click", (ev) => { const t = ev.target.closest && ev.target.closest("#view-voces [data-vznvoz],#view-voces [data-vznmuestra],#view-voces [data-vzngen],#view-voces [data-vzlneuro],#view-voces [data-vzntoca],#view-voces [data-vznrehacer]"); if (!t) return; const d = t.dataset; if (d.vzntoca) { tocarFrase(+d.vzntoca); return; } if (d.vznrehacer) { const det = t.closest("details"); rehacerFrase(+d.vznrehacer, t).then(() => { const d2 = q(".vz-tomas"); if (d2 && det) d2.open = true; }); return; }
-    if (d.vznvoz) { PER.nvoz = d.vznvoz; pintarPer(); muestraNeuro(d.vznvoz); return; } if (d.vznmuestra) { muestraNeuro(d.vznmuestra, t); return; } if (d.vzngen !== undefined) { generarNeuro(t); return; } if (d.vzlneuro !== undefined) { generarLibroNeuro(t); return; } });
-  document.addEventListener("change", (ev) => { const t = ev.target; if (!t.dataset) return; if (t.dataset.vznvel !== undefined) { PER.nvel = +t.value; pintarPer(); } if (t.dataset.vzlnarr !== undefined) { LIB.neuroNarr = t.value; const sl = q('[data-vznact="Narrador"]'); if (sl) sl.value = t.value; guardarDeb(); } if (t.dataset.vznact) { if (t.dataset.vznact === "Narrador") { LIB.neuroNarr = t.value; const sl = q("[data-vzlnarr]"); if (sl) sl.value = t.value; } const a = LIB.cast[t.dataset.vznact]; if (a) { a.nvoz = t.value; if (LIB.segs.some((s2, i) => s2.p === t.dataset.vznact && GRAB[i])) toast("Volvé a tocar “✨ Generar todas las voces” para aplicar el cambio.", "info"); guardarDeb(); } } });
+    if (d.vznvoz) { elegirVoz(d.vznvoz); return; } if (d.vznmuestra) { muestraNeuro(d.vznmuestra); return; } if (d.vzngen !== undefined) { generarNeuro(t); return; } if (d.vzlneuro !== undefined) { generarLibroNeuro(t); return; } });
+  document.addEventListener("change", (ev) => { const t = ev.target; if (!t.dataset) return; if (t.dataset.vznvel !== undefined) { PER.nvel = +t.value; pararMuestra(); const st = q("#vzNSt"); if (st && PER.neuro && PER.audioUrl) st.textContent = "Cambiaste la velocidad: tocá “Volver a generar la voz” para aplicarla."; } if (t.dataset.vzlnarr !== undefined) { LIB.neuroNarr = t.value; const sl = q('[data-vznact="Narrador"]'); if (sl) sl.value = t.value; guardarDeb(); } if (t.dataset.vznact) { if (t.dataset.vznact === "Narrador") { LIB.neuroNarr = t.value; const sl = q("[data-vzlnarr]"); if (sl) sl.value = t.value; } const a = LIB.cast[t.dataset.vznact]; if (a) { a.nvoz = t.value; if (LIB.segs.some((s2, i) => s2.p === t.dataset.vznact && GRAB[i])) toast("Volvé a tocar “✨ Generar todas las voces” para aplicar el cambio.", "info"); guardarDeb(); } } });
   // pulir un relato existente para que suene a locución profesional, sin cambiar los hechos
   async function pulirRelato(btn) { const sf = typeof getSample === "function" ? await getSample() : null; if (!sf) { toast("Pulir con Claude funciona en el panel abierto desde Claude.", "info"); return; } if (!PER.relato.trim()) { toast("Escribí el relato primero.", "warn"); return; }
     if (btn) { btn.disabled = true; btn.innerHTML = '<span class="vz-spin"></span> Puliendo…'; }
@@ -32445,6 +32486,8 @@ Devolvé SOLO JSON: {"escenas":["texto de la escena 1","..."]}`, { modelTier: "d
     catch (er) { toast(er && er.code === "not_granted" ? "Para usar Claude, permití que el panel lo use." : "No se pudo pulir el relato. Probá de nuevo.", "warn"); }
     pintarPer(); }
   document.addEventListener("click", (ev) => { const t = ev.target.closest && ev.target.closest("#view-voces [data-vzpulir]"); if (t) pulirRelato(t); });
+
+  function pararPerSinMuestra() { cortarStream(); if (habla.on) { habla.on = false; habla.frase = ""; habla.hablando = false; LIB.gen++; if (TTS) speechSynthesis.cancel(); if (AUD) AUD.pause(); if (AUD2) AUD2.pause(); if (!grabandoVideo) musica(false); actualizarBotones(); } }
   try { if (location.hash.slice(1) === VID) setTimeout(() => showView(VID), 0); } catch (er) {}
   window.voces = { sintetizar, generarNeuro, generarLibroNeuro, NEURO, PIP, calidad, subReel, decirPersonaje, abrirAula, AU, preguntar, empezarTrivia, LIB, PER, V, pron, ambientar, SON, GRAB, srt, plan, armarAudiolibro, mp3, plantillaInteractivo, exportarInteractivo, exportarTres, portada, _sub: () => SUBLOG, prepararRapido, frases, cargarVoces, leerDesde, detener, reproducirPer, pararPer, exportarVideo, autoDetectar, puntos, delaunay, _st: () => ({ habla, V, CAM, FASE }), _ult: () => ULT };
 })();
