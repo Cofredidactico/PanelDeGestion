@@ -31258,12 +31258,12 @@ ${bloques[b]}`;
       let hecho = false; const fin = () => { if (hecho) return; hecho = true; clearTimeout(guard); ok(); }; u.onend = fin; u.onerror = fin; if (onWord) u.onboundary = (ev) => { if (ev.name !== "word" && ev.name !== undefined) return; const si = Math.min(P.s.length - 1, Math.max(0, ev.charIndex)), sw = (P.s.slice(si).match(/^[\wáéíóúñü]+/i) || [""])[0], sl = ev.charLength || sw.length || 1, oi = P.a[si] != null ? P.a[si] : si, of = P.b[Math.min(P.s.length - 1, si + sl - 1)] || oi + 1; onWord(oi, Math.max(1, of - oi), u.rate, sw); };
       const guard = setTimeout(fin, 4000 + P.s.length * 160); colaRef.push(u); if (colaRef.length > 30) colaRef.shift(); speechSynthesis.speak(u); }); }
   const pausaTras = (s, sig, cfg) => Math.round((s.par || (sig && sig.p !== s.p) ? 420 : 140) * ((cfg && cfg.pausa) || 1));
-  async function leerDesde(i) { if (!TTS) { toast("Este navegador no tiene voces para leer en voz alta.", "warn"); return; } if (!LIB.segs.length) return; speechSynthesis.cancel(); const gen = ++LIB.gen; LIB.leyendo = true; LIB.i = clamp(i, 0, LIB.segs.length - 1); pintarPlayer(); if (!SON.mus && !SON.amb) sonidoIniciar(); SON.ambK = SON.amb ? SON.ambK : "";
+  async function leerDesde(i) { if (!TTS && !LIB.segs.every((s, k) => GRAB[k])) { toast("Este navegador no tiene voces para leer en voz alta.", "warn"); return; } if (!LIB.segs.length) return; if (TTS) speechSynthesis.cancel(); const gen = ++LIB.gen; LIB.leyendo = true; LIB.i = clamp(i, 0, LIB.segs.length - 1); pintarPlayer(); if (!SON.mus && !SON.amb) sonidoIniciar(); SON.ambK = SON.amb ? SON.ambK : "";
     while (LIB.leyendo && gen === LIB.gen && LIB.i < LIB.segs.length) { const s = LIB.segs[LIB.i], cfg = LIB.cast[s.p] || LIB.cast.Narrador || {}; marcarSeg(LIB.i); sonidoSeg(s);
-      const F = frases(s.t); let off = 0; for (const f of F) { if (!LIB.leyendo || gen !== LIB.gen) return; const ini = s.t.indexOf(f.slice(0, 12), off); const base = ini >= 0 ? ini : off; await decir(f, cfg, s.e, (ci, cl) => marcarPalabra(LIB.i, base + ci, cl)); off = base + f.length; if (F.length > 1) await new Promise((r) => setTimeout(r, Math.round(90 * (cfg.pausa || 1)))); }
+      if (GRAB[LIB.i]) { try { await tocarParte(LIB.i, gen); } catch (er) {} } else { const F = frases(s.t); let off = 0; for (const f of F) { if (!LIB.leyendo || gen !== LIB.gen) return; const ini = s.t.indexOf(f.slice(0, 12), off); const base = ini >= 0 ? ini : off; await decir(f, cfg, s.e, (ci, cl) => marcarPalabra(LIB.i, base + ci, cl)); off = base + f.length; if (F.length > 1) await new Promise((r) => setTimeout(r, Math.round(90 * (cfg.pausa || 1)))); } }
       if (!LIB.leyendo || gen !== LIB.gen) return; await new Promise((r) => setTimeout(r, pausaTras(s, LIB.segs[LIB.i + 1], cfg))); if (gen !== LIB.gen) return; LIB.i++; pintarPlayer(); }
     if (gen === LIB.gen) { LIB.leyendo = false; sonidoParar(); if (LIB.i >= LIB.segs.length) { LIB.i = 0; toast("📖 ¡Fin del cuento!", "ok"); } marcarSeg(-1); pintarPlayer(); } }
-  function detener() { LIB.gen++; LIB.leyendo = false; if (TTS) speechSynthesis.cancel(); sonidoParar(); pintarPlayer(); }
+  function detener() { LIB.gen++; LIB.leyendo = false; if (TTS) speechSynthesis.cancel(); if (LIB.src) { try { LIB.src.stop(); } catch (er) {} LIB.src = null; } sonidoParar(); pintarPlayer(); }
   function marcarSeg(i) { qa(".vz-seg.on").forEach((x) => { x.classList.remove("on"); const t = q(".tx", x); if (t && t.dataset.raw) t.textContent = t.dataset.raw; }); if (i < 0) return;
     if (LIB.modo === "animado") { mostrarPagina(i); return; }
     const el = q(`.vz-seg[data-vzi="${i}"]`); if (!el) return; el.classList.add("on"); const r = el.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight - 110) el.scrollIntoView({ block: "center", behavior: reducido() ? "auto" : "smooth" }); }
@@ -31464,8 +31464,8 @@ ${bloques[b]}`;
   function actualizarCara(t, dt) { const ahora = t;
     // objetivo de la boca
     if (habla.on && habla.tts) { if (habla.hablando && habla.palabra) { const k = Math.floor((ahora - habla.pIni) / habla.pChar); const w = habla.palabra; if (k < w.length) { const v = visDe(w[k]) || [0.3, 1]; OBJ.open = v[0]; OBJ.wide = v[1]; } else { OBJ.open = 0.06; OBJ.wide = 1; } } else { OBJ.open = 0; OBJ.wide = 1; } }
-    else if (habla.on && AN && AUD && !AUD.paused) { const N = AN.fftSize, td = new Uint8Array(N); AN.getByteTimeDomainData(td); let s = 0; for (let i = 0; i < N; i++) { const x = (td[i] - 128) / 128; s += x * x; } const rms = Math.sqrt(s / N);
-      const fd = new Uint8Array(AN.frequencyBinCount); AN.getByteFrequencyData(fd); const hz = ACtx.sampleRate / 2 / fd.length; let num = 0, den = 0; for (let i = Math.floor(200 / hz); i < Math.min(fd.length, Math.floor(4000 / hz)); i++) { num += i * hz * fd[i]; den += fd[i]; } const cen = den ? num / den : 1200;
+    else if (habla.on && ((AN2 && AUD2 && !AUD2.paused) || (AN && AUD && !AUD.paused))) { const AQ = AN2 && AUD2 && !AUD2.paused ? AN2 : AN; const N = AQ.fftSize, td = new Uint8Array(N); AQ.getByteTimeDomainData(td); let s = 0; for (let i = 0; i < N; i++) { const x = (td[i] - 128) / 128; s += x * x; } const rms = Math.sqrt(s / N);
+      const fd = new Uint8Array(AQ.frequencyBinCount); AQ.getByteFrequencyData(fd); const hz = ACtx.sampleRate / 2 / fd.length; let num = 0, den = 0; for (let i = Math.floor(200 / hz); i < Math.min(fd.length, Math.floor(4000 / hz)); i++) { num += i * hz * fd[i]; den += fd[i]; } const cen = den ? num / den : 1200;
       OBJ.open = clamp((rms - 0.012) * 7, 0, 1); OBJ.wide = lerp(0.72, 1.16, clamp((cen - 700) / 1500, 0, 1)); }
     else { OBJ.open = 0; OBJ.wide = 1; }
     // emociones, cejas y gestos
@@ -31631,7 +31631,7 @@ ${bloques[b]}`;
     prepararAudio(); if (!AUD) { toast("Grabá o subí un audio primero.", "warn"); pararPer(); return; } grafo(); const d0 = await duracion(AUD); AUD.currentTime = 0; const dur = isFinite(d0) ? d0 : PER.relato.length / 13; habla.dur = dur; habla.trozos = aplicarCortes(trozosTexto(dur), dur); AUD.ontimeupdate = null;
     if (o && o.desdeEsc != null) { const zs = habla.trozos.filter((z) => z.esc === o.desdeEsc); if (zs.length) { AUD.currentTime = o.desdeT != null ? o.desdeT : zs[0].a; if (o.soloEsc) { const fin = zs[zs.length - 1].b; AUD.ontimeupdate = () => { if (AUD.currentTime >= fin) { AUD.ontimeupdate = null; AUD.pause(); if (AUD.onended) AUD.onended(); } }; } } }
     await new Promise(async (ok) => { AUD.onended = ok; try { await AUD.play(); } catch (er) { toast("No se pudo reproducir el audio.", "warn"); ok(); } }); if (gen === LIB.gen && !paraVideo) pararPer(); }
-  function pararPer() { habla.on = false; habla.frase = ""; habla.hablando = false; LIB.gen++; if (TTS) speechSynthesis.cancel(); if (AUD) AUD.pause(); if (!grabandoVideo) musica(false); actualizarBotones(); }
+  function pararPer() { habla.on = false; habla.frase = ""; habla.hablando = false; LIB.gen++; if (TTS) speechSynthesis.cancel(); if (AUD) AUD.pause(); if (AUD2) AUD2.pause(); if (!grabandoVideo) musica(false); actualizarBotones(); }
   function actualizarBotones() { const b = q("[data-vzpplay]"); if (b) { b.textContent = habla.on ? "⏹" : "▶"; b.setAttribute("aria-label", habla.on ? "Detener" : "Reproducir"); } }
 
   // ---------------- exportar el reel ----------------
@@ -31944,7 +31944,8 @@ small.pie{opacity:.6;font-size:12px}</style></head><body>
       <div class="vz-row"><label class="vz-lab" style="flex:1;min-width:150px">Música de fondo<select class="vz-sel" data-vzsonmus>${Object.entries(MUSICAS).map(([k, n]) => `<option value="${k}" ${k === SON.musica ? "selected" : ""}>${n}</option>`).join("")}</select></label><label class="vz-rng" style="flex:1;min-width:130px">Volumen de la música<input type="range" min="0.1" max="1" step="0.05" value="${SON.vol}" data-vzsonvol></label></div>
       <label class="vz-chk"><input type="checkbox" data-vzsonamb ${SON.on ? "checked" : ""}> Sonidos de ambiente y efectos <span class="vz-mini">(${amb} ${amb === 1 ? "ambiente" : "ambientes"} · ${fx} ${fx === 1 ? "efecto" : "efectos"} detectados en el cuento)</span></label>
       <p class="vz-mini">La música baja sola cuando alguien habla. Los íconos 🌧️ 🐦 🔔 en el texto muestran dónde suena cada cosa. Todo se genera en el navegador, sin derechos de autor.</p>
-      <div class="vz-row"><button type="button" class="btn primary" data-vzestudio>🎙️ Estudio de grabación por partes</button><span class="vz-mini">${gr ? `${gr} de ${LIB.segs.length} partes grabadas` : "Grabá cada parte con tu voz (o la de cada chico) y armá el MP3."}</span></div>
+      <div class="vz-neuroL"><b>✨ Voz neuronal para todo el cuento</b><span class="vz-mini">Genera cada parte con voz neuronal: la narradora y los personajes según su voz. Después se escucha con ▶ y se arma el MP3.</span><div class="vz-row"><label class="vz-lab" style="flex:1;min-width:150px">Narración<select class="vz-sel" data-vzlnarr>${Object.entries(NEURO).map(([k, V]) => `<option value="${k}" ${k === LIB.neuroNarr ? "selected" : ""}>${V.nombre}</option>`).join("")}</select></label><button type="button" class="btn primary" data-vzlneuro style="align-self:end">✨ Generar todas las voces</button></div><div class="vz-prog2"><i id="vzLNProg"></i></div><span class="vz-mini" id="vzLNSt"></span></div>
+      <div class="vz-row"><button type="button" class="btn" data-vzestudio>🎙️ Estudio de grabación por partes</button><span class="vz-mini">${gr ? `${gr} de ${LIB.segs.length} partes grabadas` : "Grabá cada parte con tu voz (o la de cada chico) y armá el MP3."}</span></div>
       <div class="vz-row"><button type="button" class="btn" data-vzinter>📦 Cuento interactivo (HTML)</button><span class="vz-mini">${LIB.mp3 ? "Incluye tu narración en MP3." : "Si armaste el MP3, lo incluye; si no, se lee con las voces del dispositivo."}</span></div></section>`; }
 
   // eventos de las funciones nuevas
@@ -32003,8 +32004,8 @@ small.pie{opacity:.6;font-size:12px}</style></head><body>
         ${T.length && PER.estilo === "escena" ? `<div class="vz-escs">${T.map((t, i) => { const E2 = PER.escenas[i]; return `<div class="vz-esc"><span class="n">${i + 1}</span><p>${e(t)}</p><div class="c"><select class="vz-sel" data-vzescf="${i}" aria-label="Escenario de la escena ${i + 1}">${Object.entries(FONDOS).map(([k, n]) => `<option value="${k}" ${k === E2.fondo ? "selected" : ""}>${n}</option>`).join("")}</select><select class="vz-sel" data-vzescp="${i}" aria-label="Plano de la escena ${i + 1}">${Object.entries(PLANOS).map(([k, n]) => `<option value="${k}" ${k === E2.plano ? "selected" : ""}>🎥 ${n[0]}</option>`).join("")}</select></div></div>`; }).join("")}</div>` : ""}
       </section>
       <section class="vz-card"><h3><i>3</i> La voz</h3>
-        <div class="vz-seg2" role="group" aria-label="Fuente de la voz"><button type="button" data-vzfuente="tts" aria-pressed="${PER.fuente === "tts"}">🎙️ Locutor del navegador</button><button type="button" data-vzfuente="rec" aria-pressed="${PER.fuente === "audio" && PER.audioNombre === "Mi grabación"}">🎤 Grabar mi voz</button><button type="button" data-vzfuente="file" aria-pressed="${PER.fuente === "audio" && PER.audioNombre !== "Mi grabación"}">📁 Subir audio</button><input type="file" accept="audio/*" hidden id="vzAud"></div>
-        ${PER.fuente === "tts" ? `<div class="vz-locs">${Object.entries(LOCUTORES).map(([k, L]) => `<button type="button" class="vz-loc" data-vzlocp="${k}" aria-pressed="${PER.loc === k}"><b>${L[0]} ${L[1]}</b><small>${L[6]}</small></button>`).join("")}</div>
+        <div class="vz-seg2" role="group" aria-label="Fuente de la voz"><button type="button" data-vzfuente="neuro" aria-pressed="${!!PER.modoNeuro}">✨ Voz neuronal</button><button type="button" data-vzfuente="tts" aria-pressed="${PER.fuente === "tts" && !PER.modoNeuro}">🎙️ Locutor del navegador</button><button type="button" data-vzfuente="rec" aria-pressed="${PER.fuente === "audio" && !PER.modoNeuro && PER.audioNombre === "Mi grabación"}">🎤 Grabar mi voz</button><button type="button" data-vzfuente="file" aria-pressed="${PER.fuente === "audio" && !PER.modoNeuro && PER.audioNombre !== "Mi grabación"}">📁 Subir audio</button><input type="file" accept="audio/*" hidden id="vzAud"></div>
+        ${PER.modoNeuro ? htmlNeuro() : PER.fuente === "tts" ? `<div class="vz-locs">${Object.entries(LOCUTORES).map(([k, L]) => `<button type="button" class="vz-loc" data-vzlocp="${k}" aria-pressed="${PER.loc === k}"><b>${L[0]} ${L[1]}</b><small>${L[6]}</small></button>`).join("")}</div>
           ${htmlVozCalidad()}<div class="vz-actor" style="--c:#b48a4a;grid-template-columns:1fr auto"><div class="ctl" style="grid-column:1/3"><select data-vzpvoz aria-label="Voz">${optsVoz(PER.voz || vozDeGenero("m"))}</select><button type="button" class="btn small" data-vzpprobar>▶ Escuchar</button><label class="vz-rng">Tono<input type="range" min="0.4" max="1.6" step="0.05" value="${PER.tono}" data-vzptono></label><label class="vz-rng">Velocidad<input type="range" min="0.6" max="1.3" step="0.05" value="${PER.vel}" data-vzpvel></label></div></div>
           <p class="vz-mini">🎬 Al exportar podés <b>capturar esta voz dentro del video</b> (beta, en la computadora). También podés grabar la tuya o subir un audio: la boca se mueve con esa voz.</p>`
           : `<p class="vz-mini">🎧 ${PER.audioUrl ? `Usando: <b>${e(PER.audioNombre)}</b>. La boca se mueve con la voz y los subtítulos siguen el audio.` : "Todavía no hay audio."}</p>`}
@@ -32062,7 +32063,7 @@ Devolvé SOLO JSON: {"escenas":[{"texto":"...","fondo":"campo","plano":"medio"}]
     if (d.vzpprobar !== undefined) { if (TTS) { speechSynthesis.cancel(); decir(`Hola, chicos. Soy ${PER.nombre || "su narrador"} y hoy les voy a contar mi historia.`, vozPer(), "normal"); } return; }
     if (d.vzdetectar !== undefined) { autoDetectar(); return; }
     if (d.vzmarca) { marcando = d.vzmarca; if (marcando === "ojos") PER.ojos = []; if (marcando === "boca") { PER.boca = null; PER.lm = null; } MALLA = null; pintarPer(); return; }
-    if (d.vzfuente) { pararPer(); if (d.vzfuente === "tts") { PER.fuente = "tts"; pintarPer(); } else if (d.vzfuente === "rec") abrirGrabador("per"); else { const i = q("#vzAud"); if (i) i.click(); } return; }
+    if (d.vzfuente) { pararPer(); if (d.vzfuente === "neuro") { PER.modoNeuro = true; if (!PER.neuro) PER.fuente = "tts"; pintarPer(); return; } if (PER.modoNeuro) { PER.modoNeuro = false; if (PER.neuro) { PER.neuro = null; PER.audioUrl = null; PER.audioNombre = ""; PER.cortes = null; } } if (d.vzfuente === "tts") { PER.fuente = "tts"; pintarPer(); } else if (d.vzfuente === "rec") abrirGrabador("per"); else { const i = q("#vzAud"); if (i) i.click(); } return; }
     if (d.vzestilo) { PER.estilo = d.vzestilo; pintarPer(); return; }
     if (d.vzpresent) { PER.present = d.vzpresent; pintarPer(); return; }
     if (d.vzform) { PER.formato = d.vzform; pintarPer(); return; }
@@ -32171,7 +32172,7 @@ Devolvé SOLO JSON: {"escenas":[{"texto":"...","fondo":"campo","plano":"medio"}]
     x.restore(); }
 
   // ---------- el personaje dice un texto cualquiera (respuestas del modo aula) ----------
-  async function decirPersonaje(texto) { const g = ++LIB.gen; if (TTS) speechSynthesis.cancel(); if (AUD) AUD.pause(); Object.assign(habla, { on: true, tts: true, hablando: false, palabra: "", trozos: null, t0: performance.now() / 1000 });
+  async function decirPersonaje(texto) { const g = ++LIB.gen; if (TTS) speechSynthesis.cancel(); if (AUD) AUD.pause(); if (AUD2) AUD2.pause(); if (PER.modoNeuro && PER.neuro) { try { await decirNeuro(texto, g); return; } catch (er) {} } Object.assign(habla, { on: true, tts: true, hablando: false, palabra: "", trozos: null, t0: performance.now() / 1000 });
     for (const f of frases(texto)) { if (g !== LIB.gen) return; nuevaFrase(f); habla.hablando = true; habla.wIdx = -1; const palabras = f.split(" "); let wi = 0, pos = 0; const idxDe = (ci) => { while (wi < palabras.length - 1 && pos + palabras[wi].length < ci) { pos += palabras[wi].length + 1; wi++; } return wi; };
       await decir(f, vozPer(), emocionDe(f) === "alegre" ? "alegre" : "normal", (ci, cl, rate, sw) => { const w = sw || (f.slice(ci).match(/^[\wáéíóúñü]+/i) || [""])[0]; habla.palabra = w; habla.pIni = performance.now() / 1000; habla.pChar = 0.068 / (rate || 1); habla.wIdx = idxDe(ci); });
       habla.hablando = false; habla.palabra = ""; await new Promise((r) => setTimeout(r, 200)); }
@@ -32285,6 +32286,7 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
 @media(max-width:860px){.au-main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:0 10px}.au-stage canvas{max-height:42dvh}.au-top,.au-bar{padding-left:12px;padding-right:12px}.au-bar .au-mini{display:none}.au-big{padding:12px 18px}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vz-vq .h .b{filter:saturate(.8)}}
 .vz-subest{display:flex;gap:6px;flex-wrap:wrap}
+.vz-neuro,.vz-neuroL{display:grid;gap:8px;padding:12px;border-radius:14px;background:linear-gradient(135deg,rgba(124,92,255,.08),rgba(76,180,242,.08));border:1px solid rgba(124,92,255,.25)}
 .btn.au-cta{background:linear-gradient(135deg,#7c5cff,#4cb4f2);color:#fff;border:0;box-shadow:0 6px 18px rgba(124,92,255,.3)}.btn.au-cta:disabled{opacity:.5;box-shadow:none}`; document.head.appendChild(st); })();
 
   let CAPTURANDO = false;
@@ -32293,8 +32295,93 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
     toast("Elegí qué compartir y activá el audio. Hago una prueba de sonido…", "info"); const c = await capturarVoz();
     if (c && c.silencio) { const ok = typeof pcConfirm === "function" ? await pcConfirm("La prueba de sonido llegó en silencio: este navegador no deja capturar su voz desde la pestaña. " + (ES_MAC ? "En Mac, grabá tu voz o subí un audio." : "Probá de nuevo eligiendo “Pantalla completa” y activando “Compartir audio del sistema”.") + " ¿Exportar igual sin voz?", { ok: "Exportar sin voz", titulo: "No se escuchó la voz" }) : true; return ok ? null : "no"; }
     if (!c) return "no"; toast("🎙️ Voz capturada: grabando con sonido", "ok"); return c; }
+
+  // =====================================================================
+  // VOZ NEURONAL PROPIA (Piper) · se genera dentro del panel, sin internet y queda en el video y el MP3
+  // =====================================================================
+  const PIPER_DIR = "vendor/piper/";
+  const NEURO = {
+    ald: { id: "es_MX-ald-medium", partes: 6, nombre: "🇲🇽 Ald", desc: "México · voz grave, ideal para próceres · uso libre", genero: "m", lic: "libre", mb: 63 },
+    claude: { id: "es_MX-claude-high", partes: 6, nombre: "🇲🇽 Voz clara", desc: "México · tono más agudo · alta calidad · uso libre", genero: "?", lic: "libre", mb: 63 },
+  };
+  const PIP = { ort: null, fon: null, ses: {}, cfg: {}, cargando: {} };
+  function cargarScript(src) { return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error("No se pudo cargar " + src)); document.head.appendChild(s); }); }
+  async function bajar(url, avance) { const r = await fetch(url); if (!r.ok) throw new Error("No se pudo descargar la voz (" + r.status + ")."); if (!r.body || !avance) return new Uint8Array(await r.arrayBuffer()); const tot = +(r.headers.get("Content-Length") || 0), rd = r.body.getReader(), ch = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); n += value.length; avance(n, tot); } const out = new Uint8Array(n); let o = 0; ch.forEach((c) => { out.set(c, o); o += c.length; }); return out; }
+  async function motorPiper() { if (PIP.fon && PIP.ort) return;
+    if (!PIP.ort) { if (!window.ort) await cargarScript(PIPER_DIR + "ort.wasm.min.js"); const o = window.ort; o.env.wasm.numThreads = 1; o.env.wasm.proxy = false; o.env.wasm.wasmPaths = { "ort-wasm-simd.wasm": new URL(PIPER_DIR + "ort-wasm-simd.wasm", location.href).href, "ort-wasm.wasm": new URL(PIPER_DIR + "ort-wasm-simd.wasm", location.href).href }; PIP.ort = o; }
+    if (!PIP.fon) { if (!window.createPiperPhonemize) await cargarScript(PIPER_DIR + "piper_phonemize.js"); const [a, b] = await Promise.all([0, 1].map((i) => bajar(PIPER_DIR + `piper_phonemize-datos-${i}.wasm`))); const datos = URL.createObjectURL(new Blob([a, b]));
+      let salida = null; const M = await window.createPiperPhonemize({ print: (l) => { if (salida) salida(l); }, printErr: () => {}, locateFile: (f) => (f.endsWith(".wasm") ? PIPER_DIR + "piper_phonemize.wasm" : f.endsWith(".data") ? datos : f), noInitialRun: true });
+      PIP.fon = (textos, voz) => { const res = []; salida = (l) => { try { res.push(JSON.parse(l).phoneme_ids); } catch (er) {} }; M.callMain(["-l", voz, "--input", JSON.stringify(textos.map((t) => ({ text: t }))), "--espeak_data", "/espeak-ng-data"]); salida = null; return res; }; } }
+  const vozLista = (k) => !!PIP.ses[k];
+  async function cargarNeuro(k, avance) { const V = NEURO[k]; if (!V) throw new Error("Voz desconocida"); if (PIP.ses[k]) return; if (PIP.cargando[k]) return PIP.cargando[k];
+    PIP.cargando[k] = (async () => { avance && avance("Preparando el motor de voz…", 0.02); await motorPiper(); PIP.cfg[k] = await (await fetch(PIPER_DIR + V.id + ".onnx.json")).json();
+      let buf = null; try { const g = await IDB.get("piper-" + V.id); if (g && g.byteLength > 1e6) buf = new Uint8Array(g); } catch (er) {}
+      if (!buf) { const partes = []; let hecho = 0; const total = V.mb * 1048576; for (let i = 0; i < V.partes; i++) { const p = await bajar(PIPER_DIR + `${V.id}-parte-${String(i).padStart(2, "0")}.wasm`, (n) => avance && avance(`Descargando la voz ${V.nombre} (solo la primera vez)…`, Math.min(0.95, (hecho + n) / total))); hecho += p.length; partes.push(p); }
+        buf = new Uint8Array(hecho); let o = 0; partes.forEach((p) => { buf.set(p, o); o += p.length; }); try { await IDB.set("piper-" + V.id, buf.buffer); } catch (er) {} }
+      avance && avance("Encendiendo la voz…", 0.97); PIP.ses[k] = await PIP.ort.InferenceSession.create(buf.buffer, { executionProviders: ["wasm"] }); })().finally(() => { delete PIP.cargando[k]; });
+    return PIP.cargando[k]; }
+  // texto -> audio. Devuelve { pcm (Float32Array), sr, partes:[{t, a, b}] } con los tiempos de cada frase
+  async function sintetizar(k, texto, o) { o = o || {}; await cargarNeuro(k, o.avance); const C = PIP.cfg[k], sr = C.audio.sample_rate, ort = PIP.ort;
+    const fr = (o.frases || frases(texto)).map((f) => f.trim()).filter(Boolean); const habl = fr.map((f) => pron(f).s); const ids = PIP.fon(habl, C.espeak.voice);
+    const vel = clamp(o.vel || 1, 0.7, 1.4), ls = (C.inference.length_scale || 1) / vel, out = [], partes = []; let t = 0;
+    for (let i = 0; i < fr.length; i++) { if (o.cancelar && o.cancelar()) break; const id = ids[i] || []; if (!id.length) continue; o.avance && o.avance(`Generando la voz (${i + 1} de ${fr.length})…`, i / fr.length);
+      const fd = { input: new ort.Tensor("int64", BigInt64Array.from(id.map(BigInt)), [1, id.length]), input_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(id.length)]), [1]), scales: new ort.Tensor("float32", Float32Array.from([o.ns != null ? o.ns : C.inference.noise_scale, ls, o.nw != null ? o.nw : C.inference.noise_w]), [3]) };
+      if (C.num_speakers > 1) fd.sid = new ort.Tensor("int64", BigInt64Array.from([0n]), [1]);
+      const r = await PIP.ses[k].run(fd); const a = r.output.data; out.push(a); partes.push({ t: fr[i], a: t, b: t + a.length / sr }); t += a.length / sr;
+      const pausa = /[.!?…]$/.test(fr[i]) ? (o.finEsc && o.finEsc.has(i) ? 0.75 : 0.42) : /[;:]$/.test(fr[i]) ? 0.3 : 0.18; const sil = new Float32Array(Math.round(pausa * (o.pausa || 1) * sr)); out.push(sil); t += sil.length / sr;
+      await new Promise((z) => setTimeout(z, 0)); }
+    const n = out.reduce((s, a) => s + a.length, 0), pcm = new Float32Array(n); let p = 0; out.forEach((a) => { pcm.set(a, p); p += a.length; });
+    let mx = 0; for (let i = 0; i < n; i++) mx = Math.max(mx, Math.abs(pcm[i])); if (mx > 0) { const g = Math.min(3, 0.9 / mx); for (let i = 0; i < n; i++) pcm[i] *= g; }
+    return { pcm, sr, partes }; }
+  function wavDe(pcm, sr) { const n = pcm.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }; w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true); for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, pcm[i])) * 32767, true); return new Blob([b], { type: "audio/wav" }); }
+
+  const hashTxt = (t) => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return h; };
+  if (!PER.nvoz) PER.nvoz = "ald"; if (!PER.nvel) PER.nvel = 1;
+  function htmlNeuro() { const n = PER.neuro && PER.audioUrl ? PER.neuro : null, viejo = n && n.hash !== hashTxt(PER.relato + "|" + n.k + "|" + n.vel);
+    return `<div class="vz-neuro"><div class="vz-vlist">${Object.entries(NEURO).map(([k, V]) => `<div class="it ${PER.nvoz === k ? "on" : ""}"><button type="button" class="pick" data-vznvoz="${k}" aria-pressed="${PER.nvoz === k}"><b>${V.nombre} ✨</b><small>${e(V.desc)}</small></button><button type="button" class="vz-ico" data-vznmuestra="${k}" aria-label="Escuchar ${e(V.nombre)}">▶</button></div>`).join("")}</div>
+      <label class="vz-rng">Velocidad<input type="range" min="0.8" max="1.25" step="0.05" value="${PER.nvel}" data-vznvel></label>
+      <div class="vz-row"><button type="button" class="btn primary" data-vzngen ${PER.relato.trim() ? "" : "disabled"}>🎙️ ${n ? "Volver a generar la voz" : "Generar la voz del relato"}</button><span class="vz-mini" id="vzNSt">${n ? (viejo ? "⚠️ Cambiaste el relato, la voz o la velocidad: generala de nuevo." : `✅ Voz lista · ${Math.round(n.dur)} s. Tocá ▶ para verlo hablar.`) : ""}</span></div>
+      <div class="vz-prog2"><i id="vzNProg"></i></div>
+      <p class="vz-mini">Voz neuronal que se genera <b>dentro del panel</b>: queda grabada en el video y en el MP3, y la boca se mueve con ella. La primera vez se descarga la voz (unos 60 MB) y queda guardada en esta computadora; después funciona sin internet.</p></div>`; }
+  const avanceN = (m, f) => { const s = q("#vzNSt"), b = q("#vzNProg"); if (s) s.textContent = m; if (b) b.style.width = Math.round((f || 0) * 100) + "%"; };
+  async function muestraNeuro(k, btn) { if (btn) btn.disabled = true; try { const R = await sintetizar(k, muestraVoz(), { vel: PER.nvel, avance: avanceN }); avanceN("", 0); const a = new Audio(URL.createObjectURL(wavDe(R.pcm, R.sr))); a.play().catch(() => {}); }
+    catch (er) { avanceN("⚠️ " + ((er && er.message) || "No se pudo cargar la voz."), 0); } finally { if (btn) btn.disabled = false; } }
+  async function generarNeuro(btn) { if (!PER.relato.trim()) return; pararPer(); if (btn) btn.disabled = true; const k = PER.nvoz, vel = PER.nvel;
+    try { const T = sincEscenas(), fr = [], finEsc = new Set(); T.forEach((tx) => { frases(tx).forEach((f) => fr.push(f)); finEsc.add(fr.length - 1); });
+      const R = await sintetizar(k, null, { frases: fr, vel, finEsc, pausa: PER.pausa > 1 ? 1.15 : 1, avance: avanceN }); const d = R.pcm.length / R.sr;
+      if (PER.audioUrl && PER.neuro) try { URL.revokeObjectURL(PER.audioUrl); } catch (er) {}
+      PER.audioUrl = URL.createObjectURL(wavDe(R.pcm, R.sr)); PER.audioNombre = `Voz neuronal ${NEURO[k].nombre} ${vel}`; PER.fuente = "audio"; PER.modoNeuro = true; PER.neuro = { k, vel, dur: d, hash: hashTxt(PER.relato + "|" + k + "|" + vel) };
+      // cortes exactos de los subtítulos: cada frase se reparte en trozos de 9 palabras, como la línea de tiempo
+      const a = []; if (R.partes.length === fr.length) R.partes.forEach((pz) => { const w = pz.t.split(" "), ch = []; for (let i = 0; i < w.length; i += 9) ch.push(w.slice(i, i + 9).join(" ")); const tot = ch.reduce((s, c) => s + c.length, 0) || 1; let t = pz.a; ch.forEach((c) => { a.push(t); t += (c.length / tot) * (pz.b - pz.a); }); });
+      PER.cortes = a.length ? { k: `${PER.audioNombre}|${d.toFixed(2)}|${a.length}`, a } : null; if (AUD) { AUD.pause(); AUD.src = PER.audioUrl; }
+      toast("🎙️ Voz generada: ya queda en el video", "ok"); }
+    catch (er) { toast("No se pudo generar la voz: " + ((er && er.message) || "error"), "warn"); }
+    finally { if (btn) btn.disabled = false; pintarPer(); } }
+  // respuestas del modo aula con la voz neuronal
+  var AUD2 = null, AN2 = null;
+  async function decirNeuro(texto, g) { const R = await sintetizar(PER.neuro.k, texto, { vel: PER.neuro.vel }); if (g !== LIB.gen) return; grafo();
+    if (!AUD2) { AUD2 = new Audio(); const src = ACtx.createMediaElementSource(AUD2); AN2 = ACtx.createAnalyser(); AN2.fftSize = 1024; src.connect(AN2); src.connect(ACtx.destination); }
+    AUD2.src = URL.createObjectURL(wavDe(R.pcm, R.sr)); Object.assign(habla, { on: true, tts: false, trozos: null, hablando: false });
+    await new Promise((ok) => { AUD2.onended = ok; AUD2.onpause = ok; AUD2.play().catch(ok); const loop = () => { if (!AUD2 || AUD2.paused || g !== LIB.gen) return; const t = AUD2.currentTime, pz = R.partes.find((z) => t >= z.a && t < z.b + 0.35); if (pz) { if (pz.t !== habla.frase) nuevaFrase(pz.t); const nw = pz.t.split(" ").length; habla.wIdx = clamp(Math.floor(((t - pz.a) / Math.max(0.1, pz.b - pz.a)) * nw), 0, nw - 1); } requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
+    if (g === LIB.gen) { habla.on = false; habla.frase = ""; } }
+  // audiolibro: todas las partes con voz neuronal
+  LIB.neuroNarr = LIB.neuroNarr || "claude";
+  async function generarLibroNeuro(btn) { if (!LIB.segs.length) return; detener(); const st = q("#vzLNSt"), pr = q("#vzLNProg"); if (btn) btn.disabled = true; const n = LIB.segs.length;
+    try { for (let i = 0; i < n; i++) { const s = LIB.segs[i], a = LIB.cast[s.p] || {}; const fem = /nina|mujer|anciana/.test(a.tipo || "") || generoVoz(vozPor(a.voz)) === "f"; const k = s.p === "Narrador" ? LIB.neuroNarr : fem ? "claude" : "ald";
+        const R = await sintetizar(k, s.t, { vel: clamp(1 + ((a.vel || 1) - 1) * 0.6, 0.85, 1.2), avance: (m, f) => { if (st) st.textContent = /Descarg|motor|Encend/.test(m) ? m : `Generando la parte ${i + 1} de ${n}…`; if (pr) pr.style.width = Math.round(((i + (f || 0)) / n) * 100) + "%"; } });
+        GRAB[i] = wavDe(R.pcm, R.sr); }
+      guardarGrab(); if (st) st.textContent = `✅ ${n} partes listas con voz neuronal. Tocá ▶ para escucharlo o armá el MP3.`; if (pr) pr.style.width = "100%"; toast("✨ Audiolibro con voz neuronal listo", "ok"); setTimeout(() => pintarLibro(), 900); }
+    catch (er) { if (st) st.textContent = "⚠️ " + ((er && er.message) || "No se pudo generar."); } finally { if (btn) btn.disabled = false; } }
+  // reproduce una parte grabada o generada, resaltando las palabras al ritmo del audio
+  async function tocarParte(i, gen) { const buf = await parteLista(i); if (!buf || gen !== LIB.gen) return; const c = ctxAudio(); const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = LIB.vel || 1; src.connect(c.destination); LIB.src = src;
+    const t = LIB.segs[i].t, ws = [...t.matchAll(/\S+/g)], tot = t.length || 1, dur = buf.duration / (LIB.vel || 1), t0 = performance.now();
+    const it = setInterval(() => { if (gen !== LIB.gen) return clearInterval(it); const f = (performance.now() - t0) / 1000 / dur; const pos = f * tot; const w = ws.find((m) => m.index + m[0].length >= pos) || ws[ws.length - 1]; if (w) marcarPalabra(i, w.index, w[0].length); }, 90);
+    await new Promise((ok) => { src.onended = ok; src.start(); }); clearInterval(it); LIB.src = null; }
+  document.addEventListener("click", (ev) => { const t = ev.target.closest && ev.target.closest("#view-voces [data-vznvoz],#view-voces [data-vznmuestra],#view-voces [data-vzngen],#view-voces [data-vzlneuro]"); if (!t) return; const d = t.dataset;
+    if (d.vznvoz) { PER.nvoz = d.vznvoz; pintarPer(); muestraNeuro(d.vznvoz); return; } if (d.vznmuestra) { muestraNeuro(d.vznmuestra, t); return; } if (d.vzngen !== undefined) { generarNeuro(t); return; } if (d.vzlneuro !== undefined) { generarLibroNeuro(t); return; } });
+  document.addEventListener("change", (ev) => { const t = ev.target; if (!t.dataset) return; if (t.dataset.vznvel !== undefined) { PER.nvel = +t.value; pintarPer(); } if (t.dataset.vzlnarr !== undefined) LIB.neuroNarr = t.value; });
   try { if (location.hash.slice(1) === VID) setTimeout(() => showView(VID), 0); } catch (er) {}
-  window.voces = { calidad, subReel, decirPersonaje, abrirAula, AU, preguntar, empezarTrivia, LIB, PER, V, pron, ambientar, SON, GRAB, srt, plan, armarAudiolibro, mp3, plantillaInteractivo, exportarInteractivo, exportarTres, portada, _sub: () => SUBLOG, prepararRapido, frases, cargarVoces, leerDesde, detener, reproducirPer, pararPer, exportarVideo, autoDetectar, puntos, delaunay, _st: () => ({ habla, V, CAM, FASE }), _ult: () => ULT };
+  window.voces = { sintetizar, generarNeuro, generarLibroNeuro, NEURO, PIP, calidad, subReel, decirPersonaje, abrirAula, AU, preguntar, empezarTrivia, LIB, PER, V, pron, ambientar, SON, GRAB, srt, plan, armarAudiolibro, mp3, plantillaInteractivo, exportarInteractivo, exportarTres, portada, _sub: () => SUBLOG, prepararRapido, frases, cargarVoces, leerDesde, detener, reproducirPer, pararPer, exportarVideo, autoDetectar, puntos, delaunay, _st: () => ({ habla, V, CAM, FASE }), _ult: () => ULT };
 })();
 
 // ---------- (2) GENERADOR DE MENSAJES ----------
