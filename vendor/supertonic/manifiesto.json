@@ -1,0 +1,1 @@
+{"modelos": {"dp": {"archivo": "duration_predictor", "partes": 1, "bytes": 859389}, "te": {"archivo": "text_encoder", "partes": 2, "bytes": 13903829}, "ve": {"archivo": "vector_estimator", "partes": 6, "bytes": 66639536}, "vo": {"archivo": "vocoder", "partes": 5, "bytes": 50791687}}}
