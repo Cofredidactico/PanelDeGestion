@@ -4983,6 +4983,7 @@ button.mx-b-i{cursor:pointer}button.mx-b-i:hover{border-color:color-mix(in srgb,
     <button class="tab" role="tab" data-view="clientes" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg><span>Clientes</span><span class="n" id="nClientes">—</span></button>
     <button class="tab" role="tab" data-view="materiales" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Materiales</span><span class="n" id="nMats">—</span></button>
     <button class="tab" role="tab" data-view="calendario" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendario</span></button>
+    <button class="tab" role="tab" data-view="segundo" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.5 12 4l10 4.5-10 4.5z"/><path d="M6 10.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-5.5"/><path d="M22 8.5V14"/></svg><span>2.º ciclo</span></button>
     <button class="tab" role="tab" data-view="motor" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M15 9h.01M17.8 6.2 19 5M3 21l9-9M12.2 6.2 11 5"/></svg><span>Motor creador</span></button>
     <button class="tab" role="tab" data-view="cuentos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4 4.5 7 4.3 12 6c5-1.7 8-1.5 10-.5V19c-2-1-5-1.2-10 .5C7 17.8 4 18 2 19z"/><path d="M12 6v13.5"/></svg><span>Taller del cuento</span></button>
     <button class="tab" role="tab" data-view="lanzamientos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15c-1.5 1.5-2 4.5-2 6 1.5 0 4.5-.5 6-2"/><path d="M9 15l-3-3c1-4 4.5-8 12-9-1 7.5-5 11-9 12z"/><circle cx="14.5" cy="9.5" r="1.5"/></svg><span>Lanzamientos</span><span class="n" id="nLanz">—</span></button>
@@ -5732,6 +5733,7 @@ button.mx-b-i{cursor:pointer}button.mx-b-i:hover{border-color:color-mix(in srgb,
 </main>
 
 <main class="wrap view" id="view-igbot" hidden></main>
+<main class="wrap view" id="view-segundo" hidden></main>
 <main class="wrap view" id="view-pinterest" hidden></main>
 <main class="wrap view" id="view-youtube" hidden></main>
 <main class="wrap view" id="view-redstats" hidden></main>
@@ -6894,8 +6896,342 @@ function upcomingEfes(days){
 // =====================================================================
 // Vistas
 // =====================================================================
+// ---------- Segundo ciclo: catálogo de propuestas 2027 ----------
+const S2_FMT={
+  diario:{n:"Diario de época",ic:"📰",c:"#ffc24a"},
+  redes:{n:"Redes de época",ic:"📱",c:"#4cb4f2"},
+  escape:{n:"Escape room en papel",ic:"🔐",c:"#ff8f85"},
+  expediente:{n:"Expediente de investigador",ic:"🗂️",c:"#5ad19a"},
+  comic:{n:"Cómic para completar",ic:"💬",c:"#c39bff"}
+};
+const S2_ESTILO="Semi-realistic illustrated scene for an Argentine primary-school workbook aimed at children aged 9 to 12, in the style of a high-quality graphic novel. All characters have realistic adult or child body proportions with normal-sized heads: no chibi, no big heads, no cartoon mascots, no objects with faces. Vivid, saturated, very well defined colors, clean confident shapes, warm natural light, detailed but uncluttered background, historically accurate clothing and setting. No text, no letters, no numbers, no logos, no watermark.";
+const S2=[
+ {id:"03-08",d:"8 de marzo",ef:"Día Internacional de la Mujer",t:"Ellas también hicieron historia",f:"redes",p:"Media",prod:"Galería de perfiles de mujeres de la historia argentina para la cartelera",
+  a:["Perfiles de Juana Azurduy, Macacha Güemes, María Remedios del Valle, Cecilia Grierson y Alicia Moreau con publicaciones y comentarios","Completar la biografía de cada perfil con datos de una ficha","Responder comentarios que dudan de lo que hicieron, con argumentos y datos","Línea de tiempo de derechos: voto, educación, trabajo","Entrevista a una mujer de la familia o de la escuela, con guion"],x:"Pista: tarjetas con foto, nombre y una sola acción destacada.",
+  e:[["Juana Azurduy a caballo","Juana Azurduy, an Argentine-Bolivian independence heroine in early 19th century military uniform with a red jacket, riding a horse across the Andean highlands of Upper Peru, determined expression, mountains and blue sky behind her."],
+     ["Cecilia Grierson, primera médica","Cecilia Grierson, the first Argentine woman doctor, in a late 19th century dark dress and white apron, examining a patient in a bright Buenos Aires hospital ward of 1890, with medical students watching attentively."],
+     ["Alumnas armando la galería","A diverse group of Argentine 5th grade students, girls and boys in white school smocks (guardapolvo), pinning colorful profile cards of famous women onto a big classroom bulletin board, cheerful sunny classroom."]]},
+ {id:"03-22",d:"22 de marzo",ef:"Día Mundial del Agua",t:"Misión Gota",f:"escape",p:"Media",prod:"Campaña escolar de cuidado del agua con afiches y frases",
+  a:["Una ciudad se quedó sin agua: cada desafío destraba una parte de la planta potabilizadora","Ciclo del agua para ordenar con un código de letras","Cálculo del consumo familiar y del agua que se pierde con una canilla que gotea","Mapa de cuencas y ríos de Argentina","Lectura de un gráfico de consumo por actividad"],x:"QR: plataforma con el simulador de consumo.",
+  e:[["Equipo en la planta potabilizadora","Three Argentine children aged 10 to 12 in explorer vests inside a modern water treatment plant, turning a big blue valve wheel, clean water flowing through transparent pipes, dramatic adventure mood."],
+     ["El ciclo del agua sobre los Andes","A wide landscape showing the water cycle over the Argentine Andes and a river valley: clouds, rain over the mountains, snow peaks, a river flowing to a green plain and a small town, sunlight and evaporation mist."],
+     ["Canilla que gotea en casa","A realistic Argentine family kitchen where a 10 year old girl notices a dripping faucet and places a measuring jug under it while her father watches, warm afternoon light."]]},
+ {id:"03-24",d:"24 de marzo",ef:"Día de la Memoria por la Verdad y la Justicia",t:"La memoria es de todos",f:"expediente",p:"Alta",prod:"Muro de la memoria con preguntas y valores",
+  a:["Línea de tiempo de la vida democrática argentina desde 1983","Fuentes adecuadas a la edad: tapas de diarios, canciones y libros infantiles prohibidos","El derecho a la identidad: actividad con el propio nombre y la propia historia","Debate guiado sobre por qué es importante votar y vivir en democracia"],x:"Pista: glosario visual (democracia, derechos, identidad, memoria).",
+  e:[["Muro de la memoria en la escuela","Argentine primary school students painting a large colorful mural of hands, doves, hearts and white headscarf symbols on a school courtyard wall, teachers helping, hopeful and respectful atmosphere."],
+     ["Familia votando en democracia","An Argentine family at a school used as a polling station, the mother placing an envelope in a transparent ballot box while her 11 year old son watches proudly, bright and calm civic atmosphere."],
+     ["Biblioteca con libros recuperados","A warm school library where children open old colorful children's books that were once forbidden, rediscovering them with curiosity, sunlight through tall windows, shelves full of books."]]},
+ {id:"04-02",d:"2 de abril",ef:"Día del Veterano y de los Caídos en Malvinas",t:"Diario de las Islas",f:"expediente",p:"Alta",prod:"Atlas del grado y cartas para entregar a un centro de veteranos",
+  a:["Atlas de las Islas: relieve, clima, flora y fauna, con mapa para completar","Línea de tiempo de la cuestión Malvinas, de 1833 a hoy","Cartas de soldados adaptadas y escritura de una carta a un veterano","El reclamo diplomático argentino ante las Naciones Unidas: investigación por grupos"],x:"QR: video de un veterano o recorrido virtual por las Islas.",
+  e:[["Paisaje de las Islas Malvinas","A sweeping landscape of the Malvinas Islands: windswept green and ochre hills, rocky coast, cold blue South Atlantic sea, a colony of penguins on the shore and a dramatic sky."],
+     ["Veterano visita la escuela","An Argentine Malvinas war veteran in his sixties wearing a jacket with a small Argentine flag pin, sitting in a classroom while 6th grade students listen respectfully and hand him handwritten letters."],
+     ["Fauna de las islas","Close view of the wildlife of the Malvinas Islands: rockhopper penguins, a black-browed albatross in flight and sea lions on rocks, crisp natural light, educational nature illustration."]]},
+ {id:"04-14",d:"14 de abril",ef:"Día de las Américas",t:"El feed de América",f:"redes",p:"Baja",prod:"Feed de América en la cartelera, un país por alumno",
+  a:["Cada país tiene un perfil con su bandera, comidas, lenguas y paisajes","Adivinar el país con tres pistas","Mapa de América para completar con capitales","Comparar dos países en una tabla de datos"],x:"",
+  e:[["Paisajes de América","A panoramic collage-like landscape of the Americas flowing from Alaskan glaciers to Mexican pyramids, Amazon rainforest, the Andes with Machu Picchu and the Patagonian plains, vivid colors."],
+     ["Chicos con trajes típicos","A diverse group of children from different American countries wearing traditional clothes from Mexico, Peru, Brazil, Bolivia, Canada and Argentina, smiling together in a sunny plaza."],
+     ["Mercado latinoamericano","A lively Latin American open-air market with fruits, textiles, ceramics and food stalls, families shopping, bright colorful awnings, midday sun."]]},
+ {id:"04-22",d:"22 de abril",ef:"Día de la Tierra",t:"Escape del planeta",f:"escape",p:"Media",prod:"Pacto ambiental del grado firmado por todos",
+  a:["El planeta lanza 6 alertas y cada desafío resuelve una","Clasificar residuos con código de colores","Huella ecológica de la familia con tabla de puntaje","Biomas argentinos en el mapa"],x:"",
+  e:[["Equipo de rescate del planeta","Four Argentine children aged 10 to 12 in green explorer outfits planting native trees on a hillside, holding seedlings and a watering can, the Earth's landscape renewing around them, energetic mood."],
+     ["Biomas de Argentina","A wide panoramic illustration of Argentine biomes side by side: Yungas jungle, Chaco forest, Pampas grassland, Monte desert with cacti, Patagonian steppe and Andean glaciers, vivid natural colors."],
+     ["Reciclaje en la escuela","Students in white school smocks sorting recyclable waste into colorful bins (green, blue, yellow) in a clean school courtyard, a teacher guiding them, bright day."]]},
+ {id:"04-23",d:"23 de abril",ef:"Día Mundial del Libro",t:"La biblioteca secreta",f:"comic",p:"Media",prod:"Biblioteca de recomendaciones del grado",
+  a:["Un personaje entra a una biblioteca donde los libros cobran vida","Completar viñetas con diálogos de personajes de cuentos clásicos","Partes del libro y del paratexto","Reseña con estrellas, como en una plataforma"],x:"",
+  e:[["La biblioteca secreta","An 11 year old Argentine girl opening a hidden door between tall bookshelves into a magical old library glowing with warm golden light, floating pages swirling in the air, sense of wonder."],
+     ["Lectores en el rincón","Children reading together on cushions in a cozy classroom reading corner full of colorful books, soft afternoon light, relaxed and focused expressions."],
+     ["Feria del libro escolar","A school book fair in a gymnasium with tables of colorful books, students recommending books to each other with handwritten star review cards, lively atmosphere."]]},
+ {id:"05-01",d:"1 de mayo",ef:"Día del Trabajador y de la Constitución Nacional",t:"La Gaceta de 1853",f:"diario",p:"Media",prod:"Constitución del aula con artículos votados por el grado",
+  a:["Crónica de la sanción de la Constitución en Santa Fe y sus principios","Clasificados de oficios de la época y de hoy, para comparar el trabajo","Derechos del trabajador: lectura y opinión","División de poderes, derechos y garantías"],x:"Pista: esquema visual de los tres poderes.",
+  e:[["Constituyentes en Santa Fe, 1853","Members of the Argentine Constitutional Assembly of 1853 in Santa Fe, men in mid 19th century frock coats gathered around a long table signing a large parchment document, candlelight and tall colonial windows."],
+     ["Oficios de 1853","A busy street in a mid 19th century Argentine town with workers of the era: a blacksmith at his forge, a baker, a water seller with his cart, a seamstress at a window, warm daylight."],
+     ["Asamblea del aula","A 6th grade class voting with raised hands on rules for their own classroom constitution, a student writing on a large paper poster at the front, cheerful democratic mood."]]},
+ {id:"05-25",d:"25 de mayo",ef:"Revolución de Mayo",t:"El Cabildo al día",f:"diario",p:"Alta",prod:"El diario del grado para leer en el acto",
+  a:["Siete días de noticias, del 18 al 25 de mayo de 1810, uno por página","Titulares para ordenar cronológicamente","Entrevistas a Saavedra, Moreno, Castelli y a vecinos de la Plaza","Fake news de 1810: verdadero o falso sobre mitos escolares, con fuentes","Desafío matemático: años transcurridos y distancias de las noticias a caballo"],x:"QR: video de un vecino de 1810 que cuenta la semana.",
+  e:[["Vecinos frente al Cabildo","Crowd of Buenos Aires neighbors in 1810 colonial clothing gathered in the Plaza de la Victoria in front of the white colonial Cabildo with its arches and tower, a rainy gray May morning, anticipation in their faces."],
+     ["Cabildo abierto","Interior of the Buenos Aires Cabildo on 22 May 1810 during the open council, criollo and Spanish gentlemen in period clothing debating passionately, candlelight, wooden benches and colonial architecture."],
+     ["Imprenta del diario","A late colonial printing press workshop in Buenos Aires 1810, a printer and a young apprentice pulling a fresh newspaper sheet from a wooden press, ink and paper everywhere, warm light."]]},
+ {id:"06-05",d:"5 de junio",ef:"Día Mundial del Ambiente",t:"Detectives ambientales",f:"expediente",p:"Baja",prod:"Informe y exposición de un caso ambiental del barrio",
+  a:["Cada grupo investiga un caso del barrio o la escuela","Observación y registro con tabla de datos","Gráfico de barras con los resultados","Propuesta de solución y carta a una autoridad"],x:"",
+  e:[["Detectives en el arroyo","Three Argentine children with magnifying glasses, notebooks and a camera investigating plastic waste along a neighborhood stream, curious detective mood, green trees and blue sky."],
+     ["Análisis en el laboratorio escolar","Students in a school science lab testing water samples in test tubes, a teacher helping, charts on the wall, bright and clean lab."],
+     ["Plaza recuperada","A neighborhood square in an Argentine town after a clean-up day, children and families planting flowers and painting benches, colorful and hopeful."]]},
+ {id:"06-17",d:"17 de junio",ef:"Paso a la Inmortalidad de Güemes",t:"La red de los Infernales",f:"redes",p:"Alta",prod:"Perfil gigante de Güemes para la cartelera",
+  a:["Perfil de Güemes con publicaciones de cada etapa de su vida","Comentarios de realistas y de gauchos para responder con argumentos y datos","Chat de WhatsApp entre Güemes, Macacha y Belgrano para completar","Mapa de la guerra gaucha en el norte","Detectar publicaciones falsas con información histórica"],x:"QR: video del personaje que cuenta su historia.",
+  e:[["Güemes y los Infernales","General Martín Miguel de Güemes on horseback leading his gaucho cavalry, the Infernales, wearing red ponchos and leather guardamontes, riding through the hills of Salta, dust and dramatic sky."],
+     ["Macacha Güemes","Macacha Güemes, sister of General Güemes, in early 19th century Salta clothing, handing a sealed letter to a gaucho messenger at the door of a colonial house in Salta."],
+     ["Paisaje de Salta","The landscape of Salta in 1815 with colorful mountains, cardón cacti, a colonial chapel and gauchos on horseback in the distance, golden late afternoon light."]]},
+ {id:"06-20",d:"20 de junio",ef:"Belgrano y Día de la Bandera",t:"El código de Belgrano",f:"escape",p:"Alta",prod:"Promesa a la bandera escrita por el grado",
+  a:["Belgrano dejó mensajes en clave para llegar a las barrancas del Paraná","Mensaje cifrado con alfabeto de banderas","Línea de tiempo de la vida de Belgrano con códigos numéricos","Belgrano educador: las escuelas que quiso fundar","Símbolos patrios: historia y significado"],x:"Pista: tarjetas con las claves ya resueltas a medias.",
+  e:[["Belgrano en las barrancas","General Manuel Belgrano in his 1812 military uniform raising the light blue and white flag for the first time on the high riverbanks of the Paraná River in Rosario, soldiers saluting, wide river and sky."],
+     ["Belgrano escribe el mensaje cifrado","Manuel Belgrano writing a coded message by candlelight at a wooden desk in a military tent, maps and a quill pen, focused expression."],
+     ["Promesa a la bandera","Argentine 4th grade students in white school smocks raising their right hands in a school courtyard making the promise to the flag, a large Argentine flag waving, proud families in the background."]]},
+ {id:"07-09",d:"9 de julio",ef:"Día de la Independencia",t:"Tucumán en vivo",f:"diario",p:"Alta",prod:"Noticiero en vivo para el acto, con micrófono de cartón recortable",
+  a:["Mapa del viaje de los diputados: distancias y días a caballo o en carreta","Ficha de cada diputado y la provincia que representaba","Lectura del Acta de la Independencia adaptada, con preguntas","La Casa de Tucumán: plano para completar con sus partes","Guion de noticiero con títulos, entrevista y cierre"],x:"QR: video de un diputado que cuenta la jornada del 9 de julio.",
+  e:[["Festejo en la Casa de Tucumán","The colonial Casa de Tucumán in July 1816 with its white facade and twisted columns, townspeople in period clothing celebrating independence in the street, waving light blue and white flags, sunny winter day."],
+     ["Diputado escribe el Acta","An Argentine congressman of 1816 in a dark blue frock coat signing the Declaration of Independence parchment with a quill pen by candlelight, a light blue and white flag visible through the window."],
+     ["Viaje en carreta a Tucumán","A caravan of covered ox carts and congressmen on horseback crossing the dry plains of northern Argentina toward Tucumán in 1816, dust, mountains on the horizon and a vast blue sky."]]},
+ {id:"08-17",d:"17 de agosto",ef:"Paso a la Inmortalidad de San Martín",t:"Operación Cruce de los Andes",f:"escape",p:"Alta",prod:"Mapa del Cruce en grande para el patio",
+  a:["El Ejército de los Andes necesita resolver 7 desafíos para cruzar la cordillera","Mapa de las columnas del cruce con coordenadas","Logística: víveres, mulas y días de marcha","Mensajes en clave entre San Martín y sus espías","Máximas para Merceditas: lectura y escritura de máximas propias"],x:"Pista: mapa ya marcado con las rutas principales.",
+  e:[["El Cruce de los Andes","General José de San Martín on a mule leading the Army of the Andes through a snowy high mountain pass in 1817, soldiers in blue uniforms with mules and cannons in a long line behind him, majestic peaks."],
+     ["San Martín planifica","José de San Martín studying a large map of the Andes by lamplight in his headquarters in Mendoza, officers around the table pointing at mountain passes."],
+     ["Campamento del Plumerillo","The military camp of El Plumerillo near Mendoza in 1816, soldiers training, tents, horses and the Andes mountains in the background at sunrise."]]},
+ {id:"08-22",d:"22 de agosto",ef:"Día del Folklore",t:"Historias de nuestra tierra",f:"comic",p:"Media",prod:"Peña del grado con leyendas narradas y coplas",
+  a:["Leyendas de distintas regiones: el Pombero, la Pachamama, la Salamanca y el Familiar","Completar viñetas de una leyenda y crear el final","Mapa de danzas e instrumentos por región","Coplas y adivinanzas para completar y crear"],x:"QR: audios de instrumentos y ritmos regionales.",
+  e:[["Peña folclórica","A lively Argentine folk peña at night with a couple dancing zamba with white handkerchiefs, musicians playing guitar, bombo legüero and charango, warm lantern light."],
+     ["Ofrenda a la Pachamama","An Andean family in the Quebrada de Humahuaca making an offering to the Pachamama, colorful hills behind them, traditional clothing, respectful and luminous mood."],
+     ["Leyenda en el monte","A misty subtropical forest in Misiones at dusk with a mysterious silhouette hidden among the trees, two children with a lantern peeking curiously, enchanting not scary."]]},
+ {id:"09-11",d:"11 de septiembre",ef:"Día del Maestro",t:"Sarmiento en línea",f:"redes",p:"Alta",prod:"Homenaje a los docentes de la escuela, con tarjetas escritas por el grado",
+  a:["Perfil de Sarmiento: infancia en San Juan, viajes y escuelas que impulsó","Completar su línea de tiempo con datos y fechas","Comparar una escuela de 1880 con la de hoy en una tabla","Comentarios de alumnos de su época para responder","Entrevista a un docente de la escuela"],x:"QR: video de Sarmiento que cuenta su historia.",
+  e:[["Aula de 1880","An Argentine classroom of 1880 with wooden desks, inkwells, a blackboard and a map, a teacher in a long dark dress teaching attentive children in white smocks, sunlight through tall windows."],
+     ["Sarmiento niño en San Juan","Young Domingo Faustino Sarmiento as a boy reading a book under a fig tree next to an adobe house in San Juan, his mother weaving at a loom nearby, warm desert light."],
+     ["Homenaje a la maestra","Argentine students giving handmade cards and flowers to their smiling teacher in a modern bright classroom, emotional and joyful moment."]]},
+ {id:"09-21",d:"21 de septiembre",ef:"Día del Estudiante y de la Primavera",t:"El desafío de la primavera",f:"escape",p:"Baja",prod:"Rally de juegos para el patio, con tarjetas listas para imprimir",
+  a:["Estaciones de desafíos para resolver en el patio","Acertijos de lógica y matemática en tarjetas recortables","Flores y polinización: ciencias naturales en una estación","Poesía de la primavera para completar"],x:"",
+  e:[["Rally en el patio","Argentine students running between challenge stations in a sunny school courtyard full of blooming jacaranda and lapacho trees, teams solving puzzles on cards, joyful energy."],
+     ["Polinización","A close, vivid nature scene of a bee and a hummingbird pollinating native Argentine flowers in a spring garden, detailed petals, bright sunlight."],
+     ["Picnic de primavera","Teenage students having a picnic in a park with blossoming trees, guitars and kites, a sunny spring day in Argentina."]]},
+ {id:"10-12",d:"12 de octubre",ef:"Día del Respeto a la Diversidad Cultural",t:"Voces de los pueblos",f:"comic",p:"Alta",prod:"Museo de culturas del aula",
+  a:["Mapa de pueblos originarios y sus regiones","Palabras del quechua, guaraní y mapuche que usamos todos los días","Viñetas de una leyenda originaria para completar","Diversidad en el aula: encuesta y gráfico de orígenes de las familias"],x:"",
+  e:[["Tejedora wichí","A Wichí woman weaving a colorful chaguar bag in the Chaco forest of northern Argentina, her granddaughter watching and learning, warm natural light, respectful and dignified portrayal."],
+     ["Comunidad mapuche en Patagonia","A Mapuche family in the Patagonian Andes near a lake with araucaria trees, wearing traditional silver jewelry and woven ponchos, a child playing a kultrun drum."],
+     ["Museo de culturas del aula","An Argentine classroom transformed into a small museum with tables displaying objects, foods, textiles and photos from students' family origins, children explaining their exhibits to visitors."]]},
+ {id:"11-08",d:"8 de noviembre",ef:"Día de los Afroargentinos y de la Cultura Afro",t:"Las huellas afro",f:"expediente",p:"Media",prod:"Galería de protagonistas afroargentinos",
+  a:["Biografía de María Remedios del Valle a partir de fuentes adaptadas","Palabras, músicas y bailes de origen afro: el candombe y el tango","Datos del censo con preguntas de comprensión"],x:"",
+  e:[["María Remedios del Valle","María Remedios del Valle, Afro-Argentine heroine of the independence wars, in early 19th century clothing caring for wounded soldiers in Belgrano's army camp, brave and compassionate expression."],
+     ["Candombe en San Telmo","An Afro-Argentine candombe drumming group parading through the cobblestone streets of San Telmo in Buenos Aires, colorful costumes, dancers and neighbors celebrating, golden evening light."],
+     ["Investigadores del aula","Students in a classroom examining old documents, photographs and maps about Afro-Argentine history spread on a table, magnifying glasses and notebooks, curious atmosphere."]]},
+ {id:"11-10",d:"10 de noviembre",ef:"Día de la Tradición",t:"Martín Fierro, la historieta",f:"comic",p:"Alta",prod:"Peña gauchesca con payadas del grado",
+  a:["Viñetas con estrofas adaptadas del Martín Fierro para ordenar y completar","Vocabulario gauchesco con un glosario ilustrado","Payada: escribir décimas o cuartetas en parejas","Objetos del gaucho para identificar en una lámina"],x:"QR: video de un gaucho que cuenta la historia de Hernández.",
+  e:[["El gaucho payador","A 19th century Argentine gaucho with a guitar singing a payada beside a campfire on the pampas at dusk, wearing a poncho, wide-brimmed hat and bombachas, his horse resting nearby."],
+     ["La pulpería","Interior of a rural Argentine pulpería in the 1870s with gauchos sharing mate, a grated counter, bottles and saddles, warm lamplight and lively conversation."],
+     ["Desfile de la tradición","An Argentine town's Tradition Day parade with gauchos on criollo horses, children in gaucho and paisana costumes and families watching, sunny November day."]]},
+ {id:"11-20",d:"20 de noviembre",ef:"Día de la Soberanía Nacional",t:"Expediente Vuelta de Obligado",f:"expediente",p:"Alta",prod:"Maqueta de la Vuelta de Obligado con las cadenas",
+  a:["Mapa del Paraná y ubicación de las cadenas y las baterías","Testimonios y partes de batalla adaptados para analizar","Qué es la soberanía hoy: ríos, mares y espacio aéreo"],x:"Pista: plano de la maqueta con piezas para recortar.",
+  e:[["Cadenas sobre el Paraná","The Vuelta de Obligado on the Paraná River in 1845: massive iron chains stretched across the river on anchored boats, Argentine soldiers on the high riverbank beside cannons, foreign sailing warships approaching through mist."],
+     ["Baterías en la barranca","Argentine gunners of 1845 in red and blue uniforms preparing cannons on the riverbank of Obligado, determined faces, smoke and a wide river below."],
+     ["Maqueta del aula","Students building a detailed scale model of the Paraná River battle with cardboard boats, string chains and clay cannons on a classroom table, focused and proud."]]}
+];
+
+// ---------- Segundo ciclo: estudio de propuestas + Canva ----------
+const S2_CV="Canva";
+const S2_EST=["Idea","Diseñando","Revisión","Publicado"];
+const S2_AR={"LANDSCAPE_16_9":"Horizontal 16:9","LANDSCAPE_3_2":"Horizontal 3:2","SQUARE_1_1":"Cuadrada","PORTRAIT_3_4":"Vertical 3:4","PORTRAIT_2_3":"Vertical 2:3"};
+const S2st={on:false,sel:null,fil:"todas",recs:{},thumbs:{},busy:{},ideas:{},msg:{},arm2:0};
+const S2_FCORTO={diario:"📰 Diario",redes:"📱 Redes",escape:"🔐 Escape room",expediente:"🗂️ Expediente",comic:"💬 Cómic"};
+function s2Pub(e){ const [m,d]=e.id.split("-").map(Number); return new Date(new Date(2027,m-1,d)-49*DAY); }
+function s2Fecha(dt){ return dt.toLocaleDateString("es-AR",{day:"numeric",month:"short"}); }
+const s2Wait=ms=>new Promise(r=>setTimeout(r,ms));
+function s2Txt(r){ const p=payloadOf(r); return typeof p==="string"?p:JSON.stringify(p||r||""); }
+function s2Find(r,re){ const m=re.exec(s2Txt(r)); return m?m[1]:null; }
+
+// --- datos guardados (base del panel; si no hay, este navegador) ---
+async function s2Load(id){ if(S2st.recs[id]) return S2st.recs[id]; let r=null;
+  try{ if(db){ const sn=await db.doc("segundo/"+id).get(); r=sn.exists?sn.data():null; } }catch{}
+  if(!r){ try{ r=JSON.parse(localStorage.getItem("cofre-s2-"+id)||"null"); }catch{} }
+  return S2st.recs[id]=Object.assign({est:"Idea",imgs:[],disenos:[]},r||{}); }
+async function s2Save(id){ const r=S2st.recs[id]; if(!r) return; r.upd=new Date().toISOString();
+  try{ localStorage.setItem("cofre-s2-"+id,JSON.stringify(r)); }catch{}
+  try{ if(db) await db.doc("segundo/"+id).set(r); }catch(e){ console.warn("s2 save",e); } }
+async function s2LoadAll(){ await Promise.all(S2.map(e=>s2Load(e.id).catch(()=>null))); }
+
+function s2Err(e){ const c=e&&e.code;
+  if(c==="tool_error"&&/credit|quota|limit/i.test(e.message||"")) return "Canva dice que llegaste al límite de generaciones de tu plan por ahora. Probá más tarde.";
+  return pnErr(e,"Canva"); }
+
+// ---------- vista ----------
+async function s2Init(){ const v=$("#view-segundo"); if(!v) return;
+  if(!S2st.on){ S2st.on=true; s2Css();
+    v.innerHTML=`<div class="view-h"><div><h1>Segundo ciclo 2027</h1><p class="lead">Las 21 propuestas de efemérides para 4.º a 6.º grado. Elegí una, generá sus ilustraciones con tu Canva y armá el cuadernillo listo para descargar en PDF.</p></div>
+      <div class="actions"><a class="btn small" href="https://www.canva.com/projects" target="_blank" rel="noopener">Abrir Canva</a></div></div>
+      <div class="s2-kpis" id="s2Kpis"></div>
+      <div class="s2-fil" id="s2Fil" role="tablist"></div>
+      <div class="s2-g"><div class="s2-list" id="s2List"></div><div class="s2-det" id="s2Det"></div></div>`;
+    v.addEventListener("click",s2Click); v.addEventListener("change",s2Change);
+    await s2LoadAll();
+    const prox=S2.map(e=>({e,p:s2Pub(e)})).filter(o=>o.p>=startOfDay(new Date())).sort((a,b)=>a.p-b.p)[0];
+    S2st.sel=S2st.sel||(prox?prox.e.id:S2[0].id); }
+  s2Pintar(); }
+
+function s2Pintar(){ s2Kpis(); s2Fil(); s2Lista(); s2Det(); }
+function s2Kpis(){ const el=$("#s2Kpis"); if(!el) return; const c=S2_EST.map(s=>S2.filter(e=>(S2st.recs[e.id]||{}).est===s).length);
+  const hoy=startOfDay(new Date()); const urg=S2.filter(e=>{ const p=s2Pub(e), d=(p-hoy)/DAY; return d>=0&&d<=45&&(S2st.recs[e.id]||{}).est!=="Publicado"; });
+  const imgs=S2.reduce((n,e)=>n+((S2st.recs[e.id]||{}).imgs||[]).length,0);
+  el.innerHTML=`<div class="s2-k"><b>${c[3]}<small>/21</small></b><span>publicados</span></div><div class="s2-k"><b>${c[1]+c[2]}</b><span>en producción</span></div><div class="s2-k"><b>${imgs}</b><span>ilustraciones de Canva</span></div>
+   <div class="s2-k ${urg.length?"warn":""}"><b>${urg.length}</b><span>${urg.length?"para publicar en 45 días: "+esc(urg.slice(0,3).map(e=>e.d).join(", ")):"sin apuros en los próximos 45 días"}</span></div>`; }
+function s2Fil(){ const el=$("#s2Fil"); if(!el) return; const ops=[["todas","Todas"],["Alta","⭐ Prioridad alta"],...Object.entries(S2_FCORTO)];
+  el.innerHTML=ops.map(([k,n])=>`<button type="button" class="s2-chipf" data-s2f="${k}" aria-pressed="${S2st.fil===k}">${esc(n)}</button>`).join(""); }
+function s2Lista(){ const el=$("#s2List"); if(!el) return; const f=S2st.fil;
+  const L=S2.filter(e=>f==="todas"||e.p===f||e.f===f);
+  el.innerHTML=L.map(e=>{ const r=S2st.recs[e.id]||{}, F=S2_FMT[e.f], n=(r.imgs||[]).length, dz=(r.disenos||[]).length;
+    return `<button type="button" class="s2-it${S2st.sel===e.id?" on":""}" data-s2sel="${e.id}" style="--fc:${F.c}">
+      <span class="s2-d">${esc(e.d)}</span><span class="s2-n">${esc(e.ef)}</span>
+      <span class="s2-m">${F.ic} ${esc(F.n)}${e.p==="Alta"?' · <i class="s2-alta">Alta</i>':""}</span>
+      <span class="s2-b"><i class="s2-est s2-e${S2_EST.indexOf(r.est||"Idea")}">${esc(r.est||"Idea")}</i>${n?`<i>🖼️ ${n}</i>`:""}${dz?`<i>📄 ${dz}</i>`:""}<i class="s2-pub">publicar antes del ${s2Fecha(s2Pub(e))}</i></span></button>`; }).join("")||`<p class="muted">No hay efemérides con ese filtro.</p>`; }
+
+function s2Det(){ const el=$("#s2Det"); if(!el) return; const e=S2.find(x=>x.id===S2st.sel); if(!e){ el.innerHTML=""; return; }
+  const r=S2st.recs[e.id]||{imgs:[],disenos:[]}, F=S2_FMT[e.f], cloud=!!MODE.cloud, b=S2st.busy;
+  const ideas=S2st.ideas[e.id]||[];
+  el.innerHTML=`<article class="card s2-hero" style="--fc:${F.c}">
+      <div class="s2-hh"><div><span class="s2-fmt">${F.ic} ${esc(F.n)}</span><h2>“${esc(e.t)}”</h2><p>${esc(e.d)} · ${esc(e.ef)}</p></div>
+        <label class="s2-sel">Estado<select data-s2est="${e.id}">${S2_EST.map(s=>`<option${(r.est||"Idea")===s?" selected":""}>${s}</option>`).join("")}</select></label></div>
+      <div class="s2-cols"><div><h4>Actividades</h4><ol>${e.a.map(x=>`<li>${esc(x)}</li>`).join("")}${ideas.map(x=>`<li class="s2-new">${esc(x)}</li>`).join("")}</ol>
+        ${cloud?`<button type="button" class="btn small" data-s2ideas="${e.id}"${b.ideas?" disabled":""}>${b.ideas?"⏳ Pensando…":"✨ 5 actividades más con Claude"}</button>`:""}</div>
+        <div><h4>Producto final</h4><p class="s2-prod">🎤 ${esc(e.prod)}</p>${e.x?`<p class="muted">${esc(e.x)}</p>`:""}
+        <h4>Calendario</h4><p class="muted">Fecha escolar: ${esc(e.d)} · Publicalo antes del <b>${s2Fecha(s2Pub(e))}</b> (6 a 8 semanas antes, cuando las docentes planifican).</p></div></div>
+    </article>
+
+    <section class="card s2-sec"><h3><span>1</span> Ilustraciones con Canva</h3>
+      <p class="sub">Escenas pensadas para este cuadernillo, ya con tu estilo: personajes con proporciones reales (sin cabezones), colores vivos y bien definidos, y una escena distinta para cada actividad.</p>
+      ${cloud?"":`<p class="s2-aviso">💻 Estás en el panel web. Para generar con Canva, abrí el panel dentro de Claude.</p>`}
+      <div class="s2-esc">${e.e.map((s,i)=>`<div class="s2-sc"><b>${esc(s[0])}</b><details class="s2-ind"><summary>Ver la indicación para Canva</summary><p>${esc(s[1])}</p></details>
+        <div class="s2-row"><select data-s2ar="${i}" aria-label="Formato de la imagen">${Object.entries(S2_AR).map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select>
+        <button type="button" class="btn small primary" data-s2gen="${i}"${!cloud||b["g"+i]?" disabled":""}>${b["g"+i]?"⏳ Generando…":"🎨 Generar"}</button></div></div>`).join("")}
+        <div class="s2-sc s2-own"><b>Escena propia</b><textarea id="s2Own" rows="3" placeholder="Describí la escena: quién aparece, qué hace, dónde y en qué época…"></textarea>
+        <div class="s2-row"><select data-s2ar="own" aria-label="Formato de la imagen">${Object.entries(S2_AR).map(([k,n])=>`<option value="${k}">${n}</option>`).join("")}</select>
+        <button type="button" class="btn small primary" data-s2gen="own"${!cloud||b.gown?" disabled":""}>${b.gown?"⏳ Generando…":"🎨 Generar"}</button></div></div></div>
+      <div class="s2-msg" id="s2MsgI" aria-live="polite">${S2st.msg.s2MsgI||""}</div>
+      <h4 class="s2-h4">Galería de este cuadernillo ${r.imgs.length?`<small class="muted">· tocá una para usarla o no en el cuadernillo</small>`:""}</h4>
+      <div class="s2-gal">${r.imgs.length?r.imgs.map((m,i)=>`<figure class="s2-fig${m.usar===false?" off":""}"><button type="button" class="s2-th" data-s2mid="${esc(m.mid)}" data-s2usar="${i}" title="${m.usar===false?"Sumar al cuadernillo":"Quitar del cuadernillo"}">${s2ThumbHtml(m.mid,m.esc)}<span class="s2-ck">${m.usar===false?"＋":"✓"}</span></button>
+        <figcaption>${esc(m.esc||"Escena")}<span><a href="https://www.canva.com/M/${encodeURIComponent(m.mid)}" target="_blank" rel="noopener">Abrir en Canva</a> · <button type="button" class="linkish" data-s2del="${i}">Quitar</button></span></figcaption></figure>`).join(""):`<p class="muted">Todavía no generaste ilustraciones para esta efeméride.</p>`}</div>
+    </section>
+
+    <section class="card s2-sec"><h3><span>2</span> Armar el cuadernillo en Canva</h3>
+      <p class="sub">Canva arma las páginas con la portada, la misión y las actividades de esta propuesta, usando las ilustraciones marcadas con ✓. Queda en tu cuenta para retocar y descargar.</p>
+      <div class="s2-row s2-arm"><label>Páginas<select id="s2Pags"><option value="3">Muestra de 3 páginas</option><option value="6" selected>6 páginas</option><option value="10">10 páginas</option></select></label>
+        <label>Acento<select id="s2Acc"><option value="#D7263D">Rojo punzó</option><option value="#2E8B57">Verde monte</option><option value="#C8892B">Ocre</option><option value="#FFC20E">Amarillo sol</option></select></label>
+        <button type="button" class="btn primary" data-s2arm="${e.id}"${!cloud||b.arm?" disabled":""}>${b.arm?"⏳ Canva está armando…":"📐 Armar en Canva"}</button></div>
+      <div class="s2-msg" id="s2MsgD" aria-live="polite">${S2st.msg.s2MsgD||""}</div>
+      <div class="s2-dz">${(r.disenos||[]).map((d,i)=>`<div class="s2-dc"><div><b>${esc(d.tit||"Cuadernillo")}</b><span class="muted">${d.pags?d.pags+" páginas · ":""}${d.t?new Date(d.t).toLocaleDateString("es-AR",{day:"numeric",month:"short"}):""}</span></div>
+        <div class="actions"><a class="btn small" href="${esc(d.url)}" target="_blank" rel="noopener">✏️ Editar en Canva</a><button type="button" class="btn small primary" data-s2pdf="${i}"${!cloud||b["p"+i]?" disabled":""}>${b["p"+i]?"⏳ Exportando…":"⬇ PDF para imprimir"}</button></div></div>`).join("")}</div>
+    </section>`;
+  r.imgs.forEach(m=>s2Thumb(m.mid)); }
+
+function s2ThumbHtml(mid,alt){ const u=S2st.thumbs[mid]; return u&&u!=="x"?`<img src="${esc(u)}" alt="${esc(alt||"Ilustración")}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'s2-ph',textContent:'🖼️'}))">`:`<span class="s2-ph">${u==="x"?"🖼️":"⏳"}</span>`; }
+async function s2Thumb(mid){ if(S2st.thumbs[mid]!==undefined||!MODE.cloud) { if(!MODE.cloud&&S2st.thumbs[mid]===undefined) S2st.thumbs[mid]="x"; return; } S2st.thumbs[mid]=null;
+  const M=await pnMcp(); if(!M){ S2st.thumbs[mid]="x"; return; }
+  try{ const r=await M.callTool(S2_CV,"get-assets",{asset_ids:[mid],user_intent:"Ver la miniatura de una ilustración del cuadernillo en el panel"}); const p=payloadOf(r);
+    const u=(p&&p.asset&&p.asset.thumbnail&&p.asset.thumbnail.url)||s2Find(r,/"url"\s*:\s*"(https:[^"]+)"/); S2st.thumbs[mid]=u?u.replace(/\\u0026/g,"&"):"x"; }
+  catch{ S2st.thumbs[mid]="x"; }
+  const m=(Object.values(S2st.recs).flatMap(r=>r.imgs||[]).find(x=>x.mid===mid)||{});
+  document.querySelectorAll(".s2-th[data-s2mid]").forEach(b=>{ if(b.dataset.s2mid===mid){ const ck=b.querySelector(".s2-ck"); b.innerHTML=s2ThumbHtml(mid,m.esc); if(ck) b.appendChild(ck); } }); }
+
+function s2Msg(id,html){ S2st.msg[id]=html||""; const el=$("#"+id); if(el) el.innerHTML=html||""; }
+function s2Busy(k,on){ S2st.busy[k]=on; if(currentView==="segundo") s2Det(); }
+
+// ---------- generar ilustración ----------
+async function s2Gen(e,i){ const k="g"+i; if(S2st.busy[k]) return; const ar=($(`[data-s2ar="${i}"]`)||{}).value||"LANDSCAPE_16_9";
+  let label, scene; if(i==="own"){ scene=($("#s2Own")||{}).value||""; scene=scene.trim(); if(scene.length<12){ s2Msg("s2MsgI","✍️ Escribí un poco más la escena (quién, qué hace, dónde)."); return; } label=scene.slice(0,40); }
+  else { [label,scene]=e.e[i]; }
+  const M=await pnMcp(); if(!M){ s2Msg("s2MsgI","La conexión con Canva no está disponible en esta vista."); return; }
+  s2Busy(k,true); s2Msg("s2MsgI",`🎨 Canva está pintando “${esc(label)}”… tarda entre 20 y 60 segundos.`);
+  try{ const r=await M.callTool(S2_CV,"generate-image",{prompt:scene+" "+S2_ESTILO,aspectRatio:ar,user_intent:`Ilustración para el cuadernillo de segundo ciclo: ${e.ef}`});
+    const job=(payloadOf(r)||{}).jobId||s2Find(r,/"jobId"\s*:\s*"([^"]+)"/); if(!job) throw {code:"tool_error",message:"Canva no devolvió el pedido."};
+    let mid=null, st="";
+    for(let n=0;n<30&&!mid;n++){ await s2Wait(n?5000:12000);
+      const q=await M.callTool(S2_CV,"get-generate-image-job",{jobId:job,user_intent:"Ver si terminó la ilustración"}); const p=payloadOf(q)||{}; st=String(p.status||s2Find(q,/"status"\s*:\s*"([A-Z_]+)"/)||"");
+      if(/FAIL|ERROR/.test(st)) throw {code:"tool_error",message:"Canva no pudo generar esta imagen. Probá con otra descripción."};
+      mid=(p.result&&p.result.results&&p.result.results[0]&&p.result.results[0].id)||(/SUCCESS/.test(st)?s2Find(q,/"id"\s*:\s*"(M[A-Za-z0-9_-]+)"/):null); }
+    if(!mid) throw {code:"tool_error",message:"Canva tardó demasiado. Revisá en tu cuenta de Canva si la imagen apareció."};
+    const rec=await s2Load(e.id); rec.imgs.unshift({mid,esc:label,ar,t:new Date().toISOString(),usar:true}); if(rec.est==="Idea") rec.est="Diseñando"; await s2Save(e.id);
+    s2Msg("s2MsgI",`✅ Lista “${esc(label)}”. <a href="https://www.canva.com/M/${encodeURIComponent(mid)}" target="_blank" rel="noopener">Abrila en Canva</a> para verla en grande.`); toast("Ilustración guardada en la galería");
+    if(i==="own"&&$("#s2Own")) $("#s2Own").value=""; }
+  catch(err){ s2Msg("s2MsgI","⚠️ "+esc(err.message&&err.code==="tool_error"&&!/respondió/.test(err.message)?err.message:s2Err(err))); }
+  finally{ S2st.busy[k]=false; if(currentView==="segundo"){ s2Kpis(); s2Lista(); s2Det(); } } }
+
+// ---------- armar cuadernillo ----------
+function s2Brief(e,pags,acc){ const F=S2_FMT[e.f];
+  return `Cuadernillo escolar argentino para segundo ciclo de primaria (4.º a 6.º grado, chicos de 9 a 12 años), marca Cofre Didáctico. Efeméride: ${e.ef} (${e.d}). Nombre de la misión: "${e.t}". Formato de juego del cuadernillo: ${F.n}.
+${pags} páginas A4 verticales, con estética más adulta que la de primer ciclo, nada infantilizado. Paleta: azul profundo #1A2744 como base, celeste #74ACDF, papel envejecido #F3E9D2 de fondo y un único acento ${acc}. Títulos en tipografía de cartelería o diario de época (estilo Playfair Display o Bebas Neue); texto en sans muy legible (estilo Nunito), nunca menor a 11 pt. Usar las ilustraciones de referencia en grande, una distinta en cada página donde haya imagen.
+Página 1, portada: título "${e.t}", subtítulo "${e.ef} · ${e.d}", etiqueta "2.º ciclo" y pie "Cofre Didáctico · cofredidactico.com.ar".
+Página 2, la misión: presentar el desafío del formato ${F.n.toLowerCase()} y al protagonista, con un recuadro "Tu misión".
+Páginas siguientes, una actividad por página con consigna numerada en una caja, verbo inicial en negrita, renglones o espacios para responder y un recuadro lateral "Pista" con apoyo visual (banco de palabras u oración empezada). Actividades: ${e.a.map((x,i)=>`${i+1}) ${x}`).join("; ")}.
+${pags>=6?`Incluir una página de producto final: "${e.prod}", con pasos numerados. `:""}${pags>=10?"Cerrar con una rúbrica de 4 criterios con caritas, una autoevaluación de 3 preguntas (qué aprendí, qué me costó, qué me gustaría investigar) y un diploma de misión cumplida. ":""}Incluir en cada página de actividad tres íconos chicos: estrellas de dificultad, reloj de tiempo y personas para la modalidad.`; }
+async function s2Armar(e){ if(S2st.busy.arm) return; const M=await pnMcp(); if(!M){ s2Msg("s2MsgD","La conexión con Canva no está disponible en esta vista."); return; }
+  const rec=await s2Load(e.id); const refs=rec.imgs.filter(m=>m.usar!==false).map(m=>m.mid).slice(0,10);
+  const pags=+(($("#s2Pags")||{}).value||6), acc=($("#s2Acc")||{}).value||"#D7263D";
+  if(!refs.length&&Date.now()-S2st.arm2>8000){ S2st.arm2=Date.now(); s2Msg("s2MsgD","No hay ilustraciones marcadas con ✓. Generá alguna arriba, o tocá de nuevo “Armar en Canva” para que Canva elija las imágenes."); return; }
+  s2Busy("arm",true); s2Msg("s2MsgD","📐 Canva está diseñando las páginas… suele tardar 1 o 2 minutos. Podés seguir usando el panel.");
+  try{ const a={brief:s2Brief(e,pags,acc),format:"A4 Document (Portrait)",user_intent:`Armar el cuadernillo de segundo ciclo de ${e.ef}`}; if(refs.length) a.references=refs;
+    const r=await M.callTool(S2_CV,"create-design",a); const p=payloadOf(r)||{};
+    const job=p.job_id||s2Find(r,/"job_id"\s*:\s*"([^"]+)"/); let tok=p.continuation_token||s2Find(r,/"continuation_token"\s*:\s*"([^"]+)"/), wait=(p.polling_policy&&p.polling_policy.wait_seconds)||15;
+    if(!job) throw {code:"tool_error",message:"Canva no devolvió el pedido."};
+    let dz=null;
+    for(let n=0;n<40&&!dz;n++){ await s2Wait(Math.max(10,wait)*1000+500);
+      const q=await M.callTool(S2_CV,"get-create-design-async-job",{job_id:job,continuation_token:tok,user_intent:"Ver si Canva terminó el cuadernillo"}); const o=payloadOf(q)||{};
+      tok=o.continuation_token||tok; wait=(o.polling_policy&&o.polling_policy.wait_seconds)||wait;
+      if(/fail|error/i.test(o.status||"")) throw {code:"tool_error",message:"Canva no pudo armar el diseño. Probá de nuevo o con menos páginas."};
+      if(o.design&&o.design.id) dz=o.design; }
+    if(!dz) throw {code:"tool_error",message:"Canva sigue trabajando. Revisá tus diseños en Canva en unos minutos."};
+    rec.disenos.unshift({id:dz.id,url:dz.edit_url||dz.url,tit:`${e.t} · ${pags} págs.`,pags,t:new Date().toISOString()}); if(S2_EST.indexOf(rec.est)<2) rec.est="Revisión"; await s2Save(e.id);
+    s2Msg("s2MsgD",`✅ ¡Listo! <a href="${esc(dz.edit_url||dz.url)}" target="_blank" rel="noopener">Abrí el cuadernillo en Canva</a> para revisarlo, o descargalo en PDF desde acá.`); toast("Cuadernillo armado en Canva"); }
+  catch(err){ s2Msg("s2MsgD","⚠️ "+esc(err.code==="tool_error"&&err.message&&!/respondió/.test(err.message)?err.message:s2Err(err))); }
+  finally{ S2st.busy.arm=false; if(currentView==="segundo"){ s2Kpis(); s2Lista(); s2Det(); } } }
+
+async function s2Pdf(e,i){ const k="p"+i; if(S2st.busy[k]) return; const rec=await s2Load(e.id), d=rec.disenos[i]; if(!d) return;
+  const M=await pnMcp(); if(!M) return; s2Busy(k,true); s2Msg("s2MsgD","⬇ Canva está preparando el PDF en calidad de impresión…");
+  try{ await M.callTool(S2_CV,"get-export-formats",{design_id:d.id,user_intent:"Confirmar que el cuadernillo se puede exportar en PDF"});
+    const r=await M.callTool(S2_CV,"export-design",{design_id:d.id,format:{type:"pdf",export_quality:"pro",size:"a4"},user_intent:"Descargar el cuadernillo en PDF para imprimir"});
+    const u=s2Find(r,/"(https:\/\/[^"]+)"/)||s2Find(r,/(https:\/\/\S+)/); if(!u) throw {code:"tool_error",message:"Canva no devolvió el enlace del PDF. Descargalo desde Canva: Compartir › Descargar › PDF para impresión."};
+    const url=u.replace(/\\u0026/g,"&"); window.open(url,"_blank","noopener");
+    s2Msg("s2MsgD",`✅ PDF listo. Si no se abrió solo, <a href="${esc(url)}" target="_blank" rel="noopener">descargalo acá</a> (el enlace vence en unas horas).`); }
+  catch(err){ s2Msg("s2MsgD","⚠️ "+esc(err.code==="tool_error"&&err.message&&!/respondió/.test(err.message)?err.message:s2Err(err))); }
+  finally{ S2st.busy[k]=false; if(currentView==="segundo") s2Det(); } }
+
+async function s2Ideas(e){ if(S2st.busy.ideas) return; const sf=await getSample(); if(!sf){ toast("Claude no está disponible en esta vista","warn"); return; }
+  s2Busy("ideas",true);
+  try{ const v=await sf.json(`Sos especialista en didáctica para segundo ciclo de primaria en Argentina (chicos de 9 a 12 años). Para un cuadernillo de la efeméride "${e.ef}" (${e.d}), con la misión "${e.t}" y el formato de juego "${S2_FMT[e.f].n}", proponé 5 actividades NUEVAS, lúdicas, desafiantes y concretas, distintas de estas: ${e.a.join("; ")}. Cada una en una sola oración de hasta 25 palabras, en español rioplatense, sin datos históricos dudosos. Respondé solo un JSON: {"ideas":["...","...","...","...","..."]}`,{modelTier:"default"});
+    const L=(v&&Array.isArray(v.ideas)?v.ideas:Array.isArray(v)?v:[]).map(String).filter(Boolean).slice(0,5); if(!L.length) throw new Error("Claude no devolvió ideas");
+    S2st.ideas[e.id]=[...(S2st.ideas[e.id]||[]),...L]; toast("Sumé 5 actividades nuevas (en verde)"); }
+  catch(err){ toast(sampleErr(err),"warn"); }
+  finally{ S2st.busy.ideas=false; if(currentView==="segundo") s2Det(); } }
+
+// ---------- eventos ----------
+async function s2Click(ev){ const t=ev.target.closest("button"); if(!t) return; const e=S2.find(x=>x.id===S2st.sel);
+  if(t.dataset.s2sel){ S2st.sel=t.dataset.s2sel; S2st.msg={}; s2Lista(); s2Det(); if(innerWidth<900){ const d=$("#s2Det"); d&&d.scrollIntoView({behavior:"smooth",block:"start"}); } return; }
+  if(t.dataset.s2f){ S2st.fil=t.dataset.s2f; s2Fil(); s2Lista(); return; }
+  if(!e) return;
+  if(t.dataset.s2gen!=null){ const i=t.dataset.s2gen; s2Gen(e,i==="own"?"own":+i); return; }
+  if(t.dataset.s2arm) return s2Armar(e);
+  if(t.dataset.s2pdf!=null) return s2Pdf(e,+t.dataset.s2pdf);
+  if(t.dataset.s2ideas) return s2Ideas(e);
+  if(t.dataset.s2usar!=null){ const r=await s2Load(e.id), m=r.imgs[+t.dataset.s2usar]; if(m){ m.usar=m.usar===false; await s2Save(e.id); s2Det(); } return; }
+  if(t.dataset.s2del!=null){ if(!t.dataset.c){ t.dataset.c=1; t.textContent="¿Seguro?"; setTimeout(()=>{ if(t.isConnected){ delete t.dataset.c; t.textContent="Quitar"; } },4000); return; }
+    const r=await s2Load(e.id); r.imgs.splice(+t.dataset.s2del,1); await s2Save(e.id); toast("Quitada de la galería (sigue en tu Canva)"); s2Kpis(); s2Lista(); s2Det(); } }
+async function s2Change(ev){ const s=ev.target.closest("[data-s2est]"); if(!s) return; const r=await s2Load(s.dataset.s2est); r.est=s.value; await s2Save(s.dataset.s2est); s2Kpis(); s2Lista(); toast("Estado: "+s.value); }
+
+function s2Css(){ if(document.getElementById("s2Css")) return; const st=document.createElement("style"); st.id="s2Css"; st.textContent=`
+#view-segundo .s2-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 12px}
+.s2-k{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}.s2-k b{display:block;font:700 24px/1 var(--f-brand)}.s2-k b small{font-size:13px;color:var(--muted);margin-left:2px}.s2-k span{font-size:12px;color:var(--muted)}.s2-k.warn{border-color:color-mix(in srgb,var(--orange) 45%,var(--line))}.s2-k.warn b{color:var(--orange)}
+.s2-fil{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.s2-chipf{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer}.s2-chipf[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--on-navy)}
+.s2-g{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:14px;align-items:start}.s2-g>*{min-width:0}
+.s2-list{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 150px);overflow:auto;position:sticky;top:12px;padding-right:2px}
+.s2-it{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:3px;padding:10px 12px 10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--fc);transition:background .15s}.s2-it:hover{background:var(--hover)}.s2-it.on{background:color-mix(in srgb,var(--fc) 13%,var(--surface));border-color:color-mix(in srgb,var(--fc) 55%,var(--line))}.s2-it:focus-visible{outline:2px solid var(--blue)}
+.s2-d{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--fc)}.s2-n{font-weight:700;font-size:13.5px;line-height:1.25}.s2-m{font-size:12px;color:var(--muted)}.s2-alta{font-style:normal;color:var(--orange);font-weight:700}
+.s2-b{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.s2-b i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}.s2-b .s2-pub{font-weight:600}
+.s2-est.s2-e1{color:var(--star)!important;border-color:color-mix(in srgb,var(--star) 40%,transparent)!important}.s2-est.s2-e2{color:var(--blue)!important;border-color:color-mix(in srgb,var(--blue) 40%,transparent)!important}.s2-est.s2-e3{color:var(--ok)!important;border-color:color-mix(in srgb,var(--ok) 40%,transparent)!important}
+.s2-det{display:flex;flex-direction:column;gap:14px}
+.s2-hero{border-top:4px solid var(--fc);background:linear-gradient(160deg,color-mix(in srgb,var(--fc) 10%,var(--surface)),var(--surface) 60%)}.s2-hh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.s2-fmt{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--fc);margin-bottom:4px}.s2-hero h2{font:900 26px/1.1 "Playfair Display",Georgia,serif;margin:0}.s2-hero p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.s2-sel{display:grid;gap:3px;font-size:11.5px;color:var(--muted);font-weight:700}.s2-sel select,.s2-row select,.s2-arm select{background:var(--solid);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:12.5px}
+.s2-cols{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:14px}.s2-cols>*{min-width:0}.s2-cols h4,.s2-h4{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}.s2-cols h4:not(:first-child){margin-top:12px}
+.s2-cols ol{margin:0 0 10px;padding-left:20px;display:grid;gap:5px;font-size:13px;line-height:1.4}.s2-cols li.s2-new{color:var(--ok)}.s2-prod{font-weight:700;font-size:13.5px;margin:0 0 6px!important;color:var(--ink)!important}
+.s2-sec h3{display:flex;align-items:center;gap:8px;margin:0}.s2-sec h3 span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--navy);color:var(--on-navy);font-size:12px}
+.s2-aviso{font-size:12.5px;background:color-mix(in srgb,var(--star) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--star) 35%,var(--line));border-radius:10px;padding:8px 12px}
+.s2-esc{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.s2-sc{display:flex;flex-direction:column;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:11px}.s2-sc b{font-size:13px}.s2-sc b{flex:1}.s2-ind{font-size:11.5px;color:var(--muted)}.s2-ind summary{cursor:pointer;font-weight:600}.s2-ind p{margin:6px 0 0;line-height:1.4}.s2-own b{flex:0}
+.s2-sc textarea{background:var(--solid);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:12.5px;resize:vertical;flex:1;min-height:64px}.s2-own{border-style:dashed}
+.s2-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.s2-row select{flex:1;min-width:0}.s2-arm label{display:grid;gap:3px;font-size:11.5px;color:var(--muted);font-weight:700}
+.s2-msg{font-size:12.5px;margin:10px 0 0;min-height:1em}.s2-msg a{color:var(--blue);font-weight:700}.s2-h4{margin-top:16px!important}
+.s2-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.s2-fig{margin:0;display:flex;flex-direction:column;gap:5px}
+.s2-th{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:block;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--solid);border:2px solid var(--ok)}.s2-th img{width:100%;height:100%;object-fit:cover;display:block}.s2-ph{display:grid;place-items:center;width:100%;height:100%;font-size:28px}
+.s2-ck{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#06111f;font-weight:900;font-size:13px}.s2-fig.off .s2-th{border-color:var(--line);opacity:.55}.s2-fig.off .s2-ck{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.s2-fig figcaption{font-size:12px;font-weight:600;display:grid;gap:2px}.s2-fig figcaption span{font-weight:500;font-size:11.5px;color:var(--muted)}.s2-fig figcaption a{color:var(--blue)}
+.s2-dz{display:grid;gap:8px;margin-top:10px}.s2-dc{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.s2-dc>div:first-child{display:grid;gap:2px}
+@media (max-width:900px){.s2-g{grid-template-columns:1fr}.s2-list{position:static;max-height:300px}#view-segundo .s2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.s2-cols{grid-template-columns:1fr}}
+`; document.head.appendChild(st); }
+
 function showView(v){
-  const all=["inicio","ventas","stats","instagram","clientes","materiales","calendario","motor","cuentos","llaves","lanzamientos","mensajes","igbot","redstats","pinterest","youtube","campana","anuncios","reciclar","embudo","mapa","video","pdf","fichas","plataformas","correos","datos"];
+  const all=["inicio","ventas","stats","instagram","clientes","materiales","calendario","motor","cuentos","llaves","lanzamientos","mensajes","igbot","redstats","pinterest","youtube","campana","anuncios","reciclar","embudo","mapa","video","pdf","fichas","plataformas","correos","datos","segundo"];
   if(!all.includes(v)) v="inicio";
   currentView=v;
   document.querySelectorAll(".view").forEach(m=>m.hidden=m.id!=="view-"+v);
@@ -6914,6 +7250,7 @@ function renderView(v){
   if(v==="igbot") igInit();
   if(v==="pinterest") pnInit().then(()=>plzInit()).catch(e=>console.warn(e));
   if(v==="youtube") ytInit();
+  if(v==="segundo") s2Init().catch(e=>console.warn(e));
   if(v==="redstats") rs2Init();
   if(v==="embudo") ngEmbudoInit();
   if(v==="mapa") ngMapaInit();
