@@ -33071,8 +33071,8 @@ Devolvé SOLO JSON: {"frases":[{"i":0,"emo":"alegre"}],"destacar":[3]}`, { model
   const SERIE = { ep: null, on: false };
   function episodios() { const P = plan(); if (!P.length) return []; const tot = P[P.length - 1].b; if (tot <= 50) return [{ a: 0, b: tot, i0: 0, i1: P.length - 1, n: 1, M: 1, txt: P.map((z) => z.t).join(" ") }];
     const fin = P.map((z, i) => ({ i, t: z.b, esc: i === P.length - 1 || P[i + 1].esc !== z.esc, fr: /[.!?…]["”»]?$/.test(z.t.trim()) })).filter((c) => c.fr || c.esc), E = []; let a = 0, i0 = 0;
-    while (tot - a > 47) { const resto = tot - a, obj = resto <= 92 ? clamp(resto / 2, 26, 45) : 38, cand = fin.filter((c) => c.i >= i0 && c.t - a >= 18 && c.t - a <= 48 && tot - c.t >= 15); if (!cand.length) break;
-      const dist = (c) => Math.abs(c.t - a - obj); const c = cand.filter((c2) => c2.esc && dist(c2) <= 7).sort((u, v) => dist(u) - dist(v))[0] || cand.sort((u, v) => dist(u) - dist(v))[0];
+    while (tot - a > 47) { const resto = tot - a, obj = resto <= 92 ? clamp(resto / 2, 26, 45) : 38, cand = fin.filter((c) => c.i >= i0 && c.t - a >= 18 && c.t - a <= 46 && tot - c.t >= 15); if (!cand.length) break;
+      const dist = (c) => Math.abs(c.t - a - obj); const c = cand.filter((c2) => c2.esc && dist(c2) <= 5).sort((u, v) => dist(u) - dist(v))[0] || cand.sort((u, v) => dist(u) - dist(v))[0];
       E.push({ a, b: c.t, i0, i1: c.i }); a = c.t; i0 = c.i + 1; if (i0 >= P.length) break; }
     E.push({ a, b: tot, i0, i1: P.length - 1 }); return E.map((x, n) => ({ ...x, n: n + 1, M: E.length, txt: P.slice(x.i0, x.i1 + 1).map((z) => z.t).join(" ") })); }
   function refrescarSerie() { const d = q(".vz-serie"); if (!d) return; const tmp = document.createElement("div"); tmp.innerHTML = htmlSerie(); d.replaceWith(tmp.firstElementChild); }
