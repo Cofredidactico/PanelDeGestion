@@ -33377,6 +33377,91 @@ Devolvé SOLO JSON: {"partes":[{"titulo":"...","texto":"...","hashtags":"#..."}]
 .vz-cars{display:grid;gap:6px}.vz-cars .car{display:grid;grid-template-columns:1fr minmax(110px,150px) 36px;gap:6px;align-items:center}
 canvas.vz-editando{cursor:grab;touch-action:none;outline:3px dashed rgba(30,91,184,.55);outline-offset:-3px}`; document.head.appendChild(st); })();
   Object.assign(window.vocesV220, { verEn, SCRUB, EDIT, festejar, CINE, capasDe, ULT: () => ({ L: ULT_L, D: ULT_D }), REAL, tiempoActual });
+
+  // =====================================================================
+  // v223 · rediseño de "Personaje que cuenta": pasos guiados, tarjetas plegables,
+  // estilo en pestañas, escenario siempre a la vista y estilo visual unificado
+  // =====================================================================
+  const UIX = { paso: null, todo: false, tab4: "escena", plant: null };
+  function pasoHecho(n) { if (n === 1) return !!(PER.img && (PER.lm || PER.boca)); if (n === 2) return !!String(PER.relato || "").trim(); if (n === 3) return PER.modoNeuro ? !!(PER.neuro && PER.audioUrl) : PER.fuente === "tts" ? true : !!PER.audioUrl; if (n === 4) return !!PER.img; if (n === 5) return !!ULT; return false; }
+  const pasoActual = () => UIX.paso || [1, 2, 3, 4, 5].find((n) => !pasoHecho(n)) || 5;
+  const PASOS = [[1, "🖼️", "Retrato"], [2, "📝", "Relato"], [3, "🎙️", "Voz"], [4, "🎨", "Estilo"], [5, "🚀", "Publicar"]];
+  function resumen(n) { const T = textos(); if (n === 1) return !PER.img ? "Subí el retrato" : PER.lm ? "Cara detectada" : PER.boca ? "Boca marcada" : "Falta marcar la boca";
+    if (n === 2) { const w = String(PER.relato || "").split(/\s+/).filter(Boolean).length; return w ? `${w} palabras · ${T.length} ${T.length === 1 ? "escena" : "escenas"}${PER.invitado && GUEST ? " · diálogo" : ""}` : "Escribí o elegí una plantilla"; }
+    if (n === 3) return PER.modoNeuro ? (PER.neuro && PER.audioUrl ? `${NEURO[PER.neuro.k] ? NEURO[PER.neuro.k].nombre : "Voz"} · ${Math.round(PER.neuro.dur)} s listos` : `${NEURO[PER.nvoz] ? NEURO[PER.nvoz].nombre : "Voz"} · falta generar`) : PER.fuente === "tts" ? "Locutor del navegador" : PER.audioUrl ? (PER.audioMejUrl === PER.audioUrl ? "Tu grabación mejorada" : "Tu grabación") : "Falta el audio";
+    if (n === 4) return [{ escena: "Escenarios", antiguo: "Antiguo", museo: "Museo", moderno: "Moderno" }[PER.estilo], PER.estilo === "escena" ? { medallon: "Medallón", integrado: "Integrado", recortado: "Recortado" }[PER.present] : "", { "9:16": "Reel", "16:9": "Horizontal", "1:1": "Cuadrado" }[PER.formato]].filter(Boolean).join(" · ");
+    if (n === 5) return ULT ? "✅ Reel exportado" : `${PER.intro ? "Intro y cierre" : "Sin intro"} · ${(MUSICAS[PER.musica] || "").replace(/^\S+\s/, "") || "sin música"}`; return ""; }
+  const TAB4 = [["escena", "🌄 Escena"], ["personaje", "🎭 Personaje"], ["textos", "🔤 Textos"], ["cine", "🎞️ Cine"]];
+  function tabDe(el) { const h = (s) => el.matches(s) || el.querySelector(s); if (h("[data-vzlook],[data-vzcine],[data-vzchispas],[data-vzhd]")) return "cine"; if (h("[data-vzsubt],[data-vzsubest],[data-vzia],[data-vztiton],[data-vzdatos]")) return "textos"; if (h("[data-vzexp],[data-vzexppre],[data-vzcuerpo],[data-vzmanos],[data-vzacc],[data-vzreal]")) return "personaje"; return "escena"; }
+  function decorar() { const b = q("#vzBody"); if (!b || TAB !== "personaje") return; const grid = q(".vz-grid", b); if (!grid) return; const col = grid.firstElementChild; if (!col) return; const act = pasoActual();
+    // barra de pasos
+    let nav = q(".vz-pasos", b); if (!nav) { nav = document.createElement("nav"); nav.className = "vz-pasos"; nav.setAttribute("aria-label", "Pasos"); grid.parentNode.insertBefore(nav, grid); }
+    nav.innerHTML = PASOS.map(([n, ic, t]) => `<button type="button" data-vzpaso="${n}" class="${n === act && !UIX.todo ? "on" : ""} ${pasoHecho(n) ? "ok" : ""}" aria-current="${n === act && !UIX.todo ? "step" : "false"}"><span class="n">${pasoHecho(n) && n !== act ? "✓" : n}</span><span class="t"><b>${ic} ${t}</b><small>${e(resumen(n))}</small></span></button>`).join('<i class="sep" aria-hidden="true"></i>') + `<button type="button" class="todo ${UIX.todo ? "on" : ""}" data-vzpasotodo aria-pressed="${UIX.todo}">${UIX.todo ? "▤ Por pasos" : "☰ Ver todo"}</button>`;
+    // tarjetas plegables
+    qa(":scope > section.vz-card", col).forEach((sec) => { const h = q("h3", sec); if (!h) return; const num = +((q("i", h) || {}).textContent || 0), plant = sec.classList.contains("vz-plant"); const n = plant ? 0 : num;
+      sec.dataset.paso = n; const abierta = UIX.todo || (plant ? (UIX.plant != null ? UIX.plant : !String(PER.relato || "").trim()) : n === act); sec.classList.toggle("plegada", !abierta); sec.classList.toggle("activa", !plant && n === act && !UIX.todo);
+      if (!q(".vz-res", h)) { h.insertAdjacentHTML("beforeend", `<span class="vz-res">${e(plant ? "Relato, escenas y voz listos en un toque" : resumen(n))}</span><span class="vz-chev" aria-hidden="true">⌄</span>`); h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", String(abierta)); h.dataset.vzplegar = plant ? "plant" : String(n); }
+      if (!plant && n < 5 && abierta && !UIX.todo && !q(".vz-sig", sec)) sec.insertAdjacentHTML("beforeend", `<div class="vz-sig"><button type="button" class="btn primary" data-vzpaso="${n + 1}">Siguiente: ${PASOS[n][1]} ${PASOS[n][2]} →</button></div>`); });
+    // estilo en pestañas
+    const s4 = qa(":scope > section.vz-card", col).find((s) => s.dataset.paso === "4"); if (s4 && !q(".vz-tabs4", s4)) { const kids = [...s4.children].filter((k) => k.tagName !== "H3" && !k.classList.contains("vz-sig")); kids.forEach((k) => (k.dataset.tab4 = tabDe(k)));
+      const bar = document.createElement("div"); bar.className = "vz-tabs4"; bar.setAttribute("role", "tablist"); bar.innerHTML = TAB4.map(([k, n]) => `<button type="button" role="tab" data-vztab4="${k}" aria-selected="${UIX.tab4 === k}">${n}</button>`).join(""); q("h3", s4).after(bar); aplicarTab4(s4); }
+    const on = q(".vz-pasos .on", b); if (on) nav.scrollLeft = on.offsetLeft - nav.clientWidth / 2 + on.offsetWidth / 2;
+    cv.classList.toggle("vz-editando", EDIT.on); }
+  function aplicarTab4(s4) { s4 = s4 || q('section.vz-card[data-paso="4"]'); if (!s4) return; const bar = q(".vz-tabs4", s4); if (bar) bar.classList.toggle("vz-off", UIX.todo); qa("[data-tab4]", s4).forEach((k) => k.classList.toggle("vz-off", !UIX.todo && k.dataset.tab4 !== UIX.tab4)); qa("[data-vztab4]", s4).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.vztab4 === UIX.tab4))); }
+  const postPintarV1 = postPintar;
+  postPintar = function () { postPintarV1(); try { decorar(); } catch (er) { console.warn(er); } };
+  function irPaso(n) { UIX.paso = n; UIX.todo = false; pintarPer(); const s = q(`section.vz-card[data-paso="${n}"]`); if (s && s.scrollIntoView) { const r = s.getBoundingClientRect(); if (r.top < 70 || r.top > innerHeight * 0.6) s.scrollIntoView({ block: "start", behavior: reducido() ? "auto" : "smooth" }); } }
+  document.addEventListener("click", (ev) => { const t = ev.target.closest && ev.target.closest("#view-voces [data-vzpaso],#view-voces [data-vzpasotodo],#view-voces [data-vzplegar],#view-voces [data-vztab4]"); if (!t) return; const d = t.dataset;
+    if (d.vzpaso) { irPaso(+d.vzpaso); return; }
+    if (d.vzpasotodo !== undefined) { UIX.todo = !UIX.todo; pintarPer(); return; }
+    if (d.vztab4) { UIX.tab4 = d.vztab4; aplicarTab4(); return; }
+    if (d.vzplegar) { if (ev.target.closest("button,select,input,a,label") && ev.target.closest("button,select,input,a,label") !== t) return; if (d.vzplegar === "plant") { const sec = t.closest("section"); UIX.plant = sec.classList.contains("plegada"); pintarPer(); return; } const n = +d.vzplegar; if (UIX.todo) { const sec = t.closest("section"); sec.classList.toggle("plegada"); t.setAttribute("aria-expanded", String(!sec.classList.contains("plegada"))); return; } if (pasoActual() === n) { UIX.paso = -1; pintarPer(); } else irPaso(n); } });
+  document.addEventListener("keydown", (ev) => { const t = ev.target; if ((ev.key === "Enter" || ev.key === " ") && t && t.dataset && t.dataset.vzplegar) { ev.preventDefault(); t.click(); } });
+  // después de usar una plantilla, ir al paso que falta
+  document.addEventListener("click", (ev) => { const t = ev.target.closest && ev.target.closest("#view-voces [data-vzplant]"); if (!t) return; UIX.plant = false; UIX.paso = null; }, true);
+  (function () { const st = document.createElement("style"); st.textContent = `
+#view-voces .vz-pasos{position:sticky;top:64px;z-index:6;display:flex;align-items:stretch;gap:6px;margin:0 0 14px;padding:8px;border:1px solid var(--line,#e3e7ee);border-radius:18px;background:linear-gradient(var(--surface,#fff),var(--surface,#fff)),var(--bg,#fff);box-shadow:0 10px 30px -18px rgba(0,0,0,.45);overflow-x:auto;scrollbar-width:none}
+#view-voces .vz-pasos::-webkit-scrollbar{display:none}
+#view-voces .vz-pasos button{flex:1 1 0;min-width:132px;display:flex;align-items:center;gap:9px;padding:8px 10px;border:0;border-radius:13px;background:transparent;color:inherit;text-align:left;cursor:pointer;transition:background .18s,transform .12s}
+#view-voces .vz-pasos button:hover{background:var(--surface-2,rgba(127,127,127,.1))}#view-voces .vz-pasos button:active{transform:scale(.98)}
+#view-voces .vz-pasos .n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:900 13px Nunito,sans-serif;background:var(--surface-2,rgba(127,127,127,.14));color:var(--muted,#6b7280);transition:background .2s,color .2s}
+#view-voces .vz-pasos .ok .n{background:rgba(47,174,107,.16);color:#2fae6b}
+#view-voces .vz-pasos .on{background:linear-gradient(135deg,rgba(30,91,184,.16),rgba(124,92,255,.14))}#view-voces .vz-pasos .on .n{background:linear-gradient(135deg,#1E5BB8,#7c5cff);color:#fff;box-shadow:0 4px 12px -4px rgba(30,91,184,.7)}
+#view-voces .vz-pasos .t{display:grid;min-width:0}#view-voces .vz-pasos .t b{font-size:13px;white-space:nowrap}#view-voces .vz-pasos .t small{font-size:11.5px;color:var(--muted,#6b7280);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+#view-voces .vz-pasos .sep{flex:none;width:14px;align-self:center;height:2px;border-radius:2px;background:var(--line,#e3e7ee)}
+#view-voces .vz-pasos .todo{flex:0 0 auto;min-width:0;justify-content:center;font:800 12.5px Nunito,sans-serif;color:var(--muted,#6b7280);border:1px dashed var(--line,#d6dbe3)}
+#view-voces .vz-pasos .todo.on{color:inherit;border-style:solid}
+#view-voces .vz-grid{grid-template-columns:minmax(340px,480px) minmax(0,1fr);gap:20px}#view-voces .vz-grid>*,#view-voces .vz-card,#view-voces .vz-card>*{min-width:0}
+#view-voces .vz-card{border-radius:20px;padding:16px 18px;gap:12px;transition:border-color .2s,box-shadow .2s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#view-voces .vz-card.activa{border-color:color-mix(in srgb,#1E5BB8 55%,var(--line,#e3e7ee));box-shadow:0 0 0 3px rgba(30,91,184,.12),0 18px 40px -26px rgba(0,0,0,.5)}
+#view-voces .vz-card>h3{font-size:16px;cursor:pointer;user-select:none;min-height:30px;margin:-4px 0;padding:4px 0;border-radius:10px}
+#view-voces .vz-card>h3:focus-visible{outline:3px solid #1E5BB8;outline-offset:3px}
+#view-voces .vz-card>h3>i{width:28px;height:28px;font-size:13px;background:linear-gradient(135deg,#1E5BB8,#7c5cff);color:#fff}
+#view-voces .vz-card.vz-plant>h3>i{background:linear-gradient(135deg,#F28C28,#F6B40E)}
+#view-voces .vz-res{margin-left:auto;font:700 12px Nunito,sans-serif;color:var(--muted,#6b7280);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+#view-voces .vz-chev{flex:none;font-size:18px;line-height:1;color:var(--muted,#6b7280);transition:transform .2s}
+#view-voces .vz-card:not(.plegada) .vz-chev{transform:rotate(180deg)}
+#view-voces .vz-card.plegada{padding-top:13px;padding-bottom:13px}#view-voces .vz-card.plegada>:not(h3){display:none!important}
+#view-voces .vz-card.plegada:hover{border-color:color-mix(in srgb,#1E5BB8 35%,var(--line,#e3e7ee))}
+#view-voces .vz-sig{display:flex;justify-content:flex-end;padding-top:4px;border-top:1px dashed var(--line,#e3e7ee)}
+#view-voces .vz-tabs4{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2,rgba(127,127,127,.1));overflow-x:auto;scrollbar-width:none}
+#view-voces .vz-tabs4 button{flex:1;min-width:max-content;border:0;background:transparent;color:inherit;padding:8px 12px;border-radius:10px;font:800 13px Nunito,sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,box-shadow .15s}
+#view-voces .vz-tabs4 button[aria-selected=true]{background:var(--surface,#fff);box-shadow:0 2px 8px -2px rgba(0,0,0,.25)}
+#view-voces .vz-off{display:none!important}
+#view-voces .vz-plant .vz-plist{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity;grid-template-columns:none}
+#view-voces .vz-plant .vz-plist button{flex:0 0 132px;scroll-snap-align:start}
+#view-voces .vz-vlist10{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+#view-voces .vz-vlist10 .it small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#view-voces .vz-stagew{top:140px;max-height:calc(100vh - 152px);overflow:auto;padding:12px;border:1px solid var(--line,#e3e7ee);border-radius:22px;background:var(--surface,#fff);scrollbar-width:thin}
+#view-voces .vz-stage canvas{max-height:calc(100vh - 330px);width:auto;max-width:100%;margin:0 auto}
+#view-voces .vz-stagew>.vz-row:first-of-type{gap:8px}
+#view-voces .vz-play{width:52px;height:52px;font-size:20px;box-shadow:0 8px 20px -8px rgba(30,91,184,.8)}
+#view-voces .btn{transition:transform .12s,box-shadow .15s,background .15s}#view-voces .btn:active{transform:scale(.97)}
+#view-voces .vz-chk{min-height:32px}
+@media (max-width:900px){#view-voces .vz-grid{grid-template-columns:1fr}#view-voces .vz-grid>.vz-stagew{order:-1;position:static;max-height:none;overflow:visible}#view-voces .vz-stage canvas{max-height:52vh}#view-voces .vz-pasos{top:56px}#view-voces .vz-pasos button{min-width:auto;flex:0 0 auto}#view-voces .vz-pasos .t small{display:none}#view-voces .vz-pasos .sep{width:6px}#view-voces .vz-res{max-width:42%}}
+@media (max-width:420px){#view-voces .vz-pasos .t b{font-size:12px}#view-voces .vz-pasos button{padding:7px 8px;gap:6px}#view-voces .vz-pasos .n{width:24px;height:24px}}
+@media (prefers-reduced-motion:reduce){#view-voces .vz-chev,#view-voces .vz-pasos button,#view-voces .btn{transition:none}}`; document.head.appendChild(st); })();
+  Object.assign(window.vocesV220, { UIX, irPaso, pasoActual });
   try { if (location.hash.slice(1) === VID) setTimeout(() => showView(VID), 0); } catch (er) {}
   window.voces = { ESC_PRO, FIMG, MASK: () => MASK, GUEST: () => GUEST, DAT, PLANTILLAS, usarPlantilla, cargarInvitado, prepararRecorte, ESCN, sintetizar, generarNeuro, generarLibroNeuro, NEURO, PIP, calidad, subReel, decirPersonaje, abrirAula, AU, preguntar, empezarTrivia, LIB, PER, V, pron, ambientar, SON, GRAB, srt, plan, armarAudiolibro, mp3, plantillaInteractivo, exportarInteractivo, exportarTres, portada, _sub: () => SUBLOG, prepararRapido, frases, cargarVoces, leerDesde, detener, reproducirPer, pararPer, exportarVideo, autoDetectar, puntos, delaunay, _st: () => ({ habla, V, CAM, FASE }), _ult: () => ULT };
 })();
