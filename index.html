@@ -36180,14 +36180,17 @@ async function pzUna(i){ const k=PZ.sel+":"+i; if(PZ.busy[k]) return; PZ.busy[k]
   try{ await pzRehacer([[PZ.sel,i]]); await pzGuardar(true); }catch(e){ toast(sampleErr(e)||e.message,"warn"); } finally{ PZ.busy[k]=false; pzTabla(); pzVista(); } }
 
 // ---------- guardar / abrir ----------
+let pzGq=Promise.resolve();
 async function pzGuardar(sil){ const R=PZ.R; if(!R) return; if(!R.id) R.id=mpSlug((R.titulo||R.tema||"rosco")+"-"+Date.now().toString(36).slice(-4)); R.upd=new Date().toISOString();
-  try{ localStorage.setItem("cofre-pz-"+R.id,JSON.stringify(R)); }catch{} try{ if(db) await db.doc("pasapalabra/"+R.id).set(R); }catch(e){ console.warn(e); }
+  const snap=JSON.parse(JSON.stringify(R)); // copia propia: lo que está en pantalla nunca comparte datos con la base
+  try{ localStorage.setItem("cofre-pz-"+snap.id,JSON.stringify(snap)); }catch{}
+  pzGq=pzGq.catch(()=>{}).then(async()=>{ if(db) await db.doc("pasapalabra/"+snap.id).set(snap); }).catch(e=>{ console.warn(e); if(Date.now()-(PZ.avisoG||0)>30000){ PZ.avisoG=Date.now(); toast("No se pudo guardar el rosco en la nube. Quedó guardado en este navegador y se vuelve a intentar con el próximo cambio.","warn"); } }); await pzGq;
   if(!sil) toast("Rosco guardado"); pzListar(); }
 async function pzListar(){ const s=$("#pzLista"); let L=[]; try{ if(db){ const q=await db.collection("pasapalabra").get(); qDocs(q).forEach(d=>{ const v=d.data(); L.push([d.id,v.titulo||v.tema||d.id,v.upd||""]); }); } }catch{}
   if(!L.length){ try{ Object.keys(localStorage).filter(k=>k.startsWith("cofre-pz-")).forEach(k=>{ const v=JSON.parse(localStorage.getItem(k)); L.push([v.id,v.titulo||v.tema,v.upd||""]); }); }catch{} }
   L.sort((a,b)=>String(b[2]).localeCompare(String(a[2]))); PZ.lista=L; if(s) s.innerHTML=`<option value="">${L.length?"📂 Mis roscos…":"Todavía no guardaste roscos"}</option>`+L.map(([id,n])=>`<option value="${esc(id)}" ${PZ.R&&id===PZ.R.id?"selected":""}>${esc(n)}</option>`).join(""); }
-async function pzAbrir(id){ let R=null; try{ if(db){ const s=await db.doc("pasapalabra/"+id).get(); if(s.exists) R=s.data(); } }catch{} if(!R){ try{ R=JSON.parse(localStorage.getItem("cofre-pz-"+id)); }catch{} }
-  if(!R) return; PZ.R=Object.assign(pzVacio(),R); PZ.sel=0; await pzImgCargar(); PZ.canva=(await mpxGet("pzcanva:"+PZ.R.id))||{}; pzPintar(); pzMsg(`Abrí “${esc(R.titulo||R.tema)}”.`); }
+async function pzAbrir(id){ let R=null, L=null; try{ if(db){ const s=await db.doc("pasapalabra/"+id).get(); if(s.exists) R=s.data(); } }catch{} try{ L=JSON.parse(localStorage.getItem("cofre-pz-"+id)); }catch{} if(L&&(!R||String(L.upd||"")>String(R.upd||""))) R=L;
+  if(!R) return; PZ.R=Object.assign(pzVacio(),JSON.parse(JSON.stringify(R))); PZ.sel=0; await pzImgCargar(); PZ.canva=(await mpxGet("pzcanva:"+PZ.R.id))||{}; pzPintar(); pzMsg(`Abrí “${esc(R.titulo||R.tema)}”.`); }
 
 // ---------- vista ----------
 async function pzInit(){ const v=$("#view-pasapalabra"); if(!v) return; if(!PZ.on){ PZ.on=true; pzCss(); PZ.R=PZ.R||pzVacio();
@@ -37295,8 +37298,8 @@ const PZ_AUTO={patria:"azul",naturaleza:"verde",escuela:"naranja",primavera:"vio
 
 // ---------- plantilla de la colección ----------
 let PZT=null;
-async function pzPlantCargar(){ if(PZT) return PZT; try{ if(db){ const s=await db.doc("panel/pzPlantilla").get(); if(s.exists) PZT=s.data(); } }catch{} if(!PZT){ try{ PZT=JSON.parse(localStorage.getItem("cofre-pz-plantilla")); }catch{} } PZT=PZT||null; return PZT; }
-async function pzPlantGuardarDoc(){ try{ localStorage.setItem("cofre-pz-plantilla",JSON.stringify(PZT)); }catch{} try{ if(db) await db.doc("panel/pzPlantilla").set(PZT); }catch(e){ console.warn(e); } }
+async function pzPlantCargar(){ if(PZT) return PZT; try{ if(db){ const s=await db.doc("panel/pzPlantilla").get(); if(s.exists) PZT=JSON.parse(JSON.stringify(s.data())); } }catch{} if(!PZT){ try{ PZT=JSON.parse(localStorage.getItem("cofre-pz-plantilla")); }catch{} } PZT=PZT||null; return PZT; }
+async function pzPlantGuardarDoc(){ try{ localStorage.setItem("cofre-pz-plantilla",JSON.stringify(PZT)); }catch{} try{ if(db) await db.doc("panel/pzPlantilla").set(JSON.parse(JSON.stringify(PZT))); }catch(e){ console.warn(e); } }
 function pzPlantLeerUI(){ const R=PZ.R, v={}; PZ_VERS.forEach(([k])=>{ const c=$("#pzV_"+k); if(c) v[k]=c.checked; }); const ck=id=>{ const c=$("#"+id); return c?c.checked:true; };
   return {vers:v,cas:ck("pzCas"),may:ck("pzMay"),qr:ck("pzQR"),ciclo:$("#pzCiclo").value,nroscos:+$("#pzN").value,colorAuto:ck("pzPlantAuto"),color:R.color||"rojo",colorHex:R.colorHex||"",motivo:R.motivo||"auto",portal:!!(PZT&&PZT.portal),upd:new Date().toISOString()}; }
 function pzPlantAplicar(silencio){ if(!PZT) return; const R=PZ.R; Object.entries(PZT.vers||{}).forEach(([k,on])=>{ const c=$("#pzV_"+k); if(c) c.checked=!!on; });
