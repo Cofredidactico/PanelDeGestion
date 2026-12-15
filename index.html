@@ -37672,6 +37672,137 @@ function pz9Css(){ if($("#pz9Css")) return; const s=document.createElement("styl
 @media(max-width:700px){.pzr{grid-template-columns:1fr}.rle-prev{position:static;width:min(260px,80%);margin:0 auto}.rle-2{grid-template-columns:1fr}}
 `; document.head.appendChild(s); }
 
+// =====================================================================
+// PASAPALABRA 10 · editor profesional de cada letra
+// regla empieza/contiene, aviso inteligente, opciones de Claude, mejorar definición, deshacer
+// =====================================================================
+PZ.hist={}; PZ.opc=null;
+const pzHK=()=>PZ.sel+":"+PZ.ed;
+function pzSnap(ri,i){ const it=PZ.R.roscos[ri][i]; return {it:JSON.parse(JSON.stringify(it)),img:pzImgDe(ri,i)}; }
+function pzHistPush(ri,i){ const k=ri+":"+i, h=PZ.hist[k]=PZ.hist[k]||[], s=pzSnap(ri,i); const last=h[h.length-1]; if(last&&JSON.stringify(last.it)===JSON.stringify(s.it)&&last.img===s.img) return; h.push(s); if(h.length>20) h.shift(); }
+async function pzDeshacer(){ const k=pzHK(), h=PZ.hist[k]; if(!h||!h.length) return; const s=h.pop(); PZ.R.roscos[PZ.sel][PZ.ed]=s.it; PZ.img.r[PZ.sel]=PZ.img.r[PZ.sel]||[]; if((PZ.img.r[PZ.sel][PZ.ed]||"")!==(s.img||"")){ PZ.img.r[PZ.sel][PZ.ed]=s.img||""; await pzImgGuardar(); } pzTabla(); pzVista(); pzGuardarPronto(); pzEdMsg("↶ Se deshizo el último cambio."); }
+function pzEdMsg(h){ const m=$("#pzEdMsg"); if(m) m.innerHTML=h||""; }
+// diagnóstico de la regla con sugerencia de arreglo
+function pzRegla(it){ const p=pzN(it.p), l=pzN(it.l); if(!p) return {ok:false,t:"Escribí la palabra o pedile opciones a Claude."};
+  const empieza=p.startsWith(l), tiene=p.includes(l), W=String(it.p).toUpperCase();
+  if(it.tipo==="contiene"){ if(empieza) return {ok:false,t:`${esc(W)} empieza con la ${esc(it.l)}.`,fix:"empieza",fixT:`Cambiar a «Empieza con ${esc(it.l)}»`}; if(!tiene) return {ok:false,t:`${esc(W)} no tiene la letra ${esc(it.l)}. Elegí otra palabra o pedile opciones a Claude.`}; return {ok:true,t:`${esc(W)} contiene la ${esc(it.l)}.`}; }
+  if(empieza) return {ok:true,t:`${esc(W)} empieza con la ${esc(it.l)}.`}; if(tiene) return {ok:false,t:`${esc(W)} no empieza con la ${esc(it.l)}, pero la contiene.`,fix:"contiene",fixT:`Cambiar a «Contiene la ${esc(it.l)}»`};
+  return {ok:false,t:`${esc(W)} no tiene la letra ${esc(it.l)}. Elegí otra palabra o pedile opciones a Claude.`}; }
+function pzPalabraVista(it){ const l=pzN(it.l); let marcada=false; return [...String(it.p||"").toUpperCase()].map(ch=>{ const on=!marcada&&pzN(ch)===l&&(it.tipo!=="contiene"||true); if(on) marcada=true; return ch===" "?'<i class="sp"></i>':`<i class="${on?"on":""}">${esc(ch)}</i>`; }).join(""); }
+function pzCuenta(d){ const n=String(d||"").trim().split(/\s+/).filter(Boolean).length, max=PZ.R.ciclo==="pc"?12:20; return {n,max,c:n===0?"":n>max+4?"mal":n>max?"aviso":"ok"}; }
+function pzEdHtml(it,r){ const L=esc(it.l), Rg=pzRegla(it), P=it.p||it.d?pzProblemas(it,r):["vacía"], cu=pzCuenta(it.d), h=(PZ.hist[pzHK()]||[]).length, o=PZ.opc&&PZ.opc.k===pzHK()?PZ.opc:null, bz=PZ.busy["opc"+pzHK()];
+  return `<div class="pze">
+  <div class="pze-h"><div class="pze-st ${P.length?"mal":"ok"}">${P.length?"⚠️ Revisar":"✓ Lista"}</div><button type="button" class="btn small ghost" data-pzundo ${h?"":"disabled"} title="Deshacer el último cambio de esta letra">↶ Deshacer${h?` (${h})`:""}</button></div>
+  <div class="pze-rg" role="radiogroup" aria-label="Regla de la letra ${L}"><button type="button" role="radio" aria-checked="${it.tipo!=="contiene"}" class="${it.tipo!=="contiene"?"on":""}" data-pzset="empieza"><b>Empieza con ${L}</b><small>La palabra arranca con la ${L}</small></button><button type="button" role="radio" aria-checked="${it.tipo==="contiene"}" class="${it.tipo==="contiene"?"on":""}" data-pzset="contiene"><b>Contiene la ${L}</b><small>Para letras difíciles: K, Ñ, W, X, Y…</small></button></div>
+  <label class="pze-lb">Palabra<input class="pze-p" data-pze="p" value="${esc(it.p||"")}" maxlength="30" placeholder="Palabra para la ${L}" autocomplete="off" spellcheck="false"></label>
+  <div class="pze-vis" aria-hidden="true">${pzPalabraVista(it)}</div>
+  <div class="pze-ok ${Rg.ok?"ok":"mal"}" id="pzRegla">${Rg.ok?"✓":"⚠️"} ${Rg.t}${Rg.fix?` <button type="button" class="btn small" data-pzset="${Rg.fix}">${Rg.fixT}</button>`:""}</div>
+  <label class="pze-lb">Definición<textarea data-pze="d" rows="3" maxlength="220" placeholder="Definición">${esc(it.d||"")}</textarea></label>
+  <div class="pze-cu ${cu.c}" id="pzCuenta">${cu.n?`${cu.n} palabras · ideal hasta ${cu.max} para ${PZ.R.ciclo==="pc"?"1.º":"2.º"} ciclo`:""}${P.filter(x=>!/letra|vacía/.test(x)).length?` · ⚠️ ${esc(P.filter(x=>!/letra|vacía/.test(x)).join(" · "))}`:""}</div>
+  <details class="pze-df"${it.df?" open":""}><summary>Lectura fácil <span class="muted">(para la versión con apoyo visual)</span></summary><textarea data-pzdf rows="2" maxlength="120" placeholder="La misma pista en una frase corta y simple">${esc(it.df||"")}</textarea></details>
+  <div class="pze-ia"><b>✨ Con Claude</b>
+    <div class="pze-tabs" role="tablist"><button type="button" role="tab" aria-selected="${!o||o.modo==="pal"}" class="${!o||o.modo==="pal"?"on":""}" data-pzopcmodo="pal">Otras palabras</button><button type="button" role="tab" aria-selected="${!!o&&o.modo==="def"}" class="${o&&o.modo==="def"?"on":""}" data-pzopcmodo="def" ${it.p?"":"disabled"}>Mejorar la definición</button></div>
+    ${!o||o.modo==="pal"?`<div class="pze-pide"><div class="pze-pref" role="radiogroup" aria-label="Qué tipo de palabra">${[["todas","Cualquiera"],["empieza",`Que empiece con ${L}`],["contiene",`Que contenga la ${L}`]].map(([k,n])=>`<button type="button" role="radio" aria-checked="${(o&&o.pref||"todas")===k}" class="${(o&&o.pref||"todas")===k?"on":""}" data-pzpref="${k}">${n}</button>`).join("")}</div>
+      <div class="pze-row"><input id="pzIndic" maxlength="80" placeholder="Indicación (opcional): un lugar, más fácil, un prócer…" value="${esc(o&&o.indic||"")}"><button type="button" class="btn small primary" data-pzpedir="pal" ${bz||!MODE.cloud?"disabled":""}>${bz?"⏳ Pensando…":"Pedir 5 opciones"}</button></div></div>`
+    :`<div class="pze-pide"><div class="pze-pref">${[["corta","Más corta"],["facil","Más fácil"],["precisa","Con un dato concreto"],["pista","Otra pista distinta"]].map(([k,n])=>`<button type="button" class="${o.dmodo===k?"on":""}" data-pzpedir="def" data-pzdm="${k}" ${bz||!MODE.cloud?"disabled":""}>${n}</button>`).join("")}</div>${bz?`<p class="muted">⏳ Claude está escribiendo opciones…</p>`:""}</div>`}
+    ${!MODE.cloud?`<p class="muted pze-n">Las opciones con Claude funcionan en el panel dentro de Claude.</p>`:""}
+    ${o&&o.items&&o.items.length?`<div class="pze-opts">${o.items.map((x,j)=>o.modo==="pal"?`<div class="pze-op${x.warn?" mal":""}"><div class="pze-op-t"><b>${esc(String(x.p).toUpperCase())}</b><span class="pze-chip">${x.tipo==="contiene"?"Contiene la "+L:"Empieza con "+L}</span>${x.warn?`<span class="pze-chip w" title="${esc(x.warn)}">⚠️ ${esc(x.warn)}</span>`:""}</div><p>${esc(x.d)}</p><button type="button" class="btn small" data-pzusar="${j}">Usar esta</button></div>`
+      :`<div class="pze-op"><p>${esc(x)}</p><button type="button" class="btn small" data-pzusar="${j}">Usar esta</button></div>`).join("")}</div>`:""}
+  </div>
+  <div class="pze-msg" id="pzEdMsg" aria-live="polite"></div></div>`; }
+// reemplaza la parte de edición del editor de la rueda, manteniendo imagen y descripción
+{ const _r=pzRuedaPintar; pzRuedaPintar=function(){ _r(); const box=$("#pzRueda"); if(!box) return; const ed=box.querySelector(".pzr-ed"); if(!ed) return; const r=PZ.R.roscos[PZ.sel]||[], it=r[PZ.ed]; if(!it) return;
+    const f=ed.querySelector(".pzr-f"), d=ed.querySelector("textarea[data-pze='d']"), dl=d&&d.closest("label"), re=ed.querySelector("[data-pzre]"), ra=re&&re.closest(".pzr-acts"), why=ed.querySelector(".pzr-why");
+    const tmp=document.createElement("div"); tmp.innerHTML=pzEdHtml(it,r); const nuevo=tmp.firstElementChild;
+    if(f){ f.replaceWith(nuevo); } if(dl) dl.remove(); if(ra) ra.remove(); if(why) why.remove();
+    const img=ed.querySelector(".pzr-img"); if(img){ const h=document.createElement("div"); h.className="pze-imgt"; h.innerHTML="<b>Imagen</b>"; img.before(h); } }; }
+// lista: regla más clara y acceso al editor
+{ const _t=pzTabla; pzTabla=function(){ _t(); const r=PZ.R.roscos[PZ.sel]||[]; document.querySelectorAll("#pzTabla .pz-t[data-pztipo]").forEach(b=>{ const it=r[+b.dataset.pztipo]; if(!it) return; b.innerHTML=it.tipo==="contiene"?"Contiene<small>la "+esc(it.l)+"</small>":"Empieza<small>con "+esc(it.l)+"</small>"; b.title="Cambiar la regla (empieza con / contiene)"; b.classList.toggle("cont",it.tipo==="contiene"); });
+    document.querySelectorAll("#pzTabla .pz-re[data-pzre]").forEach(b=>{ if(b.parentNode.classList.contains("pz-reb")) return; const w=document.createElement("span"); w.className="pz-reb"; b.replaceWith(w); w.appendChild(b); w.insertAdjacentHTML("beforeend",`<button type="button" class="pz-re pz-ab" data-pzabrir="${b.dataset.pzre}" title="Editar la letra con opciones de Claude" aria-label="Editar la letra con opciones de Claude">✨</button>`); }); }; }
+// pedidos a Claude
+async function pzPedirOpciones(){ const R=PZ.R, i=PZ.ed, it=R.roscos[PZ.sel][i], k=pzHK(), o=PZ.opc&&PZ.opc.k===k?PZ.opc:(PZ.opc={k,modo:"pal",pref:"todas"}); o.indic=($("#pzIndic")||{}).value||""; const sf=await getSample(); if(!sf) return pzEdMsg("Las opciones con Claude funcionan en el panel dentro de Claude.");
+  PZ.busy["opc"+k]=true; pzRuedaPintar(); const usadas=R.roscos.flat().map(x=>x.p).filter(Boolean).join(", "), max=R.ciclo==="pc"?12:20, L=it.l;
+  const regla=o.pref==="empieza"?`Las 5 tienen que EMPEZAR con la letra ${L}.`:o.pref==="contiene"?`Las 5 tienen que CONTENER la letra ${L} y no empezar con ella.`:`Preferí palabras que empiecen con la ${L}; si no hay buenas del tema, que la contengan.`;
+  try{ const v=await sf.json(`Pasapalabra sobre "${R.tema||R.titulo}" para ${R.ciclo==="pc"?"primer ciclo (6 a 8 años)":"segundo ciclo (9 a 12 años)"} de primaria en Argentina.${R.texto?` Contenido de referencia: """${R.texto.slice(0,2500)}"""`:""}
+Necesito 5 opciones NUEVAS y distintas entre sí para la letra ${L}. ${regla}${o.indic?` Indicación del docente: ${o.indic}.`:""}
+No uses ninguna de estas palabras: ${usadas}. Una sola palabra, relacionada con el tema. La definición no puede incluir la palabra ni otra de su familia; datos exactos y seguros; hasta ${max} palabras; español rioplatense.
+Sumá "dimg" (descripción de una ilustración de 15 a 30 palabras, sin texto, personas con proporciones naturales, objetos sin caras) y "df" (la misma pista en lectura fácil, hasta 10 palabras).
+Respondé SOLO JSON: {"opciones":[{"tipo":"empieza","p":"...","d":"...","dimg":"...","df":"..."}]}`,{modelTier:"default",cache:false});
+    const r=R.roscos[PZ.sel]; o.items=((v&&v.opciones)||[]).filter(x=>x&&x.p&&x.d).slice(0,6).map(x=>{ const n=pzArreglar({l:L,tipo:x.tipo==="contiene"?"contiene":"empieza",p:x.p,d:x.d,dimg:x.dimg||"",df:x.df||""}); const P=pzProblemas(n,r.map((y,j)=>j===i?n:y)); n.warn=P.join(" · "); return n; });
+    if(!o.items.length) pzEdMsg("Claude no devolvió opciones. Probá de nuevo o cambiá la indicación."); }
+  catch(e){ pzEdMsg("⚠️ "+esc(sampleErr(e)||e.message)); } finally{ PZ.busy["opc"+k]=false; pzRuedaPintar(); } }
+async function pzPedirDefinicion(dm){ const R=PZ.R, it=R.roscos[PZ.sel][PZ.ed], k=pzHK(); PZ.opc={k,modo:"def",dmodo:dm}; const sf=await getSample(); if(!sf) return pzEdMsg("Las opciones con Claude funcionan en el panel dentro de Claude.");
+  const pedido={corta:"más corta y directa",facil:"más fácil de entender para chicos, con palabras simples",precisa:"más precisa, con un dato concreto y seguro",pista:"con otra pista distinta a la actual"}[dm], max=R.ciclo==="pc"?12:20;
+  PZ.busy["opc"+k]=true; pzRuedaPintar();
+  try{ const v=await sf.json(`Reescribí la definición de un pasapalabra sobre "${R.tema||R.titulo}" para ${R.ciclo==="pc"?"primer ciclo":"segundo ciclo"} de primaria en Argentina.
+Palabra: "${it.p}" (${it.tipo==="contiene"?"contiene":"empieza con"} la ${it.l}). Definición actual: "${it.d}".
+Pedido: una definición ${pedido}. Dame 3 versiones distintas. Reglas: no incluir la palabra ni otra de su familia; datos exactos y seguros; hasta ${max} palabras; español rioplatense.
+Respondé SOLO JSON: {"opciones":["...","...","..."]}`,{modelTier:"default",cache:false});
+    PZ.opc.items=((v&&v.opciones)||[]).map(x=>String(x||"").trim()).filter(Boolean).slice(0,4); if(!PZ.opc.items.length) pzEdMsg("Claude no devolvió opciones. Probá de nuevo."); }
+  catch(e){ pzEdMsg("⚠️ "+esc(sampleErr(e)||e.message)); } finally{ PZ.busy["opc"+k]=false; pzRuedaPintar(); } }
+async function pzUsarOpcion(j){ const o=PZ.opc; if(!o||!o.items||!o.items[j]) return; const R=PZ.R, ri=PZ.sel, i=PZ.ed, it=R.roscos[ri][i]; pzHistPush(ri,i);
+  if(o.modo==="def"){ it.d=o.items[j]; PZ.opc=null; pzTabla(); pzVista(); pzGuardarPronto(); pzEdMsg("✅ Definición actualizada."); return; }
+  const x=o.items[j], cambia=pzN(x.p)!==pzN(it.p); Object.assign(it,{tipo:x.tipo,p:x.p,d:x.d,dimg:x.dimg||"",df:x.df||""}); delete it.warn; PZ.opc=null; let msg=`✅ Ahora la ${esc(it.l)} es ${esc(String(it.p).toUpperCase())}.`;
+  if(cambia&&pzImgDe(ri,i)){ PZ.img.r[ri][i]=""; await pzImgGuardar(); msg+=" Se quitó la imagen anterior porque era de otra palabra."; }
+  pzTabla(); if(cambia&&typeof pzBancoCompletar==="function"){ const n=await pzBancoCompletar(true); if(n&&pzImgDe(ri,i)) msg+=" 🧩 Tu banco ya tenía su imagen."; }
+  pzVista(); pzGuardarPronto(); pzEdMsg(msg+" Si no te convence, tocá ↶ Deshacer."); }
+// eventos
+{ const _i=pzInit; pzInit=async function(){ const nuevo=!PZ._ed10; await _i(); if(!nuevo||!$("#pzRueda")) return; PZ._ed10=true; pz10Css(); const v=$("#view-pasapalabra");
+    v.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return; const R=PZ.R;
+      if(b.dataset.pzset){ const it=R.roscos[PZ.sel][PZ.ed]; if(it.tipo===b.dataset.pzset&&!b.closest(".pze-ok")) return; pzHistPush(PZ.sel,PZ.ed); it.tipo=b.dataset.pzset; pzTabla(); pzVista(); pzGuardarPronto(); const f=$("#pzRueda .pze-rg .on"); if(f) f.focus({preventScroll:true}); return; }
+      if(b.hasAttribute("data-pzundo")) return pzDeshacer();
+      if(b.dataset.pzopcmodo){ PZ.opc={k:pzHK(),modo:b.dataset.pzopcmodo,pref:"todas"}; pzRuedaPintar(); return; }
+      if(b.dataset.pzpref){ const o=PZ.opc&&PZ.opc.k===pzHK()?PZ.opc:(PZ.opc={k:pzHK(),modo:"pal"}); o.indic=($("#pzIndic")||{}).value||""; o.pref=b.dataset.pzpref; pzRuedaPintar(); return; }
+      if(b.dataset.pzpedir==="pal") return pzPedirOpciones(); if(b.dataset.pzpedir==="def") return pzPedirDefinicion(b.dataset.pzdm);
+      if(b.dataset.pzusar!=null) return pzUsarOpcion(+b.dataset.pzusar);
+      if(b.dataset.pzabrir!=null){ PZ.vista="rueda"; PZ.ed=+b.dataset.pzabrir; PZ.opc={k:pzHK(),modo:"pal",pref:"todas"}; pzTabla(); const ed=$("#pzRueda .pze-ia"); if(ed) ed.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+      if(b.dataset.pztipo!=null) pzHistPush(PZ.sel,+b.dataset.pztipo);
+      if(b.dataset.pzre!=null) pzHistPush(PZ.sel,+b.dataset.pzre); }, true);
+    v.addEventListener("focusin",e=>{ const t=e.target; if(t.closest&&t.closest(".pze")&&(t.dataset.pze||t.hasAttribute("data-pzdf"))) pzHistPush(PZ.sel,PZ.ed); if(t.dataset&&(t.dataset.pzp!=null||t.dataset.pzd!=null)) pzHistPush(PZ.sel,+(t.dataset.pzp??t.dataset.pzd)); });
+    v.addEventListener("input",e=>{ const t=e.target; if(!t.closest||!t.closest(".pze")) return; const it=PZ.R.roscos[PZ.sel][PZ.ed]; if(!it) return;
+      if(t.hasAttribute("data-pzdf")){ it.df=t.value; pzGuardarPronto(); return; }
+      if(t.dataset.pze==="p"){ const vis=$("#pzRueda .pze-vis"); if(vis) vis.innerHTML=pzPalabraVista(it); const Rg=pzRegla(it), el=$("#pzRegla"); if(el){ el.className="pze-ok "+(Rg.ok?"ok":"mal"); el.innerHTML=`${Rg.ok?"✓":"⚠️"} ${Rg.t}${Rg.fix?` <button type="button" class="btn small" data-pzset="${Rg.fix}">${Rg.fixT}</button>`:""}`; } }
+      if(t.dataset.pze==="d"){ const cu=pzCuenta(it.d), el=$("#pzCuenta"), P=pzProblemas(it,PZ.R.roscos[PZ.sel]).filter(x=>!/letra|vacía/.test(x)); if(el){ el.className="pze-cu "+cu.c; el.innerHTML=(cu.n?`${cu.n} palabras · ideal hasta ${cu.max} para ${PZ.R.ciclo==="pc"?"1.º":"2.º"} ciclo`:"")+(P.length?` · ⚠️ ${esc(P.join(" · "))}`:""); } }
+      const st=$("#pzRueda .pze-st"), P2=it.p||it.d?pzProblemas(it,PZ.R.roscos[PZ.sel]):["vacía"]; if(st){ st.className="pze-st "+(P2.length?"mal":"ok"); st.textContent=P2.length?"⚠️ Revisar":"✓ Lista"; } });
+    v.addEventListener("keydown",e=>{ if(e.target.id==="pzIndic"&&e.key==="Enter"){ e.preventDefault(); pzPedirOpciones(); } }); }; }
+function pz10Css(){ if($("#pz10Css")) return; const s=document.createElement("style"); s.id="pz10Css"; s.textContent=`
+#pzRueda .pze{display:grid;gap:10px}
+#pzRueda .pze-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#pzRueda .pze-st{font-weight:800;font-size:13px;padding:4px 12px;border-radius:99px}.pze-st.ok{background:rgba(46,158,87,.14);color:#2E9E57}.pze-st.mal{background:rgba(229,150,30,.16);color:#C77700}
+#pzRueda .pze-rg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#pzRueda .pze-rg button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);transition:border-color .15s,background .15s}
+#pzRueda .pze-rg button b{font-size:15px;color:var(--ink)}#pzRueda .pze-rg button small{font-size:11.5px;color:var(--muted);line-height:1.3}
+#pzRueda .pze-rg button.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--surface))}#pzRueda .pze-rg button.on b::before{content:"✓ ";color:var(--blue)}
+#pzRueda .pze-rg button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#pzRueda .pze-lb{display:grid;gap:4px;font-size:12.5px;font-weight:800;color:var(--muted)}
+#pzRueda .pze-p{font-size:20px!important;font-weight:800!important;letter-spacing:.06em;text-transform:uppercase}
+#pzRueda .pze-vis{display:flex;flex-wrap:wrap;gap:4px;min-height:34px}#pzRueda .pze-vis i{font-style:normal;display:grid;place-items:center;width:28px;height:34px;border-radius:8px;border:1.5px solid var(--line);font-weight:800;font-size:16px;color:var(--ink)}
+#pzRueda .pze-vis i.on{background:var(--blue);border-color:var(--blue);color:#fff}#pzRueda .pze-vis i.sp{border:0;width:10px}
+#pzRueda .pze-ok{font-size:13.5px;font-weight:700;padding:8px 12px;border-radius:12px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+#pzRueda .pze-ok.ok{background:rgba(46,158,87,.12);color:#2E9E57}#pzRueda .pze-ok.mal{background:rgba(229,150,30,.14);color:#B86E00}
+#pzRueda .pze-cu{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:-4px}#pzRueda .pze-cu.aviso{color:#B86E00}#pzRueda .pze-cu.mal{color:#D14343}#pzRueda .pze-cu.ok{color:#2E9E57}
+#pzRueda .pze-df summary{cursor:pointer;font-size:13px;font-weight:800}#pzRueda .pze-df textarea{width:100%;box-sizing:border-box;margin-top:6px}
+#pzRueda .pze-ia{display:grid;gap:8px;padding:12px;border-radius:14px;background:var(--solid);border:1.5px solid var(--line)}
+#pzRueda .pze-tabs,#pzRueda .pze-pref{display:flex;flex-wrap:wrap;gap:6px}
+#pzRueda .pze-tabs button,#pzRueda .pze-pref button{all:unset;cursor:pointer;font-size:13px;font-weight:800;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);color:var(--ink);background:var(--surface)}
+#pzRueda .pze-tabs button.on,#pzRueda .pze-pref button.on{border-color:var(--blue);background:var(--blue);color:#fff}
+#pzRueda .pze-tabs button:disabled,#pzRueda .pze-pref button:disabled{opacity:.5;cursor:default}
+#pzRueda .pze-tabs button:focus-visible,#pzRueda .pze-pref button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#pzRueda .pze-row{display:flex;gap:8px}#pzRueda .pze-row input{flex:1;min-width:0}
+#pzRueda .pze-opts{display:grid;gap:8px}
+#pzRueda .pze-op{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:var(--surface);border:1.5px solid var(--line)}#pzRueda .pze-op.mal{border-color:rgba(229,150,30,.6)}
+#pzRueda .pze-op-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#pzRueda .pze-op-t b{font-size:17px;letter-spacing:.04em}
+#pzRueda .pze-chip{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}#pzRueda .pze-chip.w{background:rgba(229,150,30,.16);color:#B86E00}
+#pzRueda .pze-op p{margin:0;font-size:13.5px;line-height:1.4}#pzRueda .pze-op .btn{justify-self:start}
+#pzRueda .pze-msg{font-size:13px;font-weight:700}#pzRueda .pze-n{font-size:12.5px;margin:0}
+#pzRueda .pze-imgt{font-size:12.5px;font-weight:800;color:var(--muted);margin-top:4px}
+#pzTabla .pz-t{display:grid;justify-items:center;line-height:1.1;padding:4px 6px;font-weight:800}#pzTabla .pz-t small{font-size:10.5px;font-weight:700;opacity:.8}#pzTabla .pz-t.cont{border-color:var(--orange);color:var(--orange)}
+#pzTabla .pz-reb{display:flex;flex-direction:column;gap:4px;align-items:center}
+#view-pasapalabra .pz-plant-auto input,#view-pasapalabra .pz-opts input[type=checkbox]{width:auto;flex:none;margin:0}
+#view-pasapalabra .pz-opts label{flex-wrap:wrap}#view-pasapalabra .pz-opts label small{flex-basis:100%;padding-left:24px;font-size:12px}
+@media(max-width:560px){#pzRueda .pze-rg{grid-template-columns:1fr}#pzRueda .pze-row{flex-direction:column}}
+`; document.head.appendChild(s); }
+
 </script>
 
 
