@@ -37921,7 +37921,7 @@ async function pzEmbPintar(){ const box=$("#pzEmbBox"); if(!box) return; box.inn
   if(PZ.R&&PZ.R.url&&!L.find(x=>x.id===PZ.R.id)) L.push(JSON.parse(JSON.stringify(PZ.R)));
   if(!L.length){ box.innerHTML=`<p class="muted">Cuando publiques roscos en la web, acá vas a ver cuántos chicos los juegan, cuántos docentes se interesan por el cuadernillo y cuántos lo compran.</p>`; return; }
   const dias=PZ.emb.dias, J=PZ.emb.datos&&PZ.emb.datos["d"+dias], ref=(typeof D!=="undefined"&&D&&D.dataEnd)||new Date(), desde=new Date(ref-dias*864e5), vis=(typeof visitas!=="undefined"&&visitas)?visitas:null;
-  const filas=L.map(R=>{ const t=R.titulo||R.tema||"Pasapalabra", slug="/plataformas/pasapalabra-"+mpSlug(R.titulo||R.tema), vistas=J?(J.vistas||[]).filter(([p])=>String(p).replace(/\/index\.html$/,"").replace(/\/$/,"")===slug).reduce((a,[,n])=>a+n,0):null;
+  const filas=L.map(R=>{ const t=R.titulo||R.tema||"Pasapalabra", slug="/plataformas/pasapalabra-"+mpSlug(R.titulo||R.tema), vistas=J?(J.vistas||[]).filter(([p])=>String(p).split(/[?#]/)[0].replace(/\/index\.html$/,"").replace(/\/$/,"").endsWith(slug)).reduce((a,[,n])=>a+n,0):null;
     const inicio=J?(J.inicio||{})[t]||0:null, fin=J?(J.fin||{})[t]||0:null, comp=J?(J.compra||{})[t]||0:null, m=pzEmbMat(R);
     const vi=m&&vis?(vis.items||[]).find(x=>(x.ks||[x.k]).includes(m.k)):null, tv=vi?vi["v"+dias]||0:null, tb=vi?vi["b"+dias]||0:null;
     const ventas=m&&typeof D!=="undefined"&&D?D.items.filter(i=>i.ok&&i.k===m.k&&i.d&&i.d>=desde).reduce((s,i)=>s+i.q,0):null;
