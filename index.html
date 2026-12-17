@@ -38584,6 +38584,111 @@ function pz15Css(){ if($("#pz15Css")) return; const s=document.createElement("st
 @media(max-width:700px){.pzx-o{grid-template-columns:1fr}.pzx-lb{grid-template-columns:1fr}.pzx-seg button small{display:none}}
 `; document.head.appendChild(s); }
 
+// =====================================================================
+// PASAPALABRA 16 · Editor de la portada del PDF (título, rosco, textos, imagen, logo, QR, colores)
+// =====================================================================
+const PZP_DEF={titulo:"PASAPALABRA",tFuente:"marca",tTam:230,tY:580,tColor:"",sub:"",subColor:"",subY:800,marco:true,fondo:true,adornos:true,colFondo:"",
+  rVer:true,rTam:820,rY:1720,rColor:"",cTexto:null,cTam:100,cColor:"",fecha:true,fechaTxt:null,img:true,iEsc:100,iX:0,iY:0,logo:true,lTam:340,lPos:"ai",qr:true,qTam:340,qPos:"ad",qTxt:"¡JUGALO ONLINE!"};
+const PZP_FUENTES={marca:PZ_FT,redonda:"Fredoka, \"Baloo 2\", sans-serif",escolar:"\"Baloo 2\", Nunito, sans-serif"};
+const PZP_ESTILOS=[["clasica","Clásica",{}],["imagen","Imagen protagonista",{rTam:720,rY:1780,iEsc:118}],["titulo","Título grande",{tTam:290,tY:640,rTam:760,rY:1800}],["sinrosco","Sin rosco",{rVer:false,iEsc:150,rY:1760}],["minima","Mínima",{fondo:false,adornos:false}]];
+function pzpCfg(R){ return Object.assign({},PZP_DEF,(R&&R.portadaCfg)||{}); }
+function pzpTitulo(g,txt,cx,y,size,col,maxW,fuente){ const F=PZP_FUENTES[fuente]||PZ_FT, peso=fuente==="marca"?"":"800 "; g.save(); g.font=`${peso}${size}px ${F}`; if(maxW){ while(g.measureText(txt).width>maxW&&size>50){ size-=6; g.font=`${peso}${size}px ${F}`; } } g.textAlign="center"; g.textBaseline="alphabetic"; g.lineJoin="round";
+  g.fillStyle=pzMezcla(col,-.45); g.fillText(txt,cx,y+size*.07); g.lineWidth=size*.16; g.strokeStyle="#fff"; g.strokeText(txt,cx,y); g.fillStyle=col; g.fillText(txt,cx,y); g.restore(); }
+pzPortada6=async function(R,ros,logo){ const [c,g]=pzPagina(), {W,H}=PZ_A4, [colT]=pzTema(R), K=pzpCfg(R), mot=pzMotivo(R), mono=PZ.mono, col=K.colFondo||colT, tc=K.tColor||col, rc=K.rColor||col, cc=K.cColor||col;
+  if(K.fondo) pzFondoPortada(g,mot,col,mono); else { g.fillStyle=mono?"#fff":pzMezcla(col,.9); g.fillRect(0,0,W,H); }
+  if(K.marco){ g.save(); if(!mono){ g.shadowColor="rgba(0,0,0,.18)"; g.shadowBlur=40; } g.fillStyle="#fff"; pzRR(g,190,200,W-380,H-470,90); g.fill(); g.restore(); if(mono){ g.lineWidth=7; g.strokeStyle="#222"; pzRR(g,190,200,W-380,H-470,90); g.stroke(); } }
+  if(K.adornos) pzAdornosPortada(g,mot,col,mono);
+  if(String(K.titulo||"").trim()) pzpTitulo(g,pzMay({},K.titulo),W/2,K.tY,K.tTam,mono?"#222":tc,W-640,K.tFuente);
+  if(String(K.sub||"").trim()){ g.save(); g.font=`800 70px ${PZ_FB}`; const t=pzMay({},K.sub), tw=Math.min(W-700,g.measureText(t).width+120), sc=mono?"#222":(K.subColor||col); g.fillStyle=sc; pzRR(g,W/2-tw/2,K.subY-70,tw,104,52); g.fill(); g.fillStyle="#fff"; g.textAlign="center"; g.fillText(t,W/2,K.subY+4,tw-80); g.restore(); }
+  const cx=W/2, cy=K.rY, Rr=K.rTam; let r=Rr*.13; if(K.rVer) r=pzRosco(g,cx,cy,Rr,ros,mono?"#222":rc); const inner=K.rVer?Rr-r*1.3:Rr*.98, centro=K.img?await pzCargaImg(PZ.port||(PZ.img&&PZ.img.centro)||""):null;
+  const titEf=String(K.cTexto!=null?K.cTexto:(R.tituloCentro||R.tema||R.titulo||"")).trim(), fecha=String(K.fechaTxt!=null?K.fechaTxt:(R.fecha||"")).trim(), cs=K.cTam/100; let y=cy-inner*.62; g.textAlign="center"; g.fillStyle=mono?"#222":cc;
+  if(K.fecha&&fecha){ g.font=`${Math.round(inner*.13*cs)}px ${PZ_FT}`; g.fillText(pzMay({},fecha),cx,y); y+=inner*.2*cs; }
+  if(titEf){ g.font=`${Math.round(inner*.15*cs)}px ${PZ_FT}`; pzWrap(g,pzMay({},titEf),inner*1.55).slice(0,3).forEach(l=>{ g.fillText(l,cx,y); y+=inner*.17*cs; }); } g.textAlign="left";
+  if(centro){ const top=y-inner*.05, bw=inner*1.24, bh=cy+inner*.86-top, s=K.iEsc/100, w=bw*s, h=bh*s, x0=cx-w/2+K.iX, y0=(s>1?top:top+bh/2-h/2)+K.iY; pzContain(g,centro,x0,y0,w,h); }
+  else if(K.img){ const s=inner*.5, sA=s*1.25*K.iEsc/100; pzAdorno(g,mot,mot==="patria"?0:1,cx+K.iX,cy+inner*.42+Math.max(0,sA-s*1.25)*.5+K.iY,sA,col,mono); }
+  if(logo&&K.logo){ const h=K.lTam, w=logo.width*h/logo.height, P={ai:[290,H-270-h-110],ad:[W-290-w,H-270-h-110],ri:[260,250],rd:[W-260-w,250]}[K.lPos]||[290,H-380-h]; g.drawImage(logo,P[0],P[1],w,h); }
+  if(K.qr&&R.qr!==false){ try{ const S=K.qTam, x=K.qPos==="ai"?190+130:W-190-130-S, yq=3060-S; g.fillStyle=mono?"#222":col; g.font=`${Math.round(54*S/340)}px ${PZ_FT}`; g.textAlign="center"; if(K.qTxt) g.fillText(pzMay({},K.qTxt),x+S/2,yq-36);
+      g.save(); if(!mono){ g.shadowColor="rgba(0,0,0,.16)"; g.shadowBlur=24; } g.fillStyle="#fff"; pzRR(g,x-22,yq-14,S+44,S+44,34); g.fill(); g.restore(); g.lineWidth=6; g.strokeStyle=mono?"#222":col; pzRR(g,x-22,yq-14,S+44,S+44,34); g.stroke();
+      await pzQRDibujar(g,pzUrlJuego(R),x,yq+8,S,mono?"#111":"#12233F"); g.font=`700 ${Math.round(34*S/340)}px ${PZ_FB}`; g.fillStyle=PZ_C.gris; g.fillText("Escaneá con el celular",x+S/2,yq+S+84); g.textAlign="left"; }
+    catch(e){ console.warn("QR",e); g.textAlign="left"; } }
+  return Object.assign([c,g,1],{lab:"Portada"}); };
+
+// ---------- editor ----------
+PZ.pe=null;
+async function pzpAbrir(){ const R=PZ.R, RS=pzRoscosListos(R); if(!RS.length) return pzMsg("Primero completá el rosco: la portada usa sus letras.","pzMsg2"); pz16Css(); await pzFuentes(); const logo=await pzLogoImg(), [col]=pzTema(R);
+  const guardada=R.portadaCfg?JSON.parse(JSON.stringify(R.portadaCfg)):null; PZ.pe={K:pzpCfg(R),logo,RS,guardada,deshacer:[]};
+  const K=PZ.pe.K, tit=String(R.tituloCentro||R.tema||R.titulo||""), fe=String(R.fecha||"");
+  const rng=(k,lab,min,max,step,suf)=>`<label class="pzp-r"><span>${lab}<output data-pzpo="${k}">${K[k]}${suf||""}</output></span><input type="range" data-pzp="${k}" min="${min}" max="${max}" step="${step||1}" value="${K[k]}" data-suf="${suf||""}"></label>`;
+  const chk=(k,lab)=>`<label class="pzp-c"><input type="checkbox" data-pzp="${k}" ${K[k]?"checked":""}> ${lab}</label>`;
+  const colr=(k,lab)=>`<label class="pzp-col"><span>${lab}</span><input type="color" data-pzp="${k}" value="${K[k]||col}"><button type="button" class="pzp-auto" data-pzpauto="${k}" title="Volver al color del tema">auto</button></label>`;
+  const sel=(k,lab,ops)=>`<label class="pzp-s"><span>${lab}</span><select data-pzp="${k}">${ops.map(([v,t])=>`<option value="${v}" ${String(K[k])===v?"selected":""}>${t}</option>`).join("")}</select></label>`;
+  const txt=(k,lab,val,ph,max)=>`<label class="pzp-t"><span>${lab}</span><input type="text" data-pzp="${k}" value="${esc(val)}" placeholder="${esc(ph||"")}" maxlength="${max||60}"></label>`;
+  const grupo=(t,abierto,html)=>`<details class="pzp-g" ${abierto?"open":""}><summary>${t}</summary><div class="pzp-gb">${html}</div></details>`;
+  const ov=document.createElement("div"); ov.className="pzp"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","Diseñar la portada del PDF");
+  ov.innerHTML=`<div class="pzp-top"><b>🎨 Portada del PDF</b><span class="muted">Los cambios se ven al instante. Se usan en el PDF, el blanco y negro, la muestra y el kit de venta.</span><div class="pzp-ta"><button type="button" class="btn small" id="pzpUndo" disabled>↶ Deshacer</button><button type="button" class="btn small" id="pzpReset">Restablecer</button><button type="button" class="btn small" id="pzpPng">⬇ PNG</button><button type="button" class="btn small" id="pzpX">Cancelar</button><button type="button" class="btn small primary" id="pzpOk">Guardar portada</button></div></div>
+    <div class="pzp-body"><aside class="pzp-side">
+      <div class="pzp-est"><span>Estilos rápidos</span><div>${PZP_ESTILOS.map(([k,t])=>`<button type="button" data-pzpest="${k}">${t}</button>`).join("")}</div></div>
+      ${grupo("Título",true,txt("titulo","Texto",K.titulo,"PASAPALABRA",24)+sel("tFuente","Letra",[["marca","De la marca (Luckiest Guy)"],["redonda","Redondeada (Fredoka)"],["escolar","Escolar (Baloo)"]])+rng("tTam","Tamaño",120,320,2)+rng("tY","Altura",420,900,5)+colr("tColor","Color"))}
+      ${grupo("Banda debajo del título",false,txt("sub","Texto (vacío = sin banda)",K.sub,"Ej.: CUADERNILLO · 2.º CICLO",40)+rng("subY","Altura",620,1100,5)+colr("subColor","Color de la banda"))}
+      ${grupo("Rosco",false,chk("rVer","Mostrar el rosco de letras")+rng("rTam","Tamaño",520,980,5)+rng("rY","Altura",1300,2200,5)+colr("rColor","Color de las letras"))}
+      ${grupo("Texto del centro y fecha",false,txt("cTexto","Texto del centro",K.cTexto!=null?K.cTexto:tit,"Día de la Independencia",80)+chk("fecha","Mostrar la fecha")+txt("fechaTxt","Fecha",K.fechaTxt!=null?K.fechaTxt:fe,"9 de julio",30)+rng("cTam","Tamaño",60,160,2,"%")+colr("cColor","Color"))}
+      ${grupo("Imagen del centro",false,chk("img","Mostrar la imagen")+rng("iEsc","Tamaño",40,220,2,"%")+rng("iX","Mover a los costados",-700,700,5)+rng("iY","Mover arriba o abajo",-700,700,5)+`<button type="button" class="btn small" id="pzpImg">🖼️ Cambiar la imagen</button>`)}
+      ${grupo("Logo",false,chk("logo","Mostrar el logo de Cofre Didáctico")+rng("lTam","Tamaño",180,520,5)+sel("lPos","Lugar",[["ai","Abajo a la izquierda"],["ad","Abajo a la derecha"],["ri","Arriba a la izquierda"],["rd","Arriba a la derecha"]]))}
+      ${grupo("QR para jugar online",false,chk("qr","Mostrar el QR")+rng("qTam","Tamaño",240,460,5)+sel("qPos","Lugar",[["ad","Abajo a la derecha"],["ai","Abajo a la izquierda"]])+txt("qTxt","Texto arriba del QR",K.qTxt,"¡JUGALO ONLINE!",28))}
+      ${grupo("Fondo y colores",false,chk("fondo","Fondo con los dibujos del tema")+chk("adornos","Adornos alrededor")+chk("marco","Tarjeta blanca")+colr("colFondo","Color principal"))}
+    </aside><div class="pzp-prev"><div class="pzp-hoja"><canvas id="pzpCv" width="992" height="1403" aria-label="Vista previa de la portada"></canvas><span class="pzp-car" id="pzpCar" hidden>Actualizando…</span></div></div></div>`;
+  document.body.appendChild(ov); document.body.style.overflow="hidden";
+  const leerVal=el=>el.type==="checkbox"?el.checked:el.type==="range"?+el.value:el.value;
+  const guardarHist=()=>{ PZ.pe.deshacer.push(JSON.stringify(PZ.pe.K)); if(PZ.pe.deshacer.length>60) PZ.pe.deshacer.shift(); $("#pzpUndo").disabled=false; };
+  const sincronizar=()=>{ ov.querySelectorAll("[data-pzp]").forEach(el=>{ const k=el.dataset.pzp, v=PZ.pe.K[k]; if(el.type==="checkbox") el.checked=!!v; else if(el.type==="color") el.value=v||pzTema(R)[0]; else if(el.type==="text") el.value=v!=null?v:(k==="cTexto"?tit:k==="fechaTxt"?fe:""); else el.value=v; }); ov.querySelectorAll("[data-pzpo]").forEach(o=>{ const inp=ov.querySelector(`input[data-pzp="${o.dataset.pzpo}"]`); o.textContent=PZ.pe.K[o.dataset.pzpo]+(inp?inp.dataset.suf:""); }); };
+  let ultimoHist=0; ov.addEventListener("input",e=>{ const el=e.target.closest("[data-pzp]"); if(!el) return; if(Date.now()-ultimoHist>700) guardarHist(); ultimoHist=Date.now(); PZ.pe.K[el.dataset.pzp]=leerVal(el); const o=ov.querySelector(`[data-pzpo="${el.dataset.pzp}"]`); if(o) o.textContent=el.value+(el.dataset.suf||""); pzpDibujar(); });
+  ov.addEventListener("change",e=>{ const el=e.target.closest("select[data-pzp],input[type=checkbox][data-pzp]"); if(!el) return; guardarHist(); PZ.pe.K[el.dataset.pzp]=leerVal(el); pzpDibujar(); });
+  ov.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
+    if(b.dataset.pzpauto){ guardarHist(); PZ.pe.K[b.dataset.pzpauto]=""; sincronizar(); pzpDibujar(); return; }
+    if(b.dataset.pzpest){ guardarHist(); const E=PZP_ESTILOS.find(x=>x[0]===b.dataset.pzpest); const keep={titulo:PZ.pe.K.titulo,sub:PZ.pe.K.sub,cTexto:PZ.pe.K.cTexto,fechaTxt:PZ.pe.K.fechaTxt,qTxt:PZ.pe.K.qTxt,tColor:PZ.pe.K.tColor,colFondo:PZ.pe.K.colFondo}; PZ.pe.K=Object.assign({},PZP_DEF,keep,E[2]); sincronizar(); pzpDibujar(); return; }
+    if(b.id==="pzpUndo"){ const s=PZ.pe.deshacer.pop(); if(s){ PZ.pe.K=JSON.parse(s); sincronizar(); pzpDibujar(); } b.disabled=!PZ.pe.deshacer.length; return; }
+    if(b.id==="pzpReset"){ guardarHist(); PZ.pe.K=Object.assign({},PZP_DEF); sincronizar(); pzpDibujar(); return; }
+    if(b.id==="pzpImg"){ const f=$("#pzPortF"); if(f){ const al=()=>{ setTimeout(pzpDibujar,900); setTimeout(pzpDibujar,2200); }; f.addEventListener("change",al,{once:true}); f.click(); } return; }
+    if(b.id==="pzpPng"){ const c=await pzpRender(); await saveFile(`Portada - ${(R.tema||R.titulo||"Pasapalabra").replace(/[\\/:*?"<>|]+/g," ")}.png`,await new Promise(ok=>c.toBlob(ok,"image/png")),"image/png"); return; }
+    if(b.id==="pzpX") return pzpCerrar(false); if(b.id==="pzpOk") return pzpCerrar(true); });
+  const esc_=e=>{ if(e.key==="Escape"&&PZ.pe) pzpCerrar(false); if((e.ctrlKey||e.metaKey)&&e.key==="z"&&PZ.pe){ e.preventDefault(); $("#pzpUndo").click(); } }; document.addEventListener("keydown",esc_); PZ.pe.esc=esc_;
+  pzpDibujar(); setTimeout(()=>{ const t=ov.querySelector('[data-pzp="titulo"]'); if(t) t.focus(); },60); }
+async function pzpRender(){ const R=PZ.R, prev=R.portadaCfg; R.portadaCfg=PZ.pe.K; try{ const p=await pzPortada6(R,PZ.pe.RS[0],PZ.pe.logo); return p[0]; } finally{ R.portadaCfg=prev; } }
+let pzpT=null, pzpN=0; function pzpDibujar(){ clearTimeout(pzpT); const car=$("#pzpCar"); if(car) car.hidden=false; pzpT=setTimeout(async()=>{ const n=++pzpN; try{ const c=await pzpRender(); if(n!==pzpN) return; const cv=$("#pzpCv"); if(!cv) return; const g=cv.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(c,0,0,cv.width,cv.height); } catch(e){ console.warn(e); } finally{ if(n===pzpN&&car) car.hidden=true; } },140); }
+async function pzpCerrar(guardar){ const R=PZ.R, ov=document.querySelector(".pzp"); if(guardar){ const K={}; Object.keys(PZP_DEF).forEach(k=>{ if(JSON.stringify(PZ.pe.K[k])!==JSON.stringify(PZP_DEF[k])) K[k]=PZ.pe.K[k]; }); const tit=String(R.tituloCentro||R.tema||R.titulo||""), fe=String(R.fecha||""); if(K.cTexto===tit) delete K.cTexto; if(K.fechaTxt===fe) delete K.fechaTxt;
+    R.portadaCfg=Object.keys(K).length?K:null; await pzGuardar(true); try{ pzVista(); }catch{} pzMsg("✅ Portada guardada. Se usa en el PDF, el blanco y negro, la muestra y el kit.","pzMsg2"); }
+  else if(PZ.pe&&JSON.stringify(PZ.pe.K)!==JSON.stringify(pzpCfg(R))&&!await pcConfirm("Tenés cambios sin guardar en la portada. ¿Salir igual?",{titulo:"Salir sin guardar",ok:"Salir sin guardar",cancel:"Seguir editando"})) return;
+  if(PZ.pe&&PZ.pe.esc) document.removeEventListener("keydown",PZ.pe.esc); PZ.pe=null; if(ov) ov.remove(); document.body.style.overflow=""; const b=$("#pzpAbrir"); if(b) b.focus(); }
+
+{ const _i=pzInit; pzInit=async function(){ const nuevo=!$("#pzpAbrir"); await _i(); if(!nuevo) return; const f=$("#pzFmt"); if(!f) return;
+    f.insertAdjacentHTML("beforebegin",`<div class="pzx pzp-card"><div class="pzp-cardt"><b>🎨 Portada del PDF</b><small>Cambiá el título, el tamaño del rosco y de la imagen, los textos, los colores, el logo y el QR.</small></div><button type="button" class="btn primary" id="pzpAbrir">Diseñar la portada</button></div>`);
+    const port=$("#pzPort"); if(port&&!port.querySelector(".pzp-ir")) port.insertAdjacentHTML("beforeend",`<button type="button" class="btn small pzp-ir" data-pzpabrir>🎨 Diseñar la portada del PDF</button>`);
+    $("#view-pasapalabra").addEventListener("click",e=>{ if(e.target.closest("#pzpAbrir,[data-pzpabrir]")) pzpAbrir(); }); }; }
+function pz16Css(){ if($("#pz16Css")) return; const s=document.createElement("style"); s.id="pz16Css"; s.textContent=`
+.pzp-card{grid-template-columns:1fr auto;align-items:center}.pzp-cardt{display:grid;gap:2px}.pzp-cardt small{color:var(--muted);font-size:12.5px}
+.pzp-ir{margin-top:8px}
+.pzp{position:fixed;inset:0;z-index:9998;background:var(--bg,#0e1626);display:grid;grid-template-rows:auto 1fr}
+.pzp-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.pzp-top>b{font-size:16px}.pzp-top .muted{font-size:12.5px;margin-right:auto}.pzp-ta{display:flex;gap:6px;flex-wrap:wrap}
+.pzp-body{display:grid;grid-template-columns:360px 1fr;min-height:0}
+.pzp-side{overflow:auto;padding:12px;border-right:1px solid var(--line);display:grid;gap:8px;align-content:start}
+.pzp-est{display:grid;gap:6px;padding:4px 2px 8px}.pzp-est>span{font-size:12px;font-weight:800;color:var(--muted)}.pzp-est>div{display:flex;flex-wrap:wrap;gap:6px}
+.pzp-est button{all:unset;cursor:pointer;font-size:12.5px;font-weight:800;padding:6px 11px;border-radius:99px;border:1.5px solid var(--line)}.pzp-est button:hover{border-color:var(--blue)}.pzp-est button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pzp-g{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.pzp-g summary{cursor:pointer;padding:10px 12px;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between}.pzp-g summary::-webkit-details-marker{display:none}.pzp-g summary::after{content:"▾";color:var(--muted)}.pzp-g[open] summary::after{content:"▴"}
+.pzp-gb{display:grid;gap:10px;padding:0 12px 12px}
+.pzp-r,.pzp-t,.pzp-s{display:grid;gap:4px;font-size:12.5px;font-weight:700}.pzp-r span{display:flex;justify-content:space-between}.pzp-r output{color:var(--muted);font-weight:800}
+.pzp-r input{width:100%;accent-color:var(--blue)}.pzp-t input,.pzp-s select{width:100%;box-sizing:border-box}
+.pzp-c{display:flex;gap:8px;align-items:center;font-size:13px}.pzp-c input{width:auto;flex:none}
+.pzp-col{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;font-size:12.5px;font-weight:700}.pzp-col input{width:44px;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.pzp-auto{all:unset;cursor:pointer;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}
+.pzp-prev{display:grid;place-items:center;padding:18px;min-height:0;overflow:auto;background:repeating-conic-gradient(rgba(255,255,255,.03) 0 25%,transparent 0 50%) 0 0/24px 24px}
+.pzp-hoja{position:relative;height:min(calc(100vh - 110px),1403px);aspect-ratio:2480/3508;box-shadow:0 20px 50px rgba(0,0,0,.5);border-radius:4px;overflow:hidden;background:#fff}
+.pzp-hoja canvas{width:100%;height:100%;display:block}
+.pzp-car{position:absolute;top:10px;right:10px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff}
+@media(max-width:860px){.pzp-body{grid-template-columns:1fr;grid-template-rows:auto 1fr}.pzp-side{order:2;border-right:0;border-top:1px solid var(--line)}.pzp-prev{order:1;padding:10px}.pzp-hoja{height:46vh}.pzp-top .muted{display:none}}
+`; document.head.appendChild(s); }
+
 </script>
 
 
