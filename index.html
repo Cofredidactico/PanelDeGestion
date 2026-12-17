@@ -32703,7 +32703,10 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
     AR1: { nombre: "Elena 🇦🇷", desc: "argentina · maestra cálida", genero: "f", ar: 1, az: { v: "es-AR-ElenaNeural", r: 0, p: 2 } },
     AR2: { nombre: "Elena 🇦🇷", desc: "argentina · cuentacuentos pausada", genero: "f", ar: 1, az: { v: "es-AR-ElenaNeural", r: -10, p: -3 } },
     AR3: { nombre: "Tomás 🇦🇷", desc: "argentino · narrador cercano", genero: "m", ar: 1, az: { v: "es-AR-TomasNeural", r: 0, p: 0 } },
-    AR4: { nombre: "Tomás 🇦🇷", desc: "argentino · épico y pausado", genero: "m", ar: 1, az: { v: "es-AR-TomasNeural", r: -12, p: -6 } }
+    AR4: { nombre: "Tomás 🇦🇷", desc: "argentino · épico y pausado", genero: "m", ar: 1, az: { v: "es-AR-TomasNeural", r: -12, p: -6 } },
+    LOC1: { nombre: "Tomás 🇦🇷 locutor", desc: "argentino · publicidad alegre y con energía", genero: "m", ar: 1, loc: 1, az: { v: "es-AR-TomasNeural", r: 8, p: 6 } },
+    LOC2: { nombre: "Elena 🇦🇷 locutora", desc: "argentina · publicidad alegre y cálida", genero: "f", ar: 1, loc: 1, az: { v: "es-AR-ElenaNeural", r: 7, p: 8 } },
+    LOC3: { nombre: "Jorge · locutor emocionado", desc: "acento latino neutro · muy entusiasta", genero: "m", ar: 1, loc: 1, az: { v: "es-MX-JorgeNeural", r: 2, p: 3, st: "excited", lang: "es-MX" } }
   };
   const PIP = { ort: null };
   function cargarScript(src) { return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error("No se pudo cargar " + src)); document.head.appendChild(s); }); }
@@ -32731,8 +32734,8 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
   function azCfg() { try { const c = JSON.parse(localStorage.getItem(AZ_KEY) || "null"); return c && c.k && c.r ? c : null; } catch (e) { return null; } }
   function azXml(t) { return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c])); }
   async function azPedir(V, texto, vel, cfg) { cfg = cfg || azCfg(); if (!cfg) { vocesAR.abrir(V.nombre); throw new Error("Activá las voces argentinas para usar a " + V.nombre + "."); }
-    const rate = Math.round(((vel || 1) * (1 + (V.az.r || 0) / 100) - 1) * 100), key = V.az.v + "|" + rate + "|" + V.az.p + "|" + texto; if (AZ_CACHE.has(key)) return AZ_CACHE.get(key);
-    const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="es-AR"><voice name="${V.az.v}"><prosody rate="${rate >= 0 ? "+" : ""}${rate}%" pitch="${V.az.p >= 0 ? "+" : ""}${V.az.p}%">${azXml(texto)}</prosody></voice></speak>`;
+    const rate = Math.round(((vel || 1) * (1 + (V.az.r || 0) / 100) - 1) * 100), key = V.az.v + "|" + rate + "|" + V.az.p + "|" + (V.az.st || "") + "|" + texto; if (AZ_CACHE.has(key)) return AZ_CACHE.get(key);
+    const pros = `<prosody rate="${rate >= 0 ? "+" : ""}${rate}%" pitch="${V.az.p >= 0 ? "+" : ""}${V.az.p}%">${azXml(texto)}</prosody>`, ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="${V.az.lang || "es-AR"}"><voice name="${V.az.v}">${V.az.st ? `<mstts:express-as style="${V.az.st}" styledegree="1.6">${pros}</mstts:express-as>` : pros}</voice></speak>`;
     let r; try { r = await fetch(`https://${cfg.r}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: "POST", headers: { "Ocp-Apim-Subscription-Key": cfg.k, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "riff-44100hz-16bit-mono-pcm" }, body: ssml }); }
     catch (e) { throw new Error("No se pudo conectar con Microsoft Azure. Revisá la conexión a internet y la región elegida."); }
     if (r.status === 401 || r.status === 403) throw new Error("Microsoft Azure no aceptó la clave. Revisá que la clave y la región sean las del mismo recurso de voz.");
@@ -39225,9 +39228,21 @@ pzReelVoces=async function(o,R,ac,prog){ if(!o.voz||!window.voces||!voces.sintet
 { const _e=pzReelEditor; pzReelEditor=function(){ _e(); const fs=document.querySelector("#pzR fieldset"); if(!fs||fs.querySelector("[data-pzro2]")) return; const o=pzReelOpts();
     fs.innerHTML=`<legend>Escenas (en este orden)</legend>`+PZ_REEL_ESC.map(([k,t])=>`<label><input type="checkbox" ${["rosco","papel","juego"].includes(k)?`data-pzro="${k}"`:`data-pzro2="${k}"`} ${o[k]?"checked":""}> ${t}</label>`).join(""); }; }
 { const _a=pzReelAssets; pzReelAssets=async function(){ try{ if(!document.getElementById("pzCurF")){ const l=document.createElement("link"); l.id="pzCurF"; l.rel="stylesheet"; l.href="https://fonts.googleapis.com/css2?family=Playwrite+AR:wght@400&display=swap"; document.head.appendChild(l); } await Promise.race([document.fonts.load("400 60px 'Playwrite AR'"),new Promise(r=>setTimeout(r,2500))]); }catch{} return _a.apply(this,arguments); }; }
+// ----- locutor de venta -----
+function pzReelVenta(o,R){ const tema=R.tituloCentro||R.tema||R.titulo||"", n=(pzRoscosListos(R)[0]||[]).length||27, h=String(o.gancho||"").replace("{fecha}",R.fecha||tema).trim();
+  return {hook:/[!?¡¿]/.test(h)?h:`¡${h}!`,rosco:`¡Llegó el Pasapalabra de ${tema}! ¡${n} letras para descubrir!`,como:"¡Es súper fácil! Leés la definición, respondés… ¡y completás el rosco antes de que se acabe el tiempo!",letras:"¡Y vos elegís la letra: mayúscula, minúscula o cursiva!",modos:"Escribiendo, eligiendo, armando la palabra… ¡o con la seño marcando en el pizarrón!",ayudas:"¡Con pistas, una voz que lee y tres niveles, para que nadie se quede afuera!",aula:"¡Se juega por equipos o con todo el grado a la vez!",jugada:"¡Y cada acierto se festeja!",vs:"¡Y por equipos!",papel:"¡Y además viene en papel, con una versión para cada estudiante!",juego:"¡Con el QR del cuadernillo, se juega en el celu!",repe:"¿Cuántas vas a adivinar?",cta:`¡No te quedes sin el tuyo! ¡${String(o.cta||"Conseguilo ya").replace(/[¡!]/g,"")} en cofre didáctico punto com punto ar!`}; }
+{ const _l=pzReelLineas; pzReelLineas=function(o,R){ return o&&o.venta!==false&&o.voz?pzReelVenta(o,R):_l(o,R); }; }
+{ const _o=pzReelOpts; pzReelOpts=function(){ const o=_o(), R=PZ.R, el=document.querySelector('#pzR [data-pzro2="venta"]'); o.venta=el?el.checked:!(R&&R.reelx&&R.reelx.venta===false); if(R&&R.reelx) R.reelx.venta=o.venta; return o; }; }
+{ const _e=pzReelEditor; pzReelEditor=function(){ _e(); const s=$("#pzRvoz"); if(!s||s.dataset.loc) return; s.dataset.loc=1; const N=(window.voces&&voces.NEURO)||{}, o=pzReelOpts(), cur=o.voz?o.vozK:"", E=Object.entries(N), op=([k,v])=>`<option value="${k}" ${k===cur?"selected":""}>${esc(v.nombre)}${v.desc?" · "+esc(v.desc):""}</option>`;
+    s.innerHTML=`<option value="">Sin voz</option><optgroup label="🎙️ Locutor de venta">${E.filter(([,v])=>v.loc).map(op).join("")}</optgroup><optgroup label="🇦🇷 Argentinas">${E.filter(([,v])=>v.ar&&!v.loc).map(op).join("")}</optgroup><optgroup label="Neutras">${E.filter(([,v])=>!v.ar&&!v.loc).map(op).join("")}</optgroup>`;
+    const lab=s.closest("label"); if(lab){ (lab.closest(".rle-2")||lab).insertAdjacentHTML("afterend",`<div class="rle-loc"><label><input type="checkbox" data-pzro2="venta" ${o.venta?"checked":""}> Guion de venta, alegre y con entusiasmo</label><button type="button" class="btn small" id="pzRvozP">▶ Escuchar</button></div>`);
+      $("#pzRvozP").onclick=async()=>{ const b=$("#pzRvozP"), k=s.value; if(!k) return pzKitMsg("Elegí primero una voz en «Narración»."); if(!window.voces||!voces.sintetizar) return pzKitMsg("Las voces se escuchan en el panel dentro de Claude."); b.disabled=true; b.textContent="⏳";
+        try{ const oo=Object.assign({},pzReelOpts(),{voz:true,vozK:k}), L=pzReelLineas(oo,PZ.R), r=await voces.sintetizar(k,L.rosco+" "+L.cta,{vel:1.05}), ac=new (window.AudioContext||window.webkitAudioContext)(), bf=ac.createBuffer(1,r.pcm.length,r.sr); bf.copyToChannel(r.pcm instanceof Float32Array?r.pcm:Float32Array.from(r.pcm),0); const sn=ac.createBufferSource(); sn.buffer=bf; sn.connect(ac.destination); sn.start(); sn.onended=()=>{ try{ ac.close(); }catch{} }; }
+        catch(e){ pzKitMsg("⚠️ "+esc(sampleErr&&sampleErr(e)||e.message)); } finally{ b.disabled=false; b.textContent="▶ Escuchar"; } }; }
+    if(!$("#pzRlocCss")){ const st=document.createElement("style"); st.id="pzRlocCss"; st.textContent=".rle-loc{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--accent,#3E8FD0) 10%,transparent)}.rle-loc label{display:flex!important;flex-direction:row!important;gap:8px;align-items:center;font-size:14px;font-weight:700;margin:0}.rle-loc input{width:auto!important}"; document.head.appendChild(st); } }; }
 
 // ===== voz que lee las definiciones: elegir, escuchar y grabar =====
-function pzVozLista(){ const N=(window.voces&&voces.NEURO)||{}, ar=!!(window.vocesAR&&vocesAR.activas&&vocesAR.activas()); return Object.entries(N).map(([k,v])=>({k,n:v.nombre,d:v.desc||"",ar:!!v.ar,g:v.genero,ok:!v.ar||ar})); }
+function pzVozLista(){ const N=(window.voces&&voces.NEURO)||{}, ar=!!(window.vocesAR&&vocesAR.activas&&vocesAR.activas()); return Object.entries(N).filter(([,v])=>!v.loc).map(([k,v])=>({k,n:v.nombre,d:v.desc||"",ar:!!v.ar,g:v.genero,ok:!v.ar||ar})); }
 let pzVozSrc=null;
 async function pzVozProbar(k,b){ if(!window.voces||!voces.sintetizar) return pzMsg("Las voces se escuchan en el panel dentro de Claude.","pzMsgVz"); const RS=pzRoscosListos(PZ.R), it=(RS[0]||[])[0], t=it?(it.tipo==="contiene"?"Contiene la ":"Empieza con la ")+it.l+". "+it.d:"¡Hola, chicos! Empieza con la A.";
   if(pzVozSrc){ try{ pzVozSrc.stop(); }catch{} pzVozSrc=null; } const tx=b.textContent; b.disabled=true; b.textContent="⏳";
@@ -39268,7 +39283,7 @@ function pzVozCss(){ if($("#pzVzCss")) return; const s=document.createElement("s
     pzVozPintar(); }; }
 { const _p=pzPintar; pzPintar=function(){ _p(); try{ pzVozPintar(); }catch{} }; }
 { const _c=pzVozCargar; pzVozCargar=async function(){ await _c.apply(this,arguments); try{ pzVozPintar(); }catch{} }; }
-{ const _s=pzVozSel; pzVozSel=function(){ _s(); try{ pzVozElegida(); pzVozPintar(); }catch{} }; }
+{ const _s=pzVozSel; pzVozSel=function(){ _s(); try{ const N=(window.voces&&voces.NEURO)||{}; [...($("#pzVoz")||{options:[]}).options].forEach(o=>{ if(N[o.value]&&N[o.value].loc) o.remove(); }); pzVozElegida(); pzVozPintar(); }catch{} }; }
 
 </script>
 
