@@ -38585,83 +38585,161 @@ function pz15Css(){ if($("#pz15Css")) return; const s=document.createElement("st
 `; document.head.appendChild(s); }
 
 // =====================================================================
-// PASAPALABRA 16 · Editor de la portada del PDF (título, rosco, textos, imagen, logo, QR, colores)
+// PASAPALABRA 16 · Editor de la portada del PDF: marcos propios con zona blanca, elementos que se
+// arrastran y se agrandan, distribución automática, título, rosco, textos, imagen, logo, QR y colores
 // =====================================================================
-const PZP_DEF={titulo:"PASAPALABRA",tFuente:"marca",tTam:230,tY:580,tColor:"",sub:"",subColor:"",subY:800,marco:true,fondo:true,adornos:true,colFondo:"",
-  rVer:true,rTam:820,rY:1720,rColor:"",cTexto:null,cTam:100,cColor:"",fecha:true,fechaTxt:null,img:true,iEsc:100,iX:0,iY:0,logo:true,lTam:340,lPos:"ai",qr:true,qTam:340,qPos:"ad",qTxt:"¡JUGALO ONLINE!"};
+const PZP_DEF={frame:"",zona:null,titulo:"PASAPALABRA",tFuente:"marca",tTam:230,tX:1240,tY:580,tColor:"",sub:"",subColor:"",subTam:70,subX:1240,subY:800,marco:true,fondo:true,adornos:true,colFondo:"",
+  rVer:true,rTam:820,rX:1240,rY:1720,rColor:"",cTexto:null,cTam:100,cColor:"",cX:0,cY:0,fecha:true,fechaTxt:null,img:true,iEsc:100,iX:0,iY:0,logo:true,lTam:340,lPos:"ai",lX:null,lY:null,qr:true,qTam:340,qPos:"ad",qX:null,qY:null,qTxt:"¡JUGALO ONLINE!"};
 const PZP_FUENTES={marca:PZ_FT,redonda:"Fredoka, \"Baloo 2\", sans-serif",escolar:"\"Baloo 2\", Nunito, sans-serif"};
 const PZP_ESTILOS=[["clasica","Clásica",{}],["imagen","Imagen protagonista",{rTam:720,rY:1780,iEsc:118}],["titulo","Título grande",{tTam:290,tY:640,rTam:760,rY:1800}],["sinrosco","Sin rosco",{rVer:false,iEsc:150,rY:1760}],["minima","Mínima",{fondo:false,adornos:false}]];
+const PZP_NOM={titulo:"Título",banda:"Banda",rosco:"Rosco",centro:"Texto del centro",imagen:"Imagen",logo:"Logo",qr:"QR"};
+PZ._fimg={};
 function pzpCfg(R){ return Object.assign({},PZP_DEF,(R&&R.portadaCfg)||{}); }
+const PZP_BASE=[{id:"cofre1",n:"Cofre Didáctico · naranja y celeste",url:"marcos/marco-cofre-1.jpg",z:{x:180,y:330,w:2120,h:2860},base:1}];
+async function pzpMarcos(){ let L=[]; try{ L=(await mpxGet("pzmarcos"))||[]; }catch{} return PZP_BASE.concat(L); }
+async function pzpMarcoImg(id){ if(!id) return null; if(PZ._fimg[id]) return PZ._fimg[id]; const b=PZP_BASE.find(x=>x.id===id); try{ const u=b?b.url:await mpxGet("pzmarco:"+id); if(!u) return null; const im=await pzCargaImg(u); PZ._fimg[id]=im; return im; }catch{ return null; } }
+function pzpZona(K,M){ if(K.zona) return K.zona; const m=(M||[]).find(x=>x.id===K.frame); if(m&&m.z) return m.z; return {x:190,y:200,w:PZ_A4.W-380,h:PZ_A4.H-470}; }
 function pzpTitulo(g,txt,cx,y,size,col,maxW,fuente){ const F=PZP_FUENTES[fuente]||PZ_FT, peso=fuente==="marca"?"":"800 "; g.save(); g.font=`${peso}${size}px ${F}`; if(maxW){ while(g.measureText(txt).width>maxW&&size>50){ size-=6; g.font=`${peso}${size}px ${F}`; } } g.textAlign="center"; g.textBaseline="alphabetic"; g.lineJoin="round";
-  g.fillStyle=pzMezcla(col,-.45); g.fillText(txt,cx,y+size*.07); g.lineWidth=size*.16; g.strokeStyle="#fff"; g.strokeText(txt,cx,y); g.fillStyle=col; g.fillText(txt,cx,y); g.restore(); }
-pzPortada6=async function(R,ros,logo){ const [c,g]=pzPagina(), {W,H}=PZ_A4, [colT]=pzTema(R), K=pzpCfg(R), mot=pzMotivo(R), mono=PZ.mono, col=K.colFondo||colT, tc=K.tColor||col, rc=K.rColor||col, cc=K.cColor||col;
-  if(K.fondo) pzFondoPortada(g,mot,col,mono); else { g.fillStyle=mono?"#fff":pzMezcla(col,.9); g.fillRect(0,0,W,H); }
-  if(K.marco){ g.save(); if(!mono){ g.shadowColor="rgba(0,0,0,.18)"; g.shadowBlur=40; } g.fillStyle="#fff"; pzRR(g,190,200,W-380,H-470,90); g.fill(); g.restore(); if(mono){ g.lineWidth=7; g.strokeStyle="#222"; pzRR(g,190,200,W-380,H-470,90); g.stroke(); } }
-  if(K.adornos) pzAdornosPortada(g,mot,col,mono);
-  if(String(K.titulo||"").trim()) pzpTitulo(g,pzMay({},K.titulo),W/2,K.tY,K.tTam,mono?"#222":tc,W-640,K.tFuente);
-  if(String(K.sub||"").trim()){ g.save(); g.font=`800 70px ${PZ_FB}`; const t=pzMay({},K.sub), tw=Math.min(W-700,g.measureText(t).width+120), sc=mono?"#222":(K.subColor||col); g.fillStyle=sc; pzRR(g,W/2-tw/2,K.subY-70,tw,104,52); g.fill(); g.fillStyle="#fff"; g.textAlign="center"; g.fillText(t,W/2,K.subY+4,tw-80); g.restore(); }
-  const cx=W/2, cy=K.rY, Rr=K.rTam; let r=Rr*.13; if(K.rVer) r=pzRosco(g,cx,cy,Rr,ros,mono?"#222":rc); const inner=K.rVer?Rr-r*1.3:Rr*.98, centro=K.img?await pzCargaImg(PZ.port||(PZ.img&&PZ.img.centro)||""):null;
-  const titEf=String(K.cTexto!=null?K.cTexto:(R.tituloCentro||R.tema||R.titulo||"")).trim(), fecha=String(K.fechaTxt!=null?K.fechaTxt:(R.fecha||"")).trim(), cs=K.cTam/100; let y=cy-inner*.62; g.textAlign="center"; g.fillStyle=mono?"#222":cc;
-  if(K.fecha&&fecha){ g.font=`${Math.round(inner*.13*cs)}px ${PZ_FT}`; g.fillText(pzMay({},fecha),cx,y); y+=inner*.2*cs; }
-  if(titEf){ g.font=`${Math.round(inner*.15*cs)}px ${PZ_FT}`; pzWrap(g,pzMay({},titEf),inner*1.55).slice(0,3).forEach(l=>{ g.fillText(l,cx,y); y+=inner*.17*cs; }); } g.textAlign="left";
-  if(centro){ const top=y-inner*.05, bw=inner*1.24, bh=cy+inner*.86-top, s=K.iEsc/100, w=bw*s, h=bh*s, x0=cx-w/2+K.iX, y0=(s>1?top:top+bh/2-h/2)+K.iY; pzContain(g,centro,x0,y0,w,h); }
-  else if(K.img){ const s=inner*.5, sA=s*1.25*K.iEsc/100; pzAdorno(g,mot,mot==="patria"?0:1,cx+K.iX,cy+inner*.42+Math.max(0,sA-s*1.25)*.5+K.iY,sA,col,mono); }
-  if(logo&&K.logo){ const h=K.lTam, w=logo.width*h/logo.height, P={ai:[290,H-270-h-110],ad:[W-290-w,H-270-h-110],ri:[260,250],rd:[W-260-w,250]}[K.lPos]||[290,H-380-h]; g.drawImage(logo,P[0],P[1],w,h); }
-  if(K.qr&&R.qr!==false){ try{ const S=K.qTam, x=K.qPos==="ai"?190+130:W-190-130-S, yq=3060-S; g.fillStyle=mono?"#222":col; g.font=`${Math.round(54*S/340)}px ${PZ_FT}`; g.textAlign="center"; if(K.qTxt) g.fillText(pzMay({},K.qTxt),x+S/2,yq-36);
+  const w=g.measureText(txt).width; g.fillStyle=pzMezcla(col,-.45); g.fillText(txt,cx,y+size*.07); g.lineWidth=size*.16; g.strokeStyle="#fff"; g.strokeText(txt,cx,y); g.fillStyle=col; g.fillText(txt,cx,y); g.restore(); return {w,size}; }
+
+pzPortada6=async function(R,ros,logo){ const [c,g]=pzPagina(), {W,H}=PZ_A4, [colT]=pzTema(R), K=pzpCfg(R), mot=pzMotivo(R), mono=PZ.mono, col=K.colFondo||colT, tc=K.tColor||col, rc=K.rColor||col, cc=K.cColor||col, B=[]; PZ._pzpB=B;
+  const marco=K.frame?await pzpMarcoImg(K.frame):null;
+  if(marco){ g.drawImage(marco,0,0,W,H); }
+  else { if(K.fondo) pzFondoPortada(g,mot,col,mono); else { g.fillStyle=mono?"#fff":pzMezcla(col,.9); g.fillRect(0,0,W,H); }
+    if(K.marco){ g.save(); if(!mono){ g.shadowColor="rgba(0,0,0,.18)"; g.shadowBlur=40; } g.fillStyle="#fff"; pzRR(g,190,200,W-380,H-470,90); g.fill(); g.restore(); if(mono){ g.lineWidth=7; g.strokeStyle="#222"; pzRR(g,190,200,W-380,H-470,90); g.stroke(); } }
+    if(K.adornos) pzAdornosPortada(g,mot,col,mono); }
+  if(String(K.titulo||"").trim()){ const z=marco?pzpZona(K,PZ._marcosL):null, mw=z?z.w*.94:W-640, t=pzpTitulo(g,pzMay({},K.titulo),K.tX,K.tY,K.tTam,mono?"#222":tc,mw,K.tFuente); B.push({k:"titulo",x:K.tX-t.w/2-20,y:K.tY-t.size*.86,w:t.w+40,h:t.size*1.08}); }
+  if(String(K.sub||"").trim()){ g.save(); const fs=K.subTam, hb=fs*1.5; g.font=`800 ${fs}px ${PZ_FB}`; const t=pzMay({},K.sub), tw=Math.min(W-500,g.measureText(t).width+fs*1.7), sc=mono?"#222":(K.subColor||col); g.fillStyle=sc; pzRR(g,K.subX-tw/2,K.subY-hb*.68,tw,hb,hb/2); g.fill(); g.fillStyle="#fff"; g.textAlign="center"; g.fillText(t,K.subX,K.subY+fs*.06,tw-fs); g.restore(); B.push({k:"banda",x:K.subX-tw/2,y:K.subY-hb*.68,w:tw,h:hb}); }
+  const cx=K.rX, cy=K.rY, Rr=K.rTam; let r=Rr*.13; if(K.rVer){ r=pzRosco(g,cx,cy,Rr,ros,mono?"#222":rc); B.push({k:"rosco",x:cx-Rr-r,y:cy-Rr-r,w:2*(Rr+r),h:2*(Rr+r)}); }
+  const inner=K.rVer?Rr-r*1.3:Rr*.98, centro=K.img?await pzCargaImg(PZ.port||(PZ.img&&PZ.img.centro)||""):null;
+  const titEf=String(K.cTexto!=null?K.cTexto:(R.tituloCentro||R.tema||R.titulo||"")).trim(), fecha=String(K.fechaTxt!=null?K.fechaTxt:(R.fecha||"")).trim(), cs=K.cTam/100, tx=cx+K.cX; let y=cy-inner*.62+K.cY; const y0t=y; g.textAlign="center"; g.fillStyle=mono?"#222":cc;
+  if(K.fecha&&fecha){ g.font=`${Math.round(inner*.13*cs)}px ${PZ_FT}`; g.fillText(pzMay({},fecha),tx,y); y+=inner*.2*cs; }
+  if(titEf){ g.font=`${Math.round(inner*.15*cs)}px ${PZ_FT}`; pzWrap(g,pzMay({},titEf),inner*1.55).slice(0,3).forEach(l=>{ g.fillText(l,tx,y); y+=inner*.17*cs; }); } g.textAlign="left";
+  if((K.fecha&&fecha)||titEf) B.push({k:"centro",x:tx-inner*.8,y:y0t-inner*.15*cs,w:inner*1.6,h:y-y0t+inner*.05});
+  const yImg=y-K.cY;
+  if(centro){ const top=yImg-inner*.05, bw=inner*1.24, bh=cy+inner*.86-top, s=K.iEsc/100, w=bw*s, h=bh*s, x0=cx-w/2+K.iX, y0=(s>1?top:top+bh/2-h/2)+K.iY; pzContain(g,centro,x0,y0,w,h); B.push({k:"imagen",x:x0,y:y0,w,h}); }
+  else if(K.img){ const s=inner*.5, sA=s*1.25*K.iEsc/100, ay=cy+inner*.42+Math.max(0,sA-s*1.25)*.5+K.iY; pzAdorno(g,mot,mot==="patria"?0:1,cx+K.iX,ay,sA,col,mono); B.push({k:"imagen",x:cx+K.iX-sA/2,y:ay-sA/2,w:sA,h:sA}); }
+  if(logo&&K.logo){ const h=K.lTam, w=logo.width*h/logo.height, P=K.lX!=null?[K.lX,K.lY]:({ai:[290,H-270-h-110],ad:[W-290-w,H-270-h-110],ri:[260,250],rd:[W-260-w,250]}[K.lPos]||[290,H-380-h]); g.drawImage(logo,P[0],P[1],w,h); B.push({k:"logo",x:P[0],y:P[1],w,h}); }
+  if(K.qr&&R.qr!==false){ try{ const S=K.qTam, x=K.qX!=null?K.qX:(K.qPos==="ai"?190+130:W-190-130-S), yq=K.qY!=null?K.qY:3060-S; g.fillStyle=mono?"#222":col; g.font=`${Math.round(54*S/340)}px ${PZ_FT}`; g.textAlign="center"; if(K.qTxt) g.fillText(pzMay({},K.qTxt),x+S/2,yq-36*S/340);
       g.save(); if(!mono){ g.shadowColor="rgba(0,0,0,.16)"; g.shadowBlur=24; } g.fillStyle="#fff"; pzRR(g,x-22,yq-14,S+44,S+44,34); g.fill(); g.restore(); g.lineWidth=6; g.strokeStyle=mono?"#222":col; pzRR(g,x-22,yq-14,S+44,S+44,34); g.stroke();
-      await pzQRDibujar(g,pzUrlJuego(R),x,yq+8,S,mono?"#111":"#12233F"); g.font=`700 ${Math.round(34*S/340)}px ${PZ_FB}`; g.fillStyle=PZ_C.gris; g.fillText("Escaneá con el celular",x+S/2,yq+S+84); g.textAlign="left"; }
+      await pzQRDibujar(g,pzUrlJuego(R),x,yq+8,S,mono?"#111":"#12233F"); g.font=`700 ${Math.round(34*S/340)}px ${PZ_FB}`; g.fillStyle=PZ_C.gris; g.fillText("Escaneá con el celular",x+S/2,yq+S+84*S/340); g.textAlign="left"; B.push({k:"qr",x:x-26,y:yq-(K.qTxt?100*S/340:20),w:S+52,h:S+(K.qTxt?100*S/340:20)+100*S/340}); }
     catch(e){ console.warn("QR",e); g.textAlign="left"; } }
   return Object.assign([c,g,1],{lab:"Portada"}); };
+
+// ---------- marcos propios: subir, detectar la zona blanca y distribuir ----------
+function pzpDetectarZona(cv){ const S=20, w=Math.floor(cv.width/S), h=Math.floor(cv.height/S), t=document.createElement("canvas"); t.width=w; t.height=h; const tg=t.getContext("2d"); tg.drawImage(cv,0,0,w,h); const d=tg.getImageData(0,0,w,h).data;
+  const blanco=new Uint8Array(w*h); for(let i=0;i<w*h;i++){ const a=d[i*4+3]; blanco[i]=a<30||(d[i*4]>236&&d[i*4+1]>236&&d[i*4+2]>236)?1:0; }
+  const alt=new Array(w).fill(0); let best={a:0,x:0,y:0,w:0,h:0};
+  for(let y=0;y<h;y++){ for(let x=0;x<w;x++) alt[x]=blanco[y*w+x]?alt[x]+1:0; const st=[]; for(let x=0;x<=w;x++){ const hh=x<w?alt[x]:0; let ini=x; while(st.length&&st[st.length-1][1]>=hh){ const [px,ph]=st.pop(); const a=ph*(x-px); if(a>best.a) best={a,x:px,y:y-ph+1,w:x-px,h:ph}; ini=px; } st.push([ini,hh]); } }
+  if(best.a<(w*h)*.08) return null; const m=1; return {x:(best.x+m)*S,y:(best.y+m)*S,w:(best.w-2*m)*S,h:(best.h-2*m)*S}; }
+async function pzpSubirMarco(file){ const u=await new Promise((ok,ko)=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.onerror=ko; fr.readAsDataURL(file); }); const im=await pzCargaImg(u); if(!im) throw new Error("No se pudo leer la imagen.");
+  const {W,H}=PZ_A4, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const g=cv.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,W,H); const ar=im.width/im.height, A4=W/H;
+  if(Math.abs(ar-A4)/A4<.06) g.drawImage(im,0,0,W,H); else { const s=Math.min(W/im.width,H/im.height), w=im.width*s, h=im.height*s; g.drawImage(im,(W-w)/2,(H-h)/2,w,h); }
+  let trans=false; try{ const d=g.getImageData(0,0,W,H).data; for(let i=3;i<d.length;i+=4000){ if(d[i]<250){ trans=true; break; } } }catch{}
+  const z=pzpDetectarZona(cv)||{x:300,y:320,w:W-600,h:H-700}, id="m"+Date.now().toString(36), n=String(file.name||"Mi marco").replace(/\.[a-z0-9]+$/i,"").slice(0,40);
+  await mpxPut("pzmarco:"+id,cv.toDataURL(trans?"image/png":"image/jpeg",.94)); let P=[]; try{ P=(await mpxGet("pzmarcos"))||[]; }catch{} P.push({id,n,z,ar:Math.round(ar*1000)/1000}); await mpxPut("pzmarcos",P); delete PZ._fimg[id]; PZ._marcosL=PZP_BASE.concat(P); return {id,n,z,ajustado:Math.abs(ar-A4)/A4>=.06}; }
+function pzpDistribuir(K,z){ const pad=Math.round(z.w*.06), cx=Math.round(z.x+z.w/2), bottom=z.y+z.h-pad;
+  K.tX=cx; K.tTam=Math.round(Math.min(260,z.w*.12,z.h*.085)); K.tY=Math.round(z.y+pad+K.tTam*.86);
+  let top=K.tY+K.tTam*.3; if(String(K.sub||"").trim()){ K.subX=cx; K.subTam=Math.round(Math.min(78,K.tTam*.32)); K.subY=Math.round(K.tY+K.tTam*.28+K.subTam*1.3); top=K.subY+K.subTam*1.1; }
+  K.qTam=Math.round(Math.min(340,z.w*.17,z.h*.13)); const qCap=100*K.qTam/340; K.qX=Math.round(z.x+z.w-pad-K.qTam); K.qY=Math.round(bottom-K.qTam-qCap);
+  if(K.logo){ K.lTam=Math.round(K.qTam*.92); K.lX=Math.round(z.x+pad); K.lY=Math.round(bottom-K.lTam-10); }
+  const fondoR=K.qY-(K.qTxt?100*K.qTam/340:20)-30, alto=fondoR-top-pad*.4, Rmax=Math.min(z.w*.42,alto/2.28); K.rTam=Math.round(Math.max(380,Rmax)); K.rX=cx; K.rY=Math.round(top+pad*.4+alto/2);
+  K.cX=0; K.cY=0; K.iX=0; K.iY=0; return K; }
 
 // ---------- editor ----------
 PZ.pe=null;
 async function pzpAbrir(){ const R=PZ.R, RS=pzRoscosListos(R); if(!RS.length) return pzMsg("Primero completá el rosco: la portada usa sus letras.","pzMsg2"); pz16Css(); await pzFuentes(); const logo=await pzLogoImg(), [col]=pzTema(R);
-  const guardada=R.portadaCfg?JSON.parse(JSON.stringify(R.portadaCfg)):null; PZ.pe={K:pzpCfg(R),logo,RS,guardada,deshacer:[]};
+  PZ._marcosL=await pzpMarcos(); PZ.pe={K:pzpCfg(R),logo,RS,deshacer:[],verZona:true,sel:null,hover:null};
   const K=PZ.pe.K, tit=String(R.tituloCentro||R.tema||R.titulo||""), fe=String(R.fecha||"");
   const rng=(k,lab,min,max,step,suf)=>`<label class="pzp-r"><span>${lab}<output data-pzpo="${k}">${K[k]}${suf||""}</output></span><input type="range" data-pzp="${k}" min="${min}" max="${max}" step="${step||1}" value="${K[k]}" data-suf="${suf||""}"></label>`;
   const chk=(k,lab)=>`<label class="pzp-c"><input type="checkbox" data-pzp="${k}" ${K[k]?"checked":""}> ${lab}</label>`;
   const colr=(k,lab)=>`<label class="pzp-col"><span>${lab}</span><input type="color" data-pzp="${k}" value="${K[k]||col}"><button type="button" class="pzp-auto" data-pzpauto="${k}" title="Volver al color del tema">auto</button></label>`;
   const sel=(k,lab,ops)=>`<label class="pzp-s"><span>${lab}</span><select data-pzp="${k}">${ops.map(([v,t])=>`<option value="${v}" ${String(K[k])===v?"selected":""}>${t}</option>`).join("")}</select></label>`;
   const txt=(k,lab,val,ph,max)=>`<label class="pzp-t"><span>${lab}</span><input type="text" data-pzp="${k}" value="${esc(val)}" placeholder="${esc(ph||"")}" maxlength="${max||60}"></label>`;
-  const grupo=(t,abierto,html)=>`<details class="pzp-g" ${abierto?"open":""}><summary>${t}</summary><div class="pzp-gb">${html}</div></details>`;
+  const centrar=k=>`<button type="button" class="pzp-cen" data-pzpcen="${k}">↔ Centrar</button>`;
+  const grupo=(t,abierto,html,id)=>`<details class="pzp-g" ${abierto?"open":""} ${id?`data-pzpg="${id}"`:""}><summary>${t}</summary><div class="pzp-gb">${html}</div></details>`;
   const ov=document.createElement("div"); ov.className="pzp"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","Diseñar la portada del PDF");
-  ov.innerHTML=`<div class="pzp-top"><b>🎨 Portada del PDF</b><span class="muted">Los cambios se ven al instante. Se usan en el PDF, el blanco y negro, la muestra y el kit de venta.</span><div class="pzp-ta"><button type="button" class="btn small" id="pzpUndo" disabled>↶ Deshacer</button><button type="button" class="btn small" id="pzpReset">Restablecer</button><button type="button" class="btn small" id="pzpPng">⬇ PNG</button><button type="button" class="btn small" id="pzpX">Cancelar</button><button type="button" class="btn small primary" id="pzpOk">Guardar portada</button></div></div>
+  ov.innerHTML=`<div class="pzp-top"><b>🎨 Portada del PDF</b><span class="muted">Arrastrá cada elemento sobre la portada para moverlo y usá la rueda del mouse para agrandarlo o achicarlo.</span><div class="pzp-ta"><button type="button" class="btn small" id="pzpUndo" disabled>↶ Deshacer</button><button type="button" class="btn small" id="pzpReset">Restablecer</button><button type="button" class="btn small" id="pzpPng">⬇ PNG</button><button type="button" class="btn small" id="pzpX">Cancelar</button><button type="button" class="btn small primary" id="pzpOk">Guardar portada</button></div></div>
     <div class="pzp-body"><aside class="pzp-side">
-      <div class="pzp-est"><span>Estilos rápidos</span><div>${PZP_ESTILOS.map(([k,t])=>`<button type="button" data-pzpest="${k}">${t}</button>`).join("")}</div></div>
-      ${grupo("Título",true,txt("titulo","Texto",K.titulo,"PASAPALABRA",24)+sel("tFuente","Letra",[["marca","De la marca (Luckiest Guy)"],["redonda","Redondeada (Fredoka)"],["escolar","Escolar (Baloo)"]])+rng("tTam","Tamaño",120,320,2)+rng("tY","Altura",420,900,5)+colr("tColor","Color"))}
-      ${grupo("Banda debajo del título",false,txt("sub","Texto (vacío = sin banda)",K.sub,"Ej.: CUADERNILLO · 2.º CICLO",40)+rng("subY","Altura",620,1100,5)+colr("subColor","Color de la banda"))}
-      ${grupo("Rosco",false,chk("rVer","Mostrar el rosco de letras")+rng("rTam","Tamaño",520,980,5)+rng("rY","Altura",1300,2200,5)+colr("rColor","Color de las letras"))}
-      ${grupo("Texto del centro y fecha",false,txt("cTexto","Texto del centro",K.cTexto!=null?K.cTexto:tit,"Día de la Independencia",80)+chk("fecha","Mostrar la fecha")+txt("fechaTxt","Fecha",K.fechaTxt!=null?K.fechaTxt:fe,"9 de julio",30)+rng("cTam","Tamaño",60,160,2,"%")+colr("cColor","Color"))}
-      ${grupo("Imagen del centro",false,chk("img","Mostrar la imagen")+rng("iEsc","Tamaño",40,220,2,"%")+rng("iX","Mover a los costados",-700,700,5)+rng("iY","Mover arriba o abajo",-700,700,5)+`<button type="button" class="btn small" id="pzpImg">🖼️ Cambiar la imagen</button>`)}
-      ${grupo("Logo",false,chk("logo","Mostrar el logo de Cofre Didáctico")+rng("lTam","Tamaño",180,520,5)+sel("lPos","Lugar",[["ai","Abajo a la izquierda"],["ad","Abajo a la derecha"],["ri","Arriba a la izquierda"],["rd","Arriba a la derecha"]]))}
-      ${grupo("QR para jugar online",false,chk("qr","Mostrar el QR")+rng("qTam","Tamaño",240,460,5)+sel("qPos","Lugar",[["ad","Abajo a la derecha"],["ai","Abajo a la izquierda"]])+txt("qTxt","Texto arriba del QR",K.qTxt,"¡JUGALO ONLINE!",28))}
-      ${grupo("Fondo y colores",false,chk("fondo","Fondo con los dibujos del tema")+chk("adornos","Adornos alrededor")+chk("marco","Tarjeta blanca")+colr("colFondo","Color principal"))}
-    </aside><div class="pzp-prev"><div class="pzp-hoja"><canvas id="pzpCv" width="992" height="1403" aria-label="Vista previa de la portada"></canvas><span class="pzp-car" id="pzpCar" hidden>Actualizando…</span></div></div></div>`;
+      ${grupo("🖼️ Marco de portada",true,`<label class="pzp-s"><span>Marco</span><select id="pzpFrame"></select></label>
+        <div class="pzp-fb"><label class="btn small pzp-up">⬆ Subir un marco<input type="file" id="pzpFrameF" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="btn small" id="pzpFrameDel" hidden>🗑 Borrar este marco</button></div>
+        <p class="pzp-h">Subí tu marco en PNG o JPG, A4 vertical (ideal 2480 × 3508 px). La parte blanca del centro se detecta sola y todo se acomoda adentro.</p>
+        <div id="pzpZonaW" hidden><label class="pzp-c"><input type="checkbox" id="pzpVerZona" checked> Mostrar la zona blanca</label>
+          <div class="pzp-z">${[["x","Desde la izquierda"],["y","Desde arriba"],["w","Ancho"],["h","Alto"]].map(([k,t])=>`<label class="pzp-r"><span>${t}<output data-pzpzo="${k}"></output></span><input type="range" data-pzpz="${k}" min="0" max="${k==="y"||k==="h"?3508:2480}" step="10"></label>`).join("")}</div>
+          <div class="pzp-fb"><button type="button" class="btn small" id="pzpDetect">🔎 Detectar la zona blanca</button><button type="button" class="btn small primary" id="pzpDist">✨ Distribuir todo adentro</button></div></div>`,"marco")}
+      <div class="pzp-est"><span>Estilos rápidos</span><div>${PZP_ESTILOS.map(([k,t])=>`<button type="button" data-pzpest="${k}">${t}</button>`).join("")}<button type="button" data-pzpdist2>✨ Ordenar todo</button></div></div>
+      ${grupo("Título",false,txt("titulo","Texto",K.titulo,"PASAPALABRA",24)+sel("tFuente","Letra",[["marca","De la marca (Luckiest Guy)"],["redonda","Redondeada (Fredoka)"],["escolar","Escolar (Baloo)"]])+rng("tTam","Tamaño",100,340,2)+rng("tY","Altura",300,1200,5)+centrar("t")+colr("tColor","Color"),"titulo")}
+      ${grupo("Banda debajo del título",false,txt("sub","Texto (vacío = sin banda)",K.sub,"Ej.: CUADERNILLO · 2.º CICLO",40)+rng("subTam","Tamaño",40,110,2)+rng("subY","Altura",500,1400,5)+centrar("sub")+colr("subColor","Color de la banda"),"banda")}
+      ${grupo("Rosco",false,chk("rVer","Mostrar el rosco de letras")+rng("rTam","Tamaño",380,1000,5)+rng("rY","Altura",1000,2600,5)+centrar("r")+colr("rColor","Color de las letras"),"rosco")}
+      ${grupo("Texto del centro y fecha",false,txt("cTexto","Texto del centro",K.cTexto!=null?K.cTexto:tit,"Día de la Independencia",80)+chk("fecha","Mostrar la fecha")+txt("fechaTxt","Fecha",K.fechaTxt!=null?K.fechaTxt:fe,"9 de julio",30)+rng("cTam","Tamaño",60,170,2,"%")+colr("cColor","Color"),"centro")}
+      ${grupo("Imagen del centro",false,chk("img","Mostrar la imagen")+rng("iEsc","Tamaño",40,240,2,"%")+rng("iX","Mover a los costados",-900,900,5)+rng("iY","Mover arriba o abajo",-900,900,5)+`<button type="button" class="btn small" id="pzpImg">🖼️ Cambiar la imagen</button>`,"imagen")}
+      ${grupo("Logo",false,chk("logo","Mostrar el logo de Cofre Didáctico")+rng("lTam","Tamaño",140,560,5)+sel("lPos","Lugar rápido",[["ai","Abajo a la izquierda"],["ad","Abajo a la derecha"],["ri","Arriba a la izquierda"],["rd","Arriba a la derecha"]]),"logo")}
+      ${grupo("QR para jugar online",false,chk("qr","Mostrar el QR")+rng("qTam","Tamaño",200,480,5)+sel("qPos","Lugar rápido",[["ad","Abajo a la derecha"],["ai","Abajo a la izquierda"]])+txt("qTxt","Texto arriba del QR",K.qTxt,"¡JUGALO ONLINE!",28),"qr")}
+      ${grupo("Fondo y colores",false,chk("fondo","Fondo con los dibujos del tema (sin marco)")+chk("adornos","Adornos alrededor (sin marco)")+chk("marco","Tarjeta blanca (sin marco)")+colr("colFondo","Color principal"))}
+    </aside><div class="pzp-prev"><div class="pzp-hoja"><canvas id="pzpCv" width="992" height="1403" aria-label="Vista previa de la portada"></canvas><canvas id="pzpOv" class="pzp-ov" width="992" height="1403" aria-hidden="true"></canvas><span class="pzp-car" id="pzpCar" hidden>Actualizando…</span><span class="pzp-tag" id="pzpTag" hidden></span></div></div></div>`;
   document.body.appendChild(ov); document.body.style.overflow="hidden";
   const leerVal=el=>el.type==="checkbox"?el.checked:el.type==="range"?+el.value:el.value;
-  const guardarHist=()=>{ PZ.pe.deshacer.push(JSON.stringify(PZ.pe.K)); if(PZ.pe.deshacer.length>60) PZ.pe.deshacer.shift(); $("#pzpUndo").disabled=false; };
-  const sincronizar=()=>{ ov.querySelectorAll("[data-pzp]").forEach(el=>{ const k=el.dataset.pzp, v=PZ.pe.K[k]; if(el.type==="checkbox") el.checked=!!v; else if(el.type==="color") el.value=v||pzTema(R)[0]; else if(el.type==="text") el.value=v!=null?v:(k==="cTexto"?tit:k==="fechaTxt"?fe:""); else el.value=v; }); ov.querySelectorAll("[data-pzpo]").forEach(o=>{ const inp=ov.querySelector(`input[data-pzp="${o.dataset.pzpo}"]`); o.textContent=PZ.pe.K[o.dataset.pzpo]+(inp?inp.dataset.suf:""); }); };
-  let ultimoHist=0; ov.addEventListener("input",e=>{ const el=e.target.closest("[data-pzp]"); if(!el) return; if(Date.now()-ultimoHist>700) guardarHist(); ultimoHist=Date.now(); PZ.pe.K[el.dataset.pzp]=leerVal(el); const o=ov.querySelector(`[data-pzpo="${el.dataset.pzp}"]`); if(o) o.textContent=el.value+(el.dataset.suf||""); pzpDibujar(); });
-  ov.addEventListener("change",e=>{ const el=e.target.closest("select[data-pzp],input[type=checkbox][data-pzp]"); if(!el) return; guardarHist(); PZ.pe.K[el.dataset.pzp]=leerVal(el); pzpDibujar(); });
-  ov.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
-    if(b.dataset.pzpauto){ guardarHist(); PZ.pe.K[b.dataset.pzpauto]=""; sincronizar(); pzpDibujar(); return; }
-    if(b.dataset.pzpest){ guardarHist(); const E=PZP_ESTILOS.find(x=>x[0]===b.dataset.pzpest); const keep={titulo:PZ.pe.K.titulo,sub:PZ.pe.K.sub,cTexto:PZ.pe.K.cTexto,fechaTxt:PZ.pe.K.fechaTxt,qTxt:PZ.pe.K.qTxt,tColor:PZ.pe.K.tColor,colFondo:PZ.pe.K.colFondo}; PZ.pe.K=Object.assign({},PZP_DEF,keep,E[2]); sincronizar(); pzpDibujar(); return; }
+  const guardarHist=()=>{ PZ.pe.deshacer.push(JSON.stringify(PZ.pe.K)); if(PZ.pe.deshacer.length>80) PZ.pe.deshacer.shift(); $("#pzpUndo").disabled=false; };
+  const sincronizar=()=>{ const Kk=PZ.pe.K; ov.querySelectorAll("[data-pzp]").forEach(el=>{ const k=el.dataset.pzp, v=Kk[k]; if(el.type==="checkbox") el.checked=!!v; else if(el.type==="color") el.value=v||pzTema(R)[0]; else if(el.type==="text") el.value=v!=null?v:(k==="cTexto"?tit:k==="fechaTxt"?fe:""); else el.value=v; });
+    ov.querySelectorAll("[data-pzpo]").forEach(o=>{ const inp=ov.querySelector(`input[data-pzp="${o.dataset.pzpo}"]`); o.textContent=Math.round(Kk[o.dataset.pzpo])+(inp?inp.dataset.suf:""); }); marcoUI(); };
+  PZ.pe.sinc=sincronizar; PZ.pe.hist=guardarHist;
+  const marcoUI=()=>{ const Kk=PZ.pe.K, L=PZ._marcosL||[], s=$("#pzpFrame"); s.innerHTML=`<option value="">Sin marco (diseño del tema)</option>`+L.map(m=>`<option value="${esc(m.id)}" ${m.id===Kk.frame?"selected":""}>${esc(m.n)}</option>`).join("");
+    const con=!!Kk.frame, esBase=!!PZP_BASE.find(x=>x.id===Kk.frame); $("#pzpZonaW").hidden=!con; $("#pzpFrameDel").hidden=!con||esBase; if(con){ const z=pzpZona(Kk,L); ov.querySelectorAll("[data-pzpz]").forEach(i=>{ i.value=z[i.dataset.pzpz]; }); ov.querySelectorAll("[data-pzpzo]").forEach(o=>o.textContent=Math.round(z[o.dataset.pzpzo])); } };
+  let ultimoHist=0; ov.addEventListener("input",e=>{ const el=e.target.closest("[data-pzp]"); if(el){ if(Date.now()-ultimoHist>700) guardarHist(); ultimoHist=Date.now(); PZ.pe.K[el.dataset.pzp]=leerVal(el); const o=ov.querySelector(`[data-pzpo="${el.dataset.pzp}"]`); if(o) o.textContent=el.value+(el.dataset.suf||""); pzpDibujar(); return; }
+    const zi=e.target.closest("[data-pzpz]"); if(zi){ if(Date.now()-ultimoHist>700) guardarHist(); ultimoHist=Date.now(); const z=Object.assign({},pzpZona(PZ.pe.K,PZ._marcosL)); z[zi.dataset.pzpz]=+zi.value; PZ.pe.K.zona=z; const o=ov.querySelector(`[data-pzpzo="${zi.dataset.pzpz}"]`); if(o) o.textContent=zi.value; pzpOverlay(); } });
+  ov.addEventListener("change",async e=>{ const el=e.target.closest("select[data-pzp],input[type=checkbox][data-pzp]"); if(el){ guardarHist(); PZ.pe.K[el.dataset.pzp]=leerVal(el); if(el.dataset.pzp==="lPos"){ PZ.pe.K.lX=null; PZ.pe.K.lY=null; } if(el.dataset.pzp==="qPos"){ PZ.pe.K.qX=null; PZ.pe.K.qY=null; } pzpDibujar(); return; }
+    if(e.target.id==="pzpVerZona"){ PZ.pe.verZona=e.target.checked; pzpOverlay(); return; }
+    if(e.target.id==="pzpFrame"){ guardarHist(); const Kk=PZ.pe.K; Kk.frame=e.target.value; Kk.zona=null; if(Kk.frame){ Kk.logo=false; pzpDistribuir(Kk,pzpZona(Kk,PZ._marcosL)); } else { Object.assign(Kk,{tX:1240,subX:1240,rX:1240,qX:null,qY:null,lX:null,lY:null,logo:true,tTam:PZP_DEF.tTam,tY:PZP_DEF.tY,rTam:PZP_DEF.rTam,rY:PZP_DEF.rY,qTam:PZP_DEF.qTam,lTam:PZP_DEF.lTam,subY:PZP_DEF.subY,subTam:PZP_DEF.subTam}); } sincronizar(); pzpDibujar(); return; }
+    if(e.target.id==="pzpFrameF"&&e.target.files[0]){ const f=e.target.files[0]; e.target.value=""; const car=$("#pzpCar"); car.hidden=false; car.textContent="Procesando el marco…";
+      try{ const m=await pzpSubirMarco(f); guardarHist(); const Kk=PZ.pe.K; Kk.frame=m.id; Kk.zona=null; Kk.logo=false; pzpDistribuir(Kk,m.z); sincronizar(); pzpDibujar(); toast(m.ajustado?"Marco cargado. No era A4 vertical: lo acomodé sin deformarlo.":"Marco cargado y zona blanca detectada"); }
+      catch(er){ toast("No se pudo cargar el marco: "+er.message); } finally{ car.textContent="Actualizando…"; } } });
+  ov.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return; const Kk=PZ.pe.K;
+    if(b.dataset.pzpauto){ guardarHist(); Kk[b.dataset.pzpauto]=""; sincronizar(); pzpDibujar(); return; }
+    if(b.dataset.pzpcen){ guardarHist(); const z=Kk.frame?pzpZona(Kk,PZ._marcosL):{x:0,w:PZ_A4.W}, c=Math.round(z.x+z.w/2); Kk[b.dataset.pzpcen+"X"]=c; if(b.dataset.pzpcen==="r"){ Kk.cX=0; Kk.iX=0; } pzpDibujar(); return; }
+    if(b.dataset.pzpest){ guardarHist(); const E=PZP_ESTILOS.find(x=>x[0]===b.dataset.pzpest); const keep={frame:Kk.frame,zona:Kk.zona,titulo:Kk.titulo,sub:Kk.sub,cTexto:Kk.cTexto,fechaTxt:Kk.fechaTxt,qTxt:Kk.qTxt,tColor:Kk.tColor,colFondo:Kk.colFondo}; PZ.pe.K=Object.assign({},PZP_DEF,keep,E[2]); if(Kk.frame){ PZ.pe.K.logo=false; pzpDistribuir(PZ.pe.K,pzpZona(PZ.pe.K,PZ._marcosL)); if(E[2].rVer===false) PZ.pe.K.rVer=false; if(E[2].iEsc) PZ.pe.K.iEsc=E[2].iEsc; } sincronizar(); pzpDibujar(); return; }
+    if(b.id==="pzpDist"||b.hasAttribute("data-pzpdist2")){ guardarHist(); pzpDistribuir(Kk,Kk.frame?pzpZona(Kk,PZ._marcosL):{x:190,y:200,w:PZ_A4.W-380,h:PZ_A4.H-470}); sincronizar(); pzpDibujar(); return; }
+    if(b.id==="pzpDetect"){ const im=await pzpMarcoImg(Kk.frame); if(!im) return; const cv=document.createElement("canvas"); cv.width=PZ_A4.W; cv.height=PZ_A4.H; cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height); const z=pzpDetectarZona(cv); if(!z){ toast("No encontré una zona blanca grande: ajustala con los controles."); return; } guardarHist(); Kk.zona=z; marcoUI(); pzpOverlay(); toast("Zona blanca detectada"); return; }
+    if(b.id==="pzpFrameDel"){ const L=PZ._marcosL||[], m=L.find(x=>x.id===Kk.frame); if(!m||!await pcConfirm(`Se borra el marco «${m.n}» de este navegador. Las portadas que lo usan vuelven al diseño del tema.`,{titulo:"Borrar el marco",ok:"Borrar"})) return; const N=L.filter(x=>x.id!==m.id); try{ await mpxPut("pzmarcos",N.filter(x=>!x.base)); await mpxPut("pzmarco:"+m.id,""); }catch{} PZ._marcosL=N; delete PZ._fimg[m.id]; guardarHist(); Kk.frame=""; Kk.zona=null; Object.assign(Kk,{tX:1240,subX:1240,rX:1240,qX:null,qY:null,lX:null,lY:null,logo:true}); sincronizar(); pzpDibujar(); return; }
     if(b.id==="pzpUndo"){ const s=PZ.pe.deshacer.pop(); if(s){ PZ.pe.K=JSON.parse(s); sincronizar(); pzpDibujar(); } b.disabled=!PZ.pe.deshacer.length; return; }
-    if(b.id==="pzpReset"){ guardarHist(); PZ.pe.K=Object.assign({},PZP_DEF); sincronizar(); pzpDibujar(); return; }
+    if(b.id==="pzpReset"){ guardarHist(); const fr=Kk.frame; PZ.pe.K=Object.assign({},PZP_DEF); if(fr){ PZ.pe.K.frame=fr; PZ.pe.K.logo=false; pzpDistribuir(PZ.pe.K,pzpZona(PZ.pe.K,PZ._marcosL)); } sincronizar(); pzpDibujar(); return; }
     if(b.id==="pzpImg"){ const f=$("#pzPortF"); if(f){ const al=()=>{ setTimeout(pzpDibujar,900); setTimeout(pzpDibujar,2200); }; f.addEventListener("change",al,{once:true}); f.click(); } return; }
     if(b.id==="pzpPng"){ const c=await pzpRender(); await saveFile(`Portada - ${(R.tema||R.titulo||"Pasapalabra").replace(/[\\/:*?"<>|]+/g," ")}.png`,await new Promise(ok=>c.toBlob(ok,"image/png")),"image/png"); return; }
     if(b.id==="pzpX") return pzpCerrar(false); if(b.id==="pzpOk") return pzpCerrar(true); });
-  const esc_=e=>{ if(e.key==="Escape"&&PZ.pe) pzpCerrar(false); if((e.ctrlKey||e.metaKey)&&e.key==="z"&&PZ.pe){ e.preventDefault(); $("#pzpUndo").click(); } }; document.addEventListener("keydown",esc_); PZ.pe.esc=esc_;
-  pzpDibujar(); setTimeout(()=>{ const t=ov.querySelector('[data-pzp="titulo"]'); if(t) t.focus(); },60); }
+  pzpArrastre(ov);
+  const esc_=e=>{ if(!PZ.pe) return; if(e.key==="Escape") pzpCerrar(false); if((e.ctrlKey||e.metaKey)&&e.key==="z"){ e.preventDefault(); $("#pzpUndo").click(); }
+    if(PZ.pe.sel&&/^Arrow/.test(e.key)&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); const d=e.shiftKey?40:8, dx=e.key==="ArrowLeft"?-d:e.key==="ArrowRight"?d:0, dy=e.key==="ArrowUp"?-d:e.key==="ArrowDown"?d:0; guardarHist(); pzpMover(PZ.pe.sel,dx,dy); sincronizar(); pzpDibujar(); } };
+  document.addEventListener("keydown",esc_); PZ.pe.esc=esc_;
+  sincronizar(); pzpDibujar(); }
+
+// mover y agrandar cada elemento
+function pzpPos(k){ const K=PZ.pe.K, B=(PZ._pzpB||[]).find(b=>b.k===k); if(k==="qr"&&K.qX==null&&B){ K.qX=Math.round(B.x+26); K.qY=Math.round(B.y+(K.qTxt?100*K.qTam/340:20)); } if(k==="logo"&&K.lX==null&&B){ K.lX=Math.round(B.x); K.lY=Math.round(B.y); } }
+function pzpMover(k,dx,dy){ const K=PZ.pe.K; pzpPos(k); const M={titulo:["tX","tY"],banda:["subX","subY"],rosco:["rX","rY"],centro:["cX","cY"],imagen:["iX","iY"],logo:["lX","lY"],qr:["qX","qY"]}[k]; if(!M) return; K[M[0]]=Math.round(K[M[0]]+dx); K[M[1]]=Math.round(K[M[1]]+dy); }
+function pzpEscalar(k,dir){ const K=PZ.pe.K, T={titulo:["tTam",6,100,340],banda:["subTam",3,40,110],rosco:["rTam",12,380,1000],centro:["cTam",4,60,170],imagen:["iEsc",5,40,240],logo:["lTam",10,140,560],qr:["qTam",10,200,480]}[k]; if(!T) return; const [p,st,mn,mx]=T; K[p]=Math.max(mn,Math.min(mx,K[p]+dir*st)); }
+function pzpArrastre(ov){ const cv=$("#pzpOv"), tag=$("#pzpTag"); let drag=null;
+  const pt=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*PZ_A4.W,y:(e.clientY-r.top)/r.height*PZ_A4.H}; };
+  const hit=p=>{ const L=(PZ._pzpB||[]).filter(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h); L.sort((a,b)=>a.w*a.h-b.w*b.h); return L[0]?L[0].k:null; };
+  cv.addEventListener("pointermove",e=>{ const p=pt(e); if(drag){ const dx=p.x-drag.p.x, dy=p.y-drag.p.y; drag.p=p; pzpMover(drag.k,dx,dy);
+      if(["titulo","banda","rosco"].includes(drag.k)){ const K=PZ.pe.K, z=K.frame?pzpZona(K,PZ._marcosL):{x:0,w:PZ_A4.W}, c=z.x+z.w/2, key={titulo:"tX",banda:"subX",rosco:"rX"}[drag.k]; drag.acum=(drag.acum||0); if(Math.abs(K[key]-c)<24){ K[key]=Math.round(c); PZ.pe.guia=c; } else PZ.pe.guia=null; }
+      pzpDibujar(30); return; }
+    const k=hit(p); if(k!==PZ.pe.hover){ PZ.pe.hover=k; cv.style.cursor=k?"move":"default"; pzpOverlay(); } });
+  cv.addEventListener("pointerdown",e=>{ const p=pt(e), k=hit(p); PZ.pe.sel=k; if(!k){ pzpOverlay(); return; } PZ.pe.hist(); drag={k,p}; cv.setPointerCapture(e.pointerId); tag.hidden=false; tag.textContent=PZP_NOM[k]; const gr=ov.querySelector(`[data-pzpg="${k}"]`); if(gr&&!gr.open){ ov.querySelectorAll(".pzp-g[data-pzpg]").forEach(d=>{ if(d.dataset.pzpg!=="marco") d.open=false; }); gr.open=true; gr.scrollIntoView({block:"nearest"}); } pzpOverlay(); });
+  const fin=()=>{ if(drag){ drag=null; PZ.pe.guia=null; PZ.pe.sinc(); pzpDibujar(); } };
+  cv.addEventListener("pointerup",fin); cv.addEventListener("pointercancel",fin);
+  cv.addEventListener("pointerleave",()=>{ if(!drag&&PZ.pe.hover){ PZ.pe.hover=null; pzpOverlay(); } });
+  cv.addEventListener("wheel",e=>{ const k=hit(pt(e)); if(!k) return; e.preventDefault(); if(!PZ.pe._wt||Date.now()-PZ.pe._wt>800) PZ.pe.hist(); PZ.pe._wt=Date.now(); pzpEscalar(k,e.deltaY<0?1:-1); PZ.pe.sel=k; tag.hidden=false; tag.textContent=PZP_NOM[k]; PZ.pe.sinc(); pzpDibujar(40); },{passive:false}); }
+function pzpOverlay(){ const cv=$("#pzpOv"); if(!cv||!PZ.pe) return; const g=cv.getContext("2d"), s=cv.width/PZ_A4.W; g.clearRect(0,0,cv.width,cv.height); const K=PZ.pe.K;
+  if(K.frame&&PZ.pe.verZona){ const z=pzpZona(K,PZ._marcosL); g.save(); g.setLineDash([10,7]); g.lineWidth=2; g.strokeStyle="rgba(30,136,229,.95)"; g.strokeRect(z.x*s,z.y*s,z.w*s,z.h*s); g.fillStyle="rgba(30,136,229,.95)"; g.font="700 12px Nunito,sans-serif"; g.fillText("Zona blanca",z.x*s+6,z.y*s+16); g.restore(); }
+  if(PZ.pe.guia!=null){ g.save(); g.strokeStyle="#E91E63"; g.lineWidth=1.5; g.setLineDash([6,5]); g.beginPath(); g.moveTo(PZ.pe.guia*s,0); g.lineTo(PZ.pe.guia*s,cv.height); g.stroke(); g.restore(); }
+  [["hover","rgba(30,136,229,.55)",1.5],["sel","#1E88E5",2.5]].forEach(([q,c,lw])=>{ const k=PZ.pe[q]; if(!k||(q==="hover"&&k===PZ.pe.sel)) return; const b=(PZ._pzpB||[]).find(x=>x.k===k); if(!b) return; g.save(); g.strokeStyle=c; g.lineWidth=lw; g.setLineDash(q==="sel"?[]:[5,4]); g.strokeRect(b.x*s,b.y*s,b.w*s,b.h*s); if(q==="sel"){ g.fillStyle=c; [[b.x,b.y],[b.x+b.w,b.y],[b.x,b.y+b.h],[b.x+b.w,b.y+b.h]].forEach(([x,y])=>{ g.fillRect(x*s-4,y*s-4,8,8); }); } g.restore(); }); }
 async function pzpRender(){ const R=PZ.R, prev=R.portadaCfg; R.portadaCfg=PZ.pe.K; try{ const p=await pzPortada6(R,PZ.pe.RS[0],PZ.pe.logo); return p[0]; } finally{ R.portadaCfg=prev; } }
-let pzpT=null, pzpN=0; function pzpDibujar(){ clearTimeout(pzpT); const car=$("#pzpCar"); if(car) car.hidden=false; pzpT=setTimeout(async()=>{ const n=++pzpN; try{ const c=await pzpRender(); if(n!==pzpN) return; const cv=$("#pzpCv"); if(!cv) return; const g=cv.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(c,0,0,cv.width,cv.height); } catch(e){ console.warn(e); } finally{ if(n===pzpN&&car) car.hidden=true; } },140); }
+let pzpT=null, pzpN=0; function pzpDibujar(espera){ clearTimeout(pzpT); const car=$("#pzpCar"); if(car&&!espera) car.hidden=false; pzpT=setTimeout(async()=>{ const n=++pzpN; try{ const c=await pzpRender(); if(n!==pzpN) return; const cv=$("#pzpCv"); if(!cv) return; const g=cv.getContext("2d"); g.imageSmoothingQuality="high"; g.drawImage(c,0,0,cv.width,cv.height); pzpOverlay(); } catch(e){ console.warn(e); } finally{ if(n===pzpN&&car) car.hidden=true; } },espera!=null?espera:140); }
 async function pzpCerrar(guardar){ const R=PZ.R, ov=document.querySelector(".pzp"); if(guardar){ const K={}; Object.keys(PZP_DEF).forEach(k=>{ if(JSON.stringify(PZ.pe.K[k])!==JSON.stringify(PZP_DEF[k])) K[k]=PZ.pe.K[k]; }); const tit=String(R.tituloCentro||R.tema||R.titulo||""), fe=String(R.fecha||""); if(K.cTexto===tit) delete K.cTexto; if(K.fechaTxt===fe) delete K.fechaTxt;
-    R.portadaCfg=Object.keys(K).length?K:null; await pzGuardar(true); try{ pzVista(); }catch{} pzMsg("✅ Portada guardada. Se usa en el PDF, el blanco y negro, la muestra y el kit.","pzMsg2"); }
+    R.portadaCfg=Object.keys(K).length?K:null; await pzGuardar(true); try{ pzVista(); }catch{} pzMsg(`✅ Portada guardada. Se usa en el PDF, el blanco y negro, la muestra y el kit.${K.frame&&!PZP_BASE.find(x=>x.id===K.frame)?" El marco queda guardado en este navegador: si armás el PDF en otra compu, subilo también ahí.":""}`,"pzMsg2"); }
   else if(PZ.pe&&JSON.stringify(PZ.pe.K)!==JSON.stringify(pzpCfg(R))&&!await pcConfirm("Tenés cambios sin guardar en la portada. ¿Salir igual?",{titulo:"Salir sin guardar",ok:"Salir sin guardar",cancel:"Seguir editando"})) return;
   if(PZ.pe&&PZ.pe.esc) document.removeEventListener("keydown",PZ.pe.esc); PZ.pe=null; if(ov) ov.remove(); document.body.style.overflow=""; const b=$("#pzpAbrir"); if(b) b.focus(); }
 
-{ const _i=pzInit; pzInit=async function(){ const nuevo=!$("#pzpAbrir"); await _i(); if(!nuevo) return; const f=$("#pzFmt"); if(!f) return;
-    f.insertAdjacentHTML("beforebegin",`<div class="pzx pzp-card"><div class="pzp-cardt"><b>🎨 Portada del PDF</b><small>Cambiá el título, el tamaño del rosco y de la imagen, los textos, los colores, el logo y el QR.</small></div><button type="button" class="btn primary" id="pzpAbrir">Diseñar la portada</button></div>`);
+{ const _i=pzInit; pzInit=async function(){ const nuevo=!$("#pzpAbrir"); await _i(); if(!nuevo) return; const f=$("#pzFmt"); if(!f) return; PZ._marcosL=await pzpMarcos();
+    f.insertAdjacentHTML("beforebegin",`<div class="pzx pzp-card"><div class="pzp-cardt"><b>🎨 Portada del PDF</b><small>Tu marco o el diseño del tema. Mové y agrandá el título, el rosco, la imagen, el logo y el QR, y cambiá textos y colores.</small></div><button type="button" class="btn primary" id="pzpAbrir">Diseñar la portada</button></div>`);
     const port=$("#pzPort"); if(port&&!port.querySelector(".pzp-ir")) port.insertAdjacentHTML("beforeend",`<button type="button" class="btn small pzp-ir" data-pzpabrir>🎨 Diseñar la portada del PDF</button>`);
     $("#view-pasapalabra").addEventListener("click",e=>{ if(e.target.closest("#pzpAbrir,[data-pzpabrir]")) pzpAbrir(); }); }; }
 function pz16Css(){ if($("#pz16Css")) return; const s=document.createElement("style"); s.id="pz16Css"; s.textContent=`
@@ -38670,10 +38748,11 @@ function pz16Css(){ if($("#pz16Css")) return; const s=document.createElement("st
 .pzp{position:fixed;inset:0;z-index:9998;background:var(--bg,#0e1626);display:grid;grid-template-rows:auto 1fr}
 .pzp-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
 .pzp-top>b{font-size:16px}.pzp-top .muted{font-size:12.5px;margin-right:auto}.pzp-ta{display:flex;gap:6px;flex-wrap:wrap}
-.pzp-body{display:grid;grid-template-columns:360px 1fr;min-height:0}
+.pzp-body{display:grid;grid-template-columns:370px 1fr;min-height:0}
 .pzp-side{overflow:auto;padding:12px;border-right:1px solid var(--line);display:grid;gap:8px;align-content:start}
 .pzp-est{display:grid;gap:6px;padding:4px 2px 8px}.pzp-est>span{font-size:12px;font-weight:800;color:var(--muted)}.pzp-est>div{display:flex;flex-wrap:wrap;gap:6px}
 .pzp-est button{all:unset;cursor:pointer;font-size:12.5px;font-weight:800;padding:6px 11px;border-radius:99px;border:1.5px solid var(--line)}.pzp-est button:hover{border-color:var(--blue)}.pzp-est button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pzp-est button[data-pzpdist2]{border-color:var(--blue);color:var(--blue)}
 .pzp-g{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 .pzp-g summary{cursor:pointer;padding:10px 12px;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between}.pzp-g summary::-webkit-details-marker{display:none}.pzp-g summary::after{content:"▾";color:var(--muted)}.pzp-g[open] summary::after{content:"▴"}
 .pzp-gb{display:grid;gap:10px;padding:0 12px 12px}
@@ -38681,11 +38760,15 @@ function pz16Css(){ if($("#pz16Css")) return; const s=document.createElement("st
 .pzp-r input{width:100%;accent-color:var(--blue)}.pzp-t input,.pzp-s select{width:100%;box-sizing:border-box}
 .pzp-c{display:flex;gap:8px;align-items:center;font-size:13px}.pzp-c input{width:auto;flex:none}
 .pzp-col{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;font-size:12.5px;font-weight:700}.pzp-col input{width:44px;height:32px;padding:0;border:0;background:none;cursor:pointer}
-.pzp-auto{all:unset;cursor:pointer;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}
+.pzp-auto,.pzp-cen{all:unset;cursor:pointer;font-size:11.5px;font-weight:800;padding:4px 8px;border-radius:8px;border:1px solid var(--line);color:var(--muted);justify-self:start}
+.pzp-cen:hover,.pzp-auto:hover{color:var(--ink);border-color:var(--blue)}
+.pzp-fb{display:flex;gap:6px;flex-wrap:wrap}.pzp-up{cursor:pointer}.pzp-h{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
+.pzp-z{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
 .pzp-prev{display:grid;place-items:center;padding:18px;min-height:0;overflow:auto;background:repeating-conic-gradient(rgba(255,255,255,.03) 0 25%,transparent 0 50%) 0 0/24px 24px}
 .pzp-hoja{position:relative;height:min(calc(100vh - 110px),1403px);aspect-ratio:2480/3508;box-shadow:0 20px 50px rgba(0,0,0,.5);border-radius:4px;overflow:hidden;background:#fff}
 .pzp-hoja canvas{width:100%;height:100%;display:block}
-.pzp-car{position:absolute;top:10px;right:10px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff}
+.pzp-ov{position:absolute;inset:0;touch-action:none}
+.pzp-car,.pzp-tag{position:absolute;top:10px;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;color:#fff;pointer-events:none}.pzp-car{right:10px;background:rgba(0,0,0,.6)}.pzp-tag{left:10px;background:#1E88E5}
 @media(max-width:860px){.pzp-body{grid-template-columns:1fr;grid-template-rows:auto 1fr}.pzp-side{order:2;border-right:0;border-top:1px solid var(--line)}.pzp-prev{order:1;padding:10px}.pzp-hoja{height:46vh}.pzp-top .muted{display:none}}
 `; document.head.appendChild(s); }
 
