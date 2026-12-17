@@ -32699,7 +32699,11 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
     F2: { nombre: "Sol", desc: "alegre y luminosa · maestra", genero: "f", rec: 1 },
     F3: { nombre: "Clara", desc: "clara y serena", genero: "f" },
     F4: { nombre: "Mili", desc: "dulce y aguda · niña o joven", genero: "f" },
-    F5: { nombre: "Marta", desc: "madura · documental", genero: "f" }
+    F5: { nombre: "Marta", desc: "madura · documental", genero: "f" },
+    AR1: { nombre: "Elena 🇦🇷", desc: "argentina · maestra cálida", genero: "f", ar: 1, az: { v: "es-AR-ElenaNeural", r: 0, p: 2 } },
+    AR2: { nombre: "Elena 🇦🇷", desc: "argentina · cuentacuentos pausada", genero: "f", ar: 1, az: { v: "es-AR-ElenaNeural", r: -10, p: -3 } },
+    AR3: { nombre: "Tomás 🇦🇷", desc: "argentino · narrador cercano", genero: "m", ar: 1, az: { v: "es-AR-TomasNeural", r: 0, p: 0 } },
+    AR4: { nombre: "Tomás 🇦🇷", desc: "argentino · épico y pausado", genero: "m", ar: 1, az: { v: "es-AR-TomasNeural", r: -12, p: -6 } }
   };
   const PIP = { ort: null };
   function cargarScript(src) { return new Promise((ok, ko) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => ko(new Error("No se pudo cargar " + src)); document.head.appendChild(s); }); }
@@ -32722,7 +32726,43 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
       .replace(/ ([,.!?;:])/g, "$1").replace(/\s+/g, " ").trim(); if (!/[.!?;:,'")\]}…]$/.test(t)) t += "."; return `<es>${t}</es>`; }
   function gauss() { const u = Math.max(1e-4, Math.random()), v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
   // genera una frase: devuelve Float32Array a 44,1 kHz
-  async function fraseST(texto, voz, o) { const ort = PIP.ort, C = ST.cfg, S = ST.ses, st = await estiloST(voz); const tx = textoST(texto), n = tx.length;
+  // ---------- voces argentinas (Microsoft Azure, es-AR) ----------
+  const AZ_SR = 44100, AZ_KEY = "cofre-azure-tts", AZ_CACHE = new Map();
+  function azCfg() { try { const c = JSON.parse(localStorage.getItem(AZ_KEY) || "null"); return c && c.k && c.r ? c : null; } catch (e) { return null; } }
+  function azXml(t) { return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c])); }
+  async function azPedir(V, texto, vel, cfg) { cfg = cfg || azCfg(); if (!cfg) { vocesAR.abrir(V.nombre); throw new Error("Activá las voces argentinas para usar a " + V.nombre + "."); }
+    const rate = Math.round(((vel || 1) * (1 + (V.az.r || 0) / 100) - 1) * 100), key = V.az.v + "|" + rate + "|" + V.az.p + "|" + texto; if (AZ_CACHE.has(key)) return AZ_CACHE.get(key);
+    const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="es-AR"><voice name="${V.az.v}"><prosody rate="${rate >= 0 ? "+" : ""}${rate}%" pitch="${V.az.p >= 0 ? "+" : ""}${V.az.p}%">${azXml(texto)}</prosody></voice></speak>`;
+    let r; try { r = await fetch(`https://${cfg.r}.tts.speech.microsoft.com/cognitiveservices/v1`, { method: "POST", headers: { "Ocp-Apim-Subscription-Key": cfg.k, "Content-Type": "application/ssml+xml", "X-Microsoft-OutputFormat": "riff-44100hz-16bit-mono-pcm" }, body: ssml }); }
+    catch (e) { throw new Error("No se pudo conectar con Microsoft Azure. Revisá la conexión a internet y la región elegida."); }
+    if (r.status === 401 || r.status === 403) throw new Error("Microsoft Azure no aceptó la clave. Revisá que la clave y la región sean las del mismo recurso de voz.");
+    if (r.status === 429) throw new Error("Se alcanzó el límite del plan gratis de Azure por ahora. Probá de nuevo en un rato o el mes que viene.");
+    if (!r.ok) throw new Error("Microsoft Azure respondió con un error (" + r.status + ").");
+    const b = new DataView(await r.arrayBuffer()); let o = 12, ini = 44, len = b.byteLength - 44;
+    while (o + 8 <= b.byteLength) { const id = String.fromCharCode(b.getUint8(o), b.getUint8(o + 1), b.getUint8(o + 2), b.getUint8(o + 3)), sz = b.getUint32(o + 4, true); if (id === "data") { ini = o + 8; len = Math.min(sz, b.byteLength - ini); break; } o += 8 + sz + (sz & 1); }
+    const n = len >> 1, pcm = new Float32Array(n); for (let i = 0; i < n; i++) pcm[i] = b.getInt16(ini + i * 2, true) / 32768;
+    let a = 0, z = n; while (a < z && Math.abs(pcm[a]) < 0.004) a++; while (z > a && Math.abs(pcm[z - 1]) < 0.004) z--; const out = pcm.slice(Math.max(0, a - 400), Math.min(n, z + 600));
+    if (AZ_CACHE.size > 300) AZ_CACHE.clear(); AZ_CACHE.set(key, out); return out; }
+  async function fraseAZ(texto, voz, o) { const V = NEURO[voz]; const a = await azPedir(V, texto, (o && o.vel) || 1); if (o && o.paso) o.paso(1); return a.slice(); }
+  const vocesAR = { activas: () => !!azCfg(),
+    abrir(nombre) { if (document.getElementById("vzAR")) return; const c = azCfg() || { k: "", r: "brazilsouth" }; const d = document.createElement("div"); d.id = "vzAR"; d.className = "vzar"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "vzARt");
+      const RG = [["brazilsouth", "Brasil Sur (la más cercana)"], ["eastus", "Este de EE. UU."], ["eastus2", "Este de EE. UU. 2"], ["southcentralus", "Centro-sur de EE. UU."], ["westus2", "Oeste de EE. UU. 2"], ["westeurope", "Europa Occidental"]];
+      d.innerHTML = `<div class="vzar-c"><button type="button" class="vzar-x" aria-label="Cerrar">✕</button><h2 id="vzARt">🇦🇷 Voces argentinas</h2><p class="vzar-l">${nombre ? `Para usar a <b>${nombre}</b> hay que activar las voces argentinas una sola vez. ` : ""}Son <b>Elena</b> y <b>Tomás</b>, voces con acento rioplatense de Microsoft Azure. El plan gratis alcanza para unos 500.000 caracteres por mes (alrededor de 150 roscos) y permite uso comercial, avisando que la voz es generada con IA.</p>
+        <ol class="vzar-p"><li>Entrá a <a href="https://portal.azure.com" target="_blank" rel="noopener">portal.azure.com</a> con tu cuenta de Microsoft (si no tenés, la creás ahí; te pide una tarjeta solo para verificar).</li><li>Arriba buscá <b>«Speech services»</b> (Servicios de voz) y tocá <b>Crear</b>. Elegí la región <b>Brazil South</b> y el plan de precios <b>Free F0</b>.</li><li>Cuando termine, abrí el recurso y entrá a <b>«Keys and Endpoint»</b> (Claves y punto de conexión). Copiá la <b>KEY 1</b>.</li><li>Pegala acá abajo. Queda guardada solo en este navegador, nunca en la nube ni en tu web.</li></ol>
+        <label class="vzar-f">Clave (KEY 1)<input type="password" id="vzARk" autocomplete="off" spellcheck="false" placeholder="Pegá la clave del recurso de voz" value="${c.k ? "••••••••" : ""}"></label>
+        <label class="vzar-f">Región<select id="vzARr">${RG.map(([v, t]) => `<option value="${v}" ${v === c.r ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+        <p class="vzar-m" id="vzARm" aria-live="polite"></p><div class="vzar-a"><button type="button" class="btn" id="vzARp">▶ Probar a Elena</button><button type="button" class="btn primary" id="vzARg">Guardar</button>${azCfg() ? `<button type="button" class="btn" id="vzARq">Quitar la clave</button>` : ""}</div></div>`;
+      document.body.appendChild(d); const $k = d.querySelector("#vzARk"), $r = d.querySelector("#vzARr"), $m = d.querySelector("#vzARm"); $k.addEventListener("focus", () => { if ($k.value === "••••••••") $k.value = ""; });
+      const leer = () => { const k = $k.value.trim(); return { k: k && k !== "••••••••" ? k : (azCfg() || {}).k || "", r: $r.value }; };
+      const cerrar = () => { d.remove(); document.removeEventListener("keydown", esc); }; const esc = (e) => { if (e.key === "Escape") cerrar(); }; document.addEventListener("keydown", esc);
+      d.querySelector(".vzar-x").onclick = cerrar; d.addEventListener("click", (e) => { if (e.target === d) cerrar(); });
+      d.querySelector("#vzARp").onclick = async () => { const cfg = leer(); if (!cfg.k) { $m.textContent = "Pegá primero la clave."; return; } $m.textContent = "Probando…"; try { const a = await azPedir(NEURO.AR1, "¡Hola, chicos! ¿Están listos para jugar al pasapalabra? Vamos con la primera letra.", 1, cfg); const ac = new (window.AudioContext || window.webkitAudioContext)(), bf = ac.createBuffer(1, a.length, AZ_SR); bf.copyToChannel(a, 0); const sn = ac.createBufferSource(); sn.buffer = bf; sn.connect(ac.destination); sn.start(); $m.textContent = "✅ ¡Funciona! Si te gusta, tocá Guardar."; } catch (e) { $m.textContent = "⚠️ " + e.message; } };
+      d.querySelector("#vzARg").onclick = () => { const cfg = leer(); if (!cfg.k) { $m.textContent = "Pegá primero la clave."; return; } try { localStorage.setItem(AZ_KEY, JSON.stringify(cfg)); } catch (e) {} cerrar(); try { toast("🇦🇷 Voces argentinas activadas"); } catch (e) {} };
+      const q = d.querySelector("#vzARq"); if (q) q.onclick = () => { try { localStorage.removeItem(AZ_KEY); } catch (e) {} AZ_CACHE.clear(); cerrar(); try { toast("Quitaste la clave de Azure de este navegador"); } catch (e) {} };
+      if (!document.getElementById("vzARcss")) { const st = document.createElement("style"); st.id = "vzARcss"; st.textContent = `.vzar{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:16px;background:rgba(6,12,26,.72);backdrop-filter:blur(4px)}.vzar-c{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--surface,#162033);color:var(--ink,#fff);border:1px solid var(--line,#2a3650);border-radius:20px;padding:22px;display:grid;gap:12px;box-shadow:0 30px 60px rgba(0,0,0,.45)}.vzar-c h2{margin:0;font-size:21px}.vzar-l{margin:0;font-size:14px;line-height:1.55;color:var(--muted,#b9c6e0)}.vzar-l b{color:var(--ink,#fff)}.vzar-p{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px;line-height:1.5}.vzar-p a{color:var(--blue,#5ab0ff);font-weight:800}.vzar-f{display:grid;gap:4px;font-size:12.5px;font-weight:800}.vzar-f input,.vzar-f select{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line,#2a3650);background:var(--solid,#0f1828);color:var(--ink,#fff);font:inherit;font-weight:600}.vzar-f input:focus,.vzar-f select:focus{outline:none;border-color:var(--blue,#5ab0ff)}.vzar-m{margin:0;font-size:13px;min-height:18px}.vzar-a{display:flex;gap:8px;flex-wrap:wrap}.vzar-x{all:unset;cursor:pointer;position:absolute;top:12px;right:14px;font-size:18px;padding:4px 8px;border-radius:8px}.vzar-x:hover{background:rgba(255,255,255,.08)}.vzar-x:focus-visible{outline:3px solid var(--blue,#5ab0ff)}`; document.head.appendChild(st); }
+      setTimeout(() => $k.focus(), 50); } };
+  window.vocesAR = vocesAR;
+  async function fraseST(texto, voz, o) { if (NEURO[voz] && NEURO[voz].az) return fraseAZ(texto, voz, o); const ort = PIP.ort, C = ST.cfg, S = ST.ses, st = await estiloST(voz); const tx = textoST(texto), n = tx.length;
     const ids = new BigInt64Array(n); for (let j = 0; j < n; j++) { const cp = tx.codePointAt(j); ids[j] = BigInt(cp < ST.idx.length ? ST.idx[cp] : -1); }
     const tId = new ort.Tensor("int64", ids, [1, n]), tMask = new ort.Tensor("float32", new Float32Array(n).fill(1), [1, 1, n]);
     const dur = (await S.dp.run({ text_ids: tId, style_dp: st.dp, text_mask: tMask })).duration.data[0] / (o.vel || 1);
@@ -32739,7 +32779,7 @@ Devolvé SOLO JSON: {"preguntas":[{"q":"...","opciones":["...","...","..."],"ok"
   // una sola generación por vez: evita que se pisen las voces y que el equipo se trabe
   let COLA_ST = Promise.resolve(); const enCola = (fn) => { const p = COLA_ST.then(fn, fn); COLA_ST = p.catch(() => {}); return p; };
   const sintetizar = (k, texto, o) => enCola(() => sintetizarYa(k, texto, o));
-  async function sintetizarYa(k, texto, o) { o = o || {}; await cargarST(o.avance); const sr = ST.cfg.ae.sample_rate; const voz = NEURO[k] ? k : "M1";
+  async function sintetizarYa(k, texto, o) { o = o || {}; const soloAZ = !!(NEURO[k] && NEURO[k].az && !o.vozDe); if (!soloAZ) await cargarST(o.avance); const sr = soloAZ ? AZ_SR : ST.cfg.ae.sample_rate; const voz = NEURO[k] ? k : "M1";
     const fr = (o.frases || frases(texto)).map((f) => f.trim()).filter(Boolean), out = [], partes = []; let t = 0;
     // las frases muy cortas ("¡Hola, chicos!") se dicen junto con la siguiente: suenan más naturales y estables
     const grupos = []; for (let i = 0; i < fr.length; i++) { const g = grupos[grupos.length - 1]; if (g && g.len < 38 && !(o.finEsc && o.finEsc.has(g.idx[g.idx.length - 1])) && (!o.vozDe || o.vozDe(g.idx[0]) === o.vozDe(i)) && (!o.emoDe || o.emoDe(g.idx[0]) === o.emoDe(i))) { g.idx.push(i); g.len += fr[i].length + 1; } else grupos.push({ idx: [i], len: fr[i].length }); }
@@ -38314,6 +38354,8 @@ async function pzBibBorrar(id){ const o=(PZ.bibL||[]).find(x=>x.id===id), tit=o?
       if(b.dataset.pzbibab) return pzBibAbrir(b.dataset.pzbibab); if(b.dataset.pzbibdup) return pzBibDuplicar(b.dataset.pzbibdup); if(b.dataset.pzbibdel) return pzBibBorrar(b.dataset.pzbibdel);
       if(b.dataset.pzbibf){ PZ.bib.f=b.dataset.pzbibf; return pzBibPintar(); } if(b.hasAttribute("data-pzbibnuevo")){ const n=$("#pzNuevo"); if(n) n.click(); } });
     let qt=null; v.addEventListener("input",e=>{ if(e.target.id==="pzBibQ"){ clearTimeout(qt); qt=setTimeout(()=>{ PZ.bib.q=e.target.value; pzBibPintar(); },180); } });
+    const vg=$("#pzVozGo"); if(vg&&!$("#pzVozAR")) vg.insertAdjacentHTML("afterend",`<button type="button" class="btn small" id="pzVozAR" title="Elena y Tomás, con acento argentino">🇦🇷 Voces argentinas</button>`);
+    v.addEventListener("click",e=>{ if(e.target.closest("#pzVozAR")&&window.vocesAR) window.vocesAR.abrir(); });
     pzBibDatos().then(L=>{ const n=$("#pzBibN"); if(n){ n.textContent=L.length; n.hidden=!L.length; } });
     // si nunca se eligió paso o el rosco abierto está vacío y hay roscos guardados, empezar en «Mis roscos»
     let guardado=null; try{ guardado=localStorage.getItem("pz-paso"); }catch{}
@@ -38355,6 +38397,10 @@ function pz14Css(){ if($("#pz14Css")) return; const s=document.createElement("st
 .pzb-vacio{display:grid;gap:8px;justify-items:start;padding:24px;border:1.5px dashed var(--line);border-radius:18px}.pzb-vacio p{margin:0;color:var(--muted)}
 @media(max-width:620px){.pzb-l{grid-template-columns:1fr}.pzb-bar>.btn{margin-left:0;width:100%}}
 `; document.head.appendChild(s); }
+
+pzVozSel=function(){ const s=$("#pzVoz"); if(!s) return; const N=(window.voces&&voces.NEURO)||{F2:{nombre:"Sol"},M1:{nombre:"Tomás"}}, ar=window.vocesAR&&vocesAR.activas(), prev=s.value, def=prev&&N[prev]?prev:(ar&&N.AR1?"AR1":"F2");
+  const op=([k,v])=>`<option value="${k}" ${k===def?"selected":""}>${esc(v.nombre)}${v.desc?" · "+esc(v.desc):""}</option>`, E=Object.entries(N);
+  s.innerHTML=`<optgroup label="🇦🇷 Voces argentinas${ar?"":" (hay que activarlas)"}">${E.filter(([,v])=>v.ar).map(op).join("")}</optgroup><optgroup label="Voces neutras">${E.filter(([,v])=>!v.ar).map(op).join("")}</optgroup>`; };
 
 </script>
 
