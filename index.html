@@ -39548,6 +39548,22 @@ async function pjQR(b){ const R=PZ.R, hub=R.juegosPub&&R.juegosPub.hub; if(!hub)
     await pzQRDibujar(g,url,250,380,700,PZ_C.tinta); g.font=`700 38px ${PZ_FB}`; g.fillStyle=PZ_C.gris; g.fillText("Escaneá el código con la cámara",600,1170); g.fillText("cofredidactico.com.ar",600,1230);
     await saveFile(`QR juegos - ${(R.titulo||R.tema||"").replace(/[\\/:*?"<>|]+/g," ")}.png`,await new Promise(ok=>c.toBlob(ok,"image/png")),"image/png"); }
   catch(e){ pjMsg("⚠️ "+esc(e.message)); } }
+
+// ---------- Pasapalabra · Imágenes: el pack de ChatGPT (grillas de 9) siempre a la vista ----------
+{ const _i=pzInit; pzInit=async function(){ const r=await _i.apply(this,arguments); try{ pzPackDestacar(); }catch(e){ console.warn(e); } return r; }; }
+{ const _t=pzTabla; pzTabla=function(){ const r=_t.apply(this,arguments); try{ pzPackDestacar(); }catch(e){} return r; }; }
+function pzPackDestacar(){ const pk=$(".pz-pack"); if(!pk||pk.dataset.dest) return; pk.dataset.dest="1"; pk.open=true; pk.classList.add("pz-pack-dest");
+  const b=pk.querySelector("summary b"); if(b) b.textContent="🎨 Imágenes con ChatGPT · packs de 9";
+  const pasos=document.createElement("ol"); pasos.className="pz-pk-pasos";
+  pasos.innerHTML=`<li><b>1</b><span><strong>Opcional:</strong> tocá «✨ Describir las imágenes» y Claude escribe qué dibujar en cada letra, con tu estilo.</span></li><li><b>2</b><span>Tocá <strong>«📋 Copiar pedido»</strong> en cada grilla y pegalo en ChatGPT. Cada pedido son 9 dibujos en una sola imagen.</span></li><li><b>3</b><span>Descargá la imagen de ChatGPT y tocá <strong>«⬆ Subir la grilla»</strong>: el panel la recorta y pone cada dibujo en su letra.</span></li>`;
+  const sm=pk.querySelector("summary"); sm.after(pasos);
+  if(!$("#pzPkCss")){ const s=document.createElement("style"); s.id="pzPkCss"; s.textContent=`
+.pz-pack.pz-pack-dest{border:1px solid var(--line);border-top:1px solid var(--line);background:var(--surface);border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.pz-pack.pz-pack-dest>summary b{font:700 18px Fredoka,sans-serif}
+.pz-pk-pasos{list-style:none;margin:12px 0 6px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.pz-pk-pasos li{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4}
+.pz-pk-pasos li>b{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:var(--on-navy);font-size:13px}
+.pz-pack-dest .pz-grbox{margin-top:8px}`; document.head.appendChild(s); } }
 </script>
 
 
