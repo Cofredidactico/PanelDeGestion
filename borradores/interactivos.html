@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Recursos Interactivos — Cofre Didáctico</title>
+<meta name="description" content="Plataformas interactivas para usar en el aula. Probalas directamente desde el navegador." />
+<meta name="theme-color" content="#1A2744" />
+<meta property="og:title" content="Recursos Interactivos — Cofre Didáctico" />
+<meta property="og:description" content="Plataformas interactivas. Probalas acá mismo, jugá completo gratis o sumalas a tu aula." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cofredidactico.com.ar/interactivos.html" />
+<meta property="og:image" content="https://cofredidactico.com.ar/previewinteractivos.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="es_AR" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Recursos Interactivos — Cofre Didáctico" />
+<meta name="twitter:description" content="Plataformas interactivas. Probalas acá mismo, jugá completo gratis o sumala a tu aula." />
+<meta name="twitter:image" content="https://cofredidactico.com.ar/previewinteractivos.png" />
+<link rel="icon" href="logo.png" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Cofre Didáctico" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://wsrv.nl" crossorigin />
+<link rel="dns-prefetch" href="https://wsrv.nl" />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" /></noscript>
+
+<style>
+/* ═════════════════════════════════════════════════════════
+   COFRE DIDÁCTICO — Recursos Interactivos
+   ═════════════════════════════════════════════════════════ */
+:root{
+  --primary:#2196F3; --primary-dark:#1976D2; --primary-soft:#E3F2FD;
+  --accent:#FF8A4C;
+  --card:#FFFFFF; --hdr-bg:rgba(253,252,248,.85); --dot:rgba(26,39,68,.04); --footer-bg:#1A2744;
+  --green:#4A8F5C; --green-soft:#DBEDDF;
+  --purple:#7B61FF; --purple-soft:#EDE9FF;
+  --gold:#F5A623;
+  --ink:#1A2744; --ink-2:#3E4A65; --ink-3:#6B7280; --ink-4:#9CA3AF;
+  --bg:#FBF7F2; --bg-2:#F5EFE7; --bg-3:#EDE4D6;
+  --line:#E8DFD0;
+  --r:14px; --r-lg:20px;
+  --s-1:0 2px 8px rgba(26,39,68,.07);
+  --s-2:0 12px 32px -8px rgba(26,39,68,.14);
+  --f:'Nunito',system-ui,sans-serif;
+  --f-display:'Outfit',system-ui,sans-serif;
+}
+/* ─── Tema oscuro (automático por sistema + toggle manual) ─── */
+:root[data-theme="dark"]{
+  --ink:#EEF1F6; --ink-2:#C3CAD6; --ink-3:#96A0B0; --ink-4:#6E7889;
+  --bg:#121722; --bg-2:#1A2130; --bg-3:#222B3C; --line:#2C3648;
+  --card:#1B2230; --hdr-bg:rgba(18,23,34,.85); --dot:rgba(255,255,255,.045);
+  --primary:#54ABF5; --primary-dark:#8CC6F8; --primary-soft:#16283A;
+  --accent:#FF9B63; --green:#5CC47B; --green-soft:#16281C; --gold:#F4B740; --footer-bg:#0F141D;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#EEF1F6; --ink-2:#C3CAD6; --ink-3:#96A0B0; --ink-4:#6E7889;
+    --bg:#121722; --bg-2:#1A2130; --bg-3:#222B3C; --line:#2C3648;
+    --card:#1B2230; --hdr-bg:rgba(18,23,34,.85); --dot:rgba(255,255,255,.045);
+    --primary:#54ABF5; --primary-dark:#8CC6F8; --primary-soft:#16283A;
+    --accent:#FF9B63; --green:#5CC47B; --green-soft:#16281C; --gold:#F4B740; --footer-bg:#0F141D;
+  }
+}
+.theme-toggle{width:40px;height:40px;border-radius:10px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-size:1.1rem;transition:background .15s,border-color .15s,transform .15s;}
+.theme-toggle:hover{border-color:var(--primary);transform:translateY(-1px);}
+.theme-toggle:focus-visible{outline:3px solid var(--primary-soft);outline-offset:2px;}
+
+/* ─── Barra de navegación inferior (mobile) + volver arriba ─── */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:none;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--hdr-bg);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));}
+.bottom-nav a,.bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border-radius:12px;font-size:.64rem;font-weight:800;color:var(--ink-3);background:none;transition:color .15s,background .15s;text-align:center;text-decoration:none;cursor:pointer;}
+.bottom-nav .bn-ico{font-size:1.25rem;line-height:1;}
+.bottom-nav a.active{color:var(--primary);}
+.bottom-nav a:active,.bottom-nav button:active{background:var(--bg-2);}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:85;width:46px;height:46px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;box-shadow:var(--s-2);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s,border-color .15s,color .15s;}
+.to-top.show{opacity:1;visibility:visible;transform:none;}
+.to-top:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-2px);}
+.to-top:focus-visible{outline:3px solid var(--primary-soft);outline-offset:2px;}
+@media (max-width:700px){.bottom-nav{display:grid;}body{padding-bottom:64px;}.to-top{bottom:76px;right:14px;width:42px;height:42px;}.hdr .nav a{display:none !important;}.hdr .nav{gap:0;}}
+
+
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{
+  margin:0; font-family:var(--f); font-size:16px; line-height:1.6;
+  color:var(--ink); background:var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+  background-size: 28px 28px;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block;}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;}
+a{color:inherit;text-decoration:none;}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:0;}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px;}
+
+/* ─── Header ─── */
+.hdr{position:sticky;top:0;z-index:50;background:var(--hdr-bg);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid rgba(26,39,68,.07);}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:24px;}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--f-display);font-weight:800;font-size:1.1rem;}
+.brand img{width:40px;height:40px;border-radius:10px;object-fit:cover;}
+.brand strong{color:var(--accent);}
+.nav{display:flex;align-items:center;gap:6px;}
+.nav a{padding:8px 14px;border-radius:10px;font-weight:700;font-size:.92rem;color:var(--ink-2);transition:background .15s, color .15s;}
+.nav a:hover{background:var(--bg-2);color:var(--ink);}
+.nav a.active{color:var(--purple);background:var(--purple-soft);}
+.nav-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;font-weight:800;font-size:.88rem;border:1.5px solid transparent;transition:all .2s;}
+.nav-pill-blue{background:var(--primary-soft);color:var(--primary);border-color:rgba(33,150,243,.15);}
+.nav-pill-blue:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+.nav-pill-green{background:var(--green-soft);color:var(--green);border-color:rgba(46,125,50,.15);}
+.nav-pill-green:hover{background:var(--green);color:#fff;border-color:var(--green);}
+.nav-pill-purple{background:var(--purple-soft);color:var(--purple);border-color:rgba(123,97,255,.18);}
+.nav-pill-purple:hover{background:var(--purple);color:#fff;border-color:var(--purple);}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;font-weight:700;font-size:.95rem;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s,border-color .2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.btn:hover{transform:translateY(-2px);}
+.btn-primary{background:linear-gradient(135deg,var(--purple),#5E3FE0);color:#fff;box-shadow:0 4px 14px rgba(123,97,255,.32);}
+.btn-primary:hover{box-shadow:0 8px 24px rgba(123,97,255,.45);}
+.btn-ghost{background:var(--card);border:1.5px solid var(--line);color:var(--ink);}
+.btn-ghost:hover{border-color:var(--purple);color:var(--purple);}
+.btn-green{background:linear-gradient(135deg,var(--green),#1B5E20);color:#fff;box-shadow:0 4px 14px rgba(46,125,50,.32);}
+.btn-orange{background:linear-gradient(135deg,var(--accent),#FF6B35);color:#fff;box-shadow:0 4px 14px rgba(255,138,76,.32);}
+.btn-lg{padding:15px 28px;font-size:1rem;}
+.btn-sm{padding:8px 14px;font-size:.85rem;}
+
+/* ─── Hero ─── */
+.hero-i{
+  position:relative;padding:64px 0 56px;overflow:hidden;
+  background:
+    radial-gradient(ellipse 80% 70% at 5% -10%, rgba(123,97,255,.13), transparent 55%),
+    radial-gradient(ellipse 60% 60% at 98% 110%, rgba(94,63,224,.10), transparent 55%),
+    radial-gradient(ellipse 40% 40% at 55% 50%, rgba(123,97,255,.04), transparent 60%),
+    var(--bg);
+}
+.hero-i::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle at 1px 1px, rgba(123,97,255,.06) 1px, transparent 0);
+  background-size:32px 32px;
+}
+.hero-i::after{
+  content:'';position:absolute;
+  width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle, rgba(123,97,255,.07) 0%, transparent 70%);
+  top:-300px;right:-250px;pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);padding:8px 16px;border-radius:99px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);box-shadow:var(--s-1);}
+.hero-i h1{font-size:clamp(2.2rem, 5vw, 3.6rem);margin:18px 0 18px;text-wrap:balance;}
+.hero-i h1 em{font-style:normal;background:linear-gradient(135deg,var(--purple),var(--primary));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-i p.lead{font-size:1.05rem;color:var(--ink-2);max-width:520px;margin:0 0 24px;}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;}
+.hero-points{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px;}
+.hero-pt{display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--ink-2);font-weight:700;}
+.hero-pt .pt-em{width:32px;height:32px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;border:1px solid var(--line);font-size:.95rem;}
+
+/* Hero mockup: laptop simplificada */
+.mock{position:relative;aspect-ratio:5/4;}
+.mock-screen{position:absolute;left:6%;top:0;right:6%;height:78%;background:var(--card);border:8px solid #2A3142;border-radius:18px 18px 8px 8px;overflow:hidden;box-shadow:0 22px 50px rgba(26,39,68,.18);}
+.mock-screen::before{content:'';position:absolute;top:0;left:0;right:0;height:18px;background:#1A2330;display:flex;}
+.mock-screen-bd{position:absolute;inset:18px 0 0;background:linear-gradient(135deg,#F3E8FF,#E3F2FD);display:flex;align-items:center;justify-content:center;padding:24px;}
+.mock-blob{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;}
+.mock-card{background:var(--card);border-radius:10px;height:54px;border:1px solid rgba(26,39,68,.06);box-shadow:0 4px 10px rgba(26,39,68,.06);position:relative;overflow:hidden;}
+.mock-card::before{content:'';position:absolute;left:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--primary));}
+.mock-card::after{content:'';position:absolute;left:38px;top:18px;right:10px;height:6px;border-radius:3px;background:var(--bg-3);}
+.mock-card span{position:absolute;left:38px;bottom:14px;width:50%;height:5px;border-radius:3px;background:var(--bg-3);display:block;}
+.mock-base{position:absolute;left:0;right:0;bottom:0;height:8%;background:linear-gradient(180deg,#2A3142,#1A2330);border-radius:0 0 14px 14px;}
+.mock-base::after{content:'';position:absolute;left:50%;transform:translateX(-50%);top:0;width:22%;height:5px;background:#0E141F;border-radius:0 0 6px 6px;}
+
+/* ─── Sec ─── */
+.sec{padding:64px 0;}
+.sec-hd{margin-bottom:36px;}
+.sec-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--purple-soft),rgba(123,97,255,.04));color:var(--purple);padding:7px 16px;border-radius:99px;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(123,97,255,.16);margin-bottom:14px;}
+.sec-h{font-size:clamp(1.8rem,3.5vw,2.5rem);margin-bottom:10px;text-wrap:balance;}
+.sec-h em{font-style:normal;background:linear-gradient(135deg,var(--purple),var(--primary));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.sec-sub{color:var(--ink-3);max-width:600px;font-size:1.02rem;}
+
+/* ─── Grid de interactivos ─── */
+.grid-i{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px;}
+.card-i{background:var(--card);border-radius:var(--r-lg);border:1px solid rgba(26,39,68,.07);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--s-1);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s, border-color .25s;position:relative;}
+.card-i:hover{
+  transform:translateY(-8px) scale(1.01);
+  box-shadow:0 20px 50px -12px rgba(123,97,255,.22), 0 8px 20px rgba(26,39,68,.08);
+  border-color:rgba(123,97,255,.3);
+}
+.card-i-media{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,#F3E8FF,#E3F2FD);}
+.card-i-media img{width:100%;height:100%;object-fit:cover;transition:transform .5s;}
+.card-i:hover .card-i-media img{transform:scale(1.05);}
+.card-i-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(26,39,68,0) 40%,rgba(26,39,68,.65) 100%);
+  display:flex;align-items:flex-end;justify-content:center;padding:14px;
+  transition:background .3s;
+}
+.card-i:hover .card-i-overlay{
+  background:linear-gradient(180deg,rgba(123,97,255,.05) 0%,rgba(26,39,68,.7) 100%);
+}
+.card-i-play{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:68px;height:68px;border-radius:50%;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 14px 40px rgba(26,39,68,.3), 0 0 0 6px rgba(255,255,255,.25);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s;
+  font-size:1.5rem;opacity:.92;
+}
+.card-i:hover .card-i-play{
+  transform:translate(-50%,-50%) scale(1.15);
+  opacity:1;
+  box-shadow:0 20px 50px rgba(123,97,255,.3), 0 0 0 8px rgba(255,255,255,.3);
+}
+.card-i-tag{position:absolute;top:12px;left:12px;background:var(--card);padding:5px 11px;border-radius:99px;font-size:.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);box-shadow:var(--s-1);}
+.card-i-tag.gratis{background:var(--green);color:#fff;}
+.card-i-tag.pago{background:var(--gold);color:#fff;}
+.card-i-ribbon{position:absolute;top:12px;right:12px;background:var(--accent);color:#fff;padding:5px 11px;border-radius:99px;font-size:.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;box-shadow:var(--s-2);}
+.card-i-bd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1;}
+.card-i-meta{display:flex;gap:8px;flex-wrap:wrap;}
+.chip-meta{display:inline-flex;align-items:center;gap:4px;background:var(--bg-2);color:var(--ink-2);padding:3px 10px;border-radius:99px;font-size:.74rem;font-weight:700;}
+.card-i-tt{font-family:var(--f-display);font-size:1.1rem;font-weight:800;color:var(--ink);line-height:1.2;}
+.card-i-de{font-size:.88rem;color:var(--ink-3);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-i-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:14px;border-top:1px dashed var(--line);}
+.card-i-foot .price{font-family:var(--f-display);font-weight:800;font-size:1rem;color:var(--ink);}
+.card-i-foot .price.gratis{color:var(--green);}
+.card-i-foot .btn-play{
+  background:linear-gradient(135deg,var(--purple),#5E3FE0);color:#fff;
+  padding:9px 16px;border-radius:10px;font-size:.84rem;font-weight:800;
+  display:inline-flex;gap:6px;align-items:center;
+  transition:transform .2s, box-shadow .2s;
+  box-shadow:0 3px 10px rgba(123,97,255,.3);
+}
+.card-i:hover .btn-play{
+  transform:translateY(-1px);
+  box-shadow:0 8px 20px rgba(123,97,255,.45);
+}
+
+/* ─── Filtros ─── */
+.filtros-i{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;align-items:center;}
+.chip-i{background:var(--card);border:1.5px solid var(--line);padding:8px 14px;border-radius:99px;font-size:.86rem;font-weight:700;color:var(--ink-2);transition:all .2s;}
+.chip-i:hover{border-color:var(--purple);color:var(--purple);}
+.chip-i.on{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+.chip-i .count{margin-left:6px;font-size:.72rem;background:var(--bg-2);padding:1px 7px;border-radius:99px;color:var(--ink-3);}
+.chip-i.on .count{background:rgba(255,255,255,.18);color:#fff;}
+
+/* ─── Interactivos por tipo: pestañas, filtros, pasapalabras y juegos ─── */
+.tabs-i[hidden],.barra-i[hidden],.tipos-i[hidden],.filtros-i[hidden],.grid-i[hidden]{display:none!important;}
+.tabs-i{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;}
+.tab-i{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 18px;font-family:var(--f-display);font-weight:800;font-size:1rem;color:var(--ink);transition:border-color .2s,background .2s;min-height:52px;}
+.tab-i:hover{border-color:var(--purple);}
+.tab-i[aria-selected="true"]{background:var(--purple);border-color:var(--purple);color:#fff;}
+.tab-i .n{font-size:.78rem;border-radius:99px;padding:2px 9px;background:var(--bg-2);color:var(--ink-2);}
+.tab-i[aria-selected="true"] .n{background:rgba(255,255,255,.24);color:#fff;}
+.barra-i{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.barra-i input,.barra-i select{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;font:700 .95rem var(--f-body,Nunito),sans-serif;min-height:46px;}
+.barra-i input{flex:1 1 220px;min-width:0;}.barra-i select{flex:0 1 230px;min-width:0;}
+.barra-i input:focus-visible,.barra-i select:focus-visible,.tab-i:focus-visible,.jt:focus-visible{outline:3px solid var(--primary);outline-offset:2px;}
+.tipos-i{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:12px;scrollbar-width:thin;}
+.tipos-i .chip-i{flex:0 0 auto;white-space:nowrap;}
+.bloque-i{margin:0 0 44px;}
+.bloque-hd{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 16px;}
+.bloque-hd h3{font-family:var(--f-display);font-size:1.45rem;font-weight:800;color:var(--ink);line-height:1.15;}
+.bloque-hd p{color:var(--ink-3);font-size:.95rem;margin-top:4px;}
+.bloque-hd button{flex:0 0 auto;color:var(--purple);font-weight:800;font-size:.95rem;padding:8px 4px;text-decoration:underline;text-underline-offset:4px;}
+.card-i a.btn-play{text-decoration:none;}
+.card-i-media.pp img{object-position:50% 12%;}
+.card-i-media .ic-g{position:absolute;inset:0;display:grid;place-items:center;font-size:4.2rem;}
+.card-i-media.pp .card-i-tag{top:auto;bottom:12px;}.card-i-media.pp .card-i-play,.card-i-media.pp .card-i-overlay{display:none;}
+.card-i-foot .cua{font-weight:800;font-size:.85rem;color:var(--purple);text-decoration:underline;text-underline-offset:3px;}
+.temas-i{display:grid;gap:18px;}
+.tema-i{display:grid;grid-template-columns:200px minmax(0,1fr);background:var(--card);border:1px solid rgba(26,39,68,.07);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--s-1);}
+.tema-i-img{position:relative;min-height:190px;background:linear-gradient(160deg,var(--c1),var(--c2));}
+.tema-i-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;}
+.tema-i-bd{padding:20px 22px;min-width:0;}
+.tema-i-bd h4{font-family:var(--f-display);font-size:1.3rem;font-weight:800;color:var(--ink);line-height:1.2;}
+.tema-i-bd>p{color:var(--ink-3);font-size:.92rem;margin:4px 0 14px;}
+.jts{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;}
+.jt{display:flex;align-items:center;gap:9px;background:var(--bg-3);border:1.5px solid transparent;border-radius:14px;padding:9px 11px;font-weight:800;font-size:.9rem;line-height:1.2;color:var(--ink);text-decoration:none;min-height:48px;}
+.jt:hover{border-color:var(--purple);}
+.jt i{font-style:normal;font-size:1.3rem;flex:0 0 auto;}.jt span{min-width:0;flex:1;}.jt em{display:block;width:max-content;margin-top:3px;font-style:normal;font-size:.72rem;font-weight:800;color:#0B6B37;background:#D6F5E2;border-radius:99px;padding:2px 7px;}
+.tema-i-pie{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:center;margin-top:14px;}
+.tema-i-pie a,.tema-i-pie button{font-weight:800;font-size:.92rem;color:var(--purple);text-decoration:underline;text-underline-offset:4px;padding:6px 0;}
+.tema-i-pie a.btn-play{background:linear-gradient(135deg,var(--purple),#5E3FE0);color:#fff;text-decoration:none;border-radius:10px;padding:11px 16px;}
+.nota-i{color:var(--ink-3);font-size:.92rem;margin:0 0 16px;max-width:70ch;}
+@media(max-width:700px){
+  .tabs-i{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-right:-16px;padding-right:16px;scrollbar-width:none;}
+  .tab-i{flex:0 0 auto;padding:10px 14px;font-size:.93rem;min-height:48px;}
+  .barra-i select{flex:1 1 130px;}
+  .tema-i{grid-template-columns:1fr;}.tema-i-img{min-height:0;height:150px;}.tema-i-bd{padding:16px;}
+  .jts{grid-template-columns:1fr 1fr;}.jt{padding:8px 9px;font-size:.84rem;gap:7px;}
+  .bloque-hd h3{font-size:1.2rem;}.bloque-i{margin-bottom:32px;}
+}
+
+/* ─── Cómo funciona ─── */
+.como{
+  background:linear-gradient(180deg,var(--card),var(--bg-2));
+  position:relative;overflow:hidden;
+}
+.como::before{
+  content:'';position:absolute;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle, rgba(123,97,255,.05) 0%, transparent 70%);
+  top:-200px;right:-150px;pointer-events:none;
+}
+.como-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:0;position:relative;
+}
+.como-grid::before{
+  content:'';position:absolute;top:52px;left:calc(16.6% + 24px);right:calc(16.6% + 24px);
+  height:2px;background:linear-gradient(90deg,var(--purple-soft),rgba(123,97,255,.1),var(--purple-soft));
+  border-radius:99px;
+}
+.como-card{
+  background:transparent;padding:32px 28px;text-align:left;position:relative;
+}
+.como-step{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--purple),#5E3FE0);
+  color:#fff;font-family:var(--f-display);font-weight:800;font-size:.9rem;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:20px;
+  box-shadow:0 4px 14px rgba(123,97,255,.35);
+  position:relative;z-index:1;
+}
+.como-em{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--purple-soft),#EDE9FF);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:14px;border:1px solid rgba(123,97,255,.12);}
+.como-card h3{font-size:1.08rem;margin-bottom:8px;font-weight:800;}
+.como-card p{font-size:.92rem;color:var(--ink-3);margin:0;line-height:1.55;}
+
+/* ─── Footer (igual que el index) ─── */
+footer{background:var(--footer-bg);color:#D1D7E0;padding:0;}
+.ft-main{padding:36px 0 28px;border-bottom:1px solid rgba(255,255,255,.08);}
+.ft-grid{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+.ft-brand{display:flex;align-items:center;gap:10px;color:#fff;font-family:var(--f-display);font-weight:800;font-size:1.1rem;}
+.ft-brand img{width:44px;height:44px;border-radius:10px;object-fit:cover;}
+.ft-brand strong{color:var(--accent);}
+.ft-nav-links{display:flex;gap:18px;flex-wrap:wrap;}
+.ft-nav-links a{color:rgba(255,255,255,.62);font-size:.88rem;transition:color .15s;font-weight:600;}
+.ft-nav-links a:hover{color:#fff;}
+.ft-social-row{display:flex;gap:10px;flex-wrap:wrap;}
+.ft-social-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-width:60px;padding:10px 12px;border-radius:12px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);
+  text-decoration:none;color:#fff;
+  transition:background .15s,transform .15s,border-color .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.ft-social-btn:hover{background:rgba(255,255,255,.18);transform:translateY(-3px);border-color:rgba(255,255,255,.25);}
+.ft-social-btn .ft-btn-icon{font-size:1.2rem;line-height:1;}
+.ft-social-btn .ft-btn-label{font-size:.6rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.55);line-height:1;}
+.ft-bottom-wrap{background:rgba(0,0,0,.2);}
+.ft-bottom{padding:14px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:.76rem;color:rgba(255,255,255,.38);}
+.ft-bottom a{color:rgba(255,255,255,.5);transition:color .15s;}
+.ft-bottom a:hover{color:#fff;}
+@media(max-width:640px){.ft-grid{flex-direction:column;align-items:flex-start;gap:18px;}.ft-bottom{flex-direction:column;text-align:center;gap:6px;}}
+
+/* WhatsApp flotante deshabilitado — descomentar cuando el número esté listo */
+
+/* ═════════ MODAL IFRAME — el corazón de la página ═════════ */
+.modal{position:fixed;inset:0;background:rgba(15,20,30,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:100;display:none;flex-direction:column;}
+.modal.open{display:flex;animation:modalFadeIn .3s cubic-bezier(.2,.8,.2,1) both;}
+@keyframes modalFadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-stage{flex:1;position:relative;margin:0 22px calc(22px + env(safe-area-inset-bottom));border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 20px 60px rgba(0,0,0,.4);animation:modalSlideIn .35s .05s cubic-bezier(.2,.8,.2,1) both;}
+.modal-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 22px;color:#fff;flex:none;
+  background:linear-gradient(180deg,rgba(15,20,30,.6),transparent);
+}
+.modal-tt{font-family:var(--f-display);font-weight:800;font-size:1rem;display:flex;align-items:center;gap:10px;}
+.modal-tt .modal-em{font-size:1.2rem;}
+.modal-clock{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.1);padding:7px 14px;border-radius:99px;
+  font-weight:800;font-size:.86rem;letter-spacing:.04em;
+}
+.modal-clock.warn{background:var(--accent);color:#fff;animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+.modal-x{
+  width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;font-weight:800;
+  transition:background .2s;
+}
+.modal-x:hover{background:rgba(255,255,255,.2);}
+.modal-stage{flex:1;position:relative;margin:0 22px 22px;border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 20px 60px rgba(0,0,0,.4);}
+.modal-iframe{position:absolute;inset:0;border:0;width:100%;height:100%;background:var(--card);}
+.modal-cover{
+  position:absolute;inset:0;background:rgba(15,20,30,.95);backdrop-filter:blur(6px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;text-align:center;color:#fff;z-index:5;
+}
+.modal-cover.show{display:flex;}
+.modal-cover .ic{
+  width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--purple),var(--primary));
+  display:flex;align-items:center;justify-content:center;font-size:2.4rem;margin-bottom:24px;
+  box-shadow:0 20px 50px rgba(123,97,255,.4);
+}
+.modal-cover h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:0 0 12px;text-wrap:balance;max-width:600px;}
+.modal-cover p{font-size:1rem;max-width:520px;line-height:1.55;margin:0 0 28px;color:rgba(255,255,255,.82);}
+.modal-cover-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+.modal-cover .btn{border:0;}
+.modal-cover .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2);}
+.modal-cover .btn-ghost:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3);}
+
+/* ─── Skeleton ─── */
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+.skel{background:linear-gradient(110deg,var(--bg-2) 8%,var(--bg-3) 18%,var(--bg-2) 33%);background-size:200% 100%;animation:shimmer 1.6s linear infinite;border-radius:8px;}
+
+/* ─── Reveal ─── */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .7s, transform .7s;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* ─── Hero & card entrance animations ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+@keyframes badgePop{0%{opacity:0;transform:scale(.8) translateY(8px);}70%{transform:scale(1.05) translateY(-2px);}100%{opacity:1;transform:scale(1) translateY(0);}}
+@keyframes mockFloat{0%,100%{transform:translateY(0) rotate(0deg);}50%{transform:translateY(-8px) rotate(.5deg);}}
+@keyframes modalSlideIn{from{opacity:0;transform:scale(.96) translateY(10px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.hero-badge{animation:badgePop .55s cubic-bezier(.2,.8,.2,1) both;}
+.hero-i h1{animation:fadeUp .65s .1s cubic-bezier(.2,.8,.2,1) both;}
+.hero-i p.lead{animation:fadeUp .65s .22s cubic-bezier(.2,.8,.2,1) both;}
+.hero-cta{animation:fadeUp .65s .34s cubic-bezier(.2,.8,.2,1) both;}
+.hero-points{animation:fadeUp .65s .46s cubic-bezier(.2,.8,.2,1) both;}
+.mock{animation:mockFloat 5s ease-in-out infinite;}
+
+/* ─── Empty ─── */
+.empty{text-align:center;padding:60px 20px;color:var(--ink-3);grid-column:1/-1;}
+.empty-em{font-size:3.4rem;margin-bottom:14px;}
+.empty h3{font-size:1.4rem;color:var(--ink);margin-bottom:8px;}
+
+/* ══ TABLET (≤840px) ══ */
+@media (max-width:840px){
+  .hero-grid{grid-template-columns:1fr;}
+  .mock{display:none;} /* ocultar mockup en mobile — gana espacio */
+  .ft-grid{grid-template-columns:1fr 1fr;}
+  .nav .hide-mobile{display:none;}
+  .nav{gap:6px;}
+  .hdr-in{gap:10px;}
+  .hero-i{padding:36px 0 40px;}
+  .hero-i p.lead{font-size:.96rem;}
+  .hero-cta{gap:10px;}
+  .hero-points{gap:14px;margin-top:20px;}
+  .hero-pt{font-size:.86rem;}
+  /* Cómo funciona: horizontal compacto */
+  .como-grid{grid-template-columns:repeat(3,1fr);gap:0;}
+  .como-card{padding:20px 16px;}
+  .como-em{width:40px;height:40px;font-size:1.1rem;margin-bottom:10px;}
+  .como-step{width:32px;height:32px;font-size:.8rem;margin-bottom:14px;}
+  .como-card h3{font-size:.95rem;}
+  .como-card p{font-size:.82rem;}
+  /* Cards más compactas */
+  .card-i-media{aspect-ratio:16/9;}
+  .card-i-bd{padding:14px 16px 16px;gap:6px;}
+  .card-i-tt{font-size:1rem;}
+}
+
+/* ══ MOBILE (≤600px) ══ */
+@media (max-width:600px){
+  .sec{padding:36px 0;}
+  .wrap{padding:0 16px;}
+  .hero-i{padding:28px 0 32px;}
+  .hero-i h1{font-size:1.85rem;margin:12px 0 12px;}
+  .hero-i p.lead{font-size:.92rem;margin-bottom:16px;}
+  .hero-cta{flex-direction:column;gap:8px;}
+  .hero-cta .btn{width:100%;justify-content:center;padding:13px 20px;}
+  .hero-points{gap:10px;margin-top:16px;}
+  .hero-pt{font-size:.82rem;}
+  .hero-pt .pt-em{width:28px;height:28px;font-size:.82rem;}
+
+  /* Cómo funciona: compacto horizontal con scroll si hace falta */
+  .como{padding:28px 0;}
+  .como-grid{
+    display:flex;gap:0;
+    background:var(--bg-2);
+    border-radius:16px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .como-grid::before{display:none;}
+  .como-card{
+    flex:1;padding:18px 14px;
+    border-right:1px solid var(--line);
+    text-align:center;
+  }
+  .como-card:last-child{border-right:none;}
+  .como-step{
+    margin:0 auto 10px;
+    width:28px;height:28px;font-size:.74rem;
+  }
+  .como-em{
+    width:36px;height:36px;font-size:1rem;
+    margin:0 auto 8px;border-radius:10px;
+  }
+  .como-card h3{font-size:.82rem;margin-bottom:4px;}
+  .como-card p{font-size:.76rem;line-height:1.4;color:var(--ink-3);}
+  .sec-hd{margin-bottom:16px;}
+  .sec-h{font-size:1.5rem;}
+
+  /* Cards: 2 columnas compactas en mobile */
+  .grid-i{grid-template-columns:repeat(2,1fr);gap:12px;}
+  .card-i-media{aspect-ratio:4/3;}
+  .card-i-play{width:48px;height:48px;font-size:1.1rem;}
+  .card-i-bd{padding:10px 12px 12px;gap:5px;}
+  .card-i-tt{font-size:.9rem;line-height:1.2;}
+  .card-i-de{font-size:.78rem;-webkit-line-clamp:2;}
+  .card-i-foot{padding-top:10px;}
+  .card-i-foot .price{font-size:.9rem;}
+  .card-i-foot .btn-play{padding:7px 11px;font-size:.78rem;gap:4px;}
+  .card-i-tag{font-size:.62rem;padding:3px 8px;top:8px;left:8px;}
+  .card-i-ribbon{font-size:.62rem;padding:3px 8px;top:8px;right:8px;}
+  .chip-meta{font-size:.68rem;padding:2px 8px;}
+
+  /* Filtros: scroll horizontal */
+  .filtros-i{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    padding-bottom:8px;
+    -webkit-overflow-scrolling:touch;
+    scroll-snap-type:x mandatory;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .filtros-i::-webkit-scrollbar{display:none;}
+  .chip-i{
+    flex:none;
+    scroll-snap-align:start;
+    padding:8px 14px;
+    font-size:.82rem;
+    white-space:nowrap;
+    min-height:40px;
+  }
+
+  /* Modal */
+  .modal-bar{padding:10px 14px;}
+  .modal-stage{margin:0 8px 8px;border-radius:12px;}
+  .modal-tt{font-size:.86rem;}
+  .modal-clock{padding:5px 10px;font-size:.78rem;}
+
+  /* Footer */
+  .ft-grid{grid-template-columns:1fr;}
+  .ft-bottom{flex-direction:column;text-align:center;gap:8px;}
+}
+
+/* ══ MOBILE PEQUEÑO (≤380px) ══ */
+@media (max-width:380px){
+  .hide-xs{display:none;}
+  .brand img{width:34px;height:34px;}
+  .brand span{font-size:.88rem;}
+  .nav-pill{padding:6px 9px;font-size:.78rem;}
+  .grid-i{grid-template-columns:1fr;} /* 1 col en pantallas muy chicas */
+  .hero-i h1{font-size:1.65rem;}
+}
+/* Fix navegador interno de Instagram/Facebook (IAB) */
+html.is-iab,html.is-iab body{max-width:100vw!important;overflow-x:hidden!important;width:100%!important;}
+html.is-iab .hdr{width:100%!important;}
+html.is-iab .wrap{max-width:100%!important;padding:0 16px!important;}
+html.is-iab *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+/* Barra "Abrir en tu navegador" (solo dentro del navegador de Instagram) */
+.iab-bar{position:fixed;top:0;left:0;right:0;z-index:600;display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(135deg,#2196F3,#0D63C4);color:#fff;font-weight:700;font-size:.82rem;box-shadow:0 3px 14px rgba(0,0,0,.22);}
+.iab-bar .iab-txt{flex:1;line-height:1.25;}
+.iab-bar .iab-act{background:#fff;color:#1565C0;border:none;border-radius:8px;padding:7px 13px;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap;}
+.iab-bar .iab-x{background:rgba(255,255,255,.22);color:#fff;border:none;border-radius:7px;width:28px;height:28px;font-size:.85rem;cursor:pointer;flex:none;line-height:1;}
+body.has-iab-bar{padding-top:48px;}
+body.has-iab-bar .hdr{top:48px;}
+</style>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="52b78f4b-a423-415e-bea9-beb9a2424bcc"></script>
+<script>
+(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();
+// Fix navegador interno de Instagram/Facebook (IAB): zoom, viewport y ancho
+(function(){
+  var ua = navigator.userAgent || '';
+  if(!/Instagram|FBAN|FBAV|FB_IAB|FB4A|FBIOS/i.test(ua)) return;
+  var vp = document.querySelector('meta[name="viewport"]');
+  if(vp) vp.setAttribute('content','width=device-width, initial-scale=1.0, shrink-to-fit=no');
+  document.documentElement.style.zoom = '1';
+  document.documentElement.style.webkitTextSizeAdjust = '100%';
+  document.documentElement.classList.add('is-iab');
+  var fixWidth = function(){ var w = window.innerWidth; if(document.body){ document.body.style.maxWidth = w+'px'; document.body.style.overflowX = 'hidden'; } };
+  window.addEventListener('DOMContentLoaded', fixWidth);
+  window.addEventListener('resize', fixWidth);
+})();
+// Barra "Abrir en tu navegador" dentro del navegador de Instagram/Facebook
+(function(){
+  var ua = navigator.userAgent || '';
+  if(!/Instagram|FBAN|FBAV|FB_IAB|FB4A|FBIOS/i.test(ua)) return;
+  try{ if(sessionStorage.getItem('iabbar_x')==='1') return; }catch(e){}
+  var isAndroid = /Android/i.test(ua);
+  function build(){
+    if(!document.body || document.getElementById('iab-bar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'iab-bar'; bar.className = 'iab-bar';
+    bar.innerHTML = '<span class="iab-txt">🚀 Para verlo más rápido, abrí esto en tu navegador</span>'
+      + '<button class="iab-act" type="button">' + (isAndroid ? 'Abrir' : 'Cómo') + '</button>'
+      + '<button class="iab-x" type="button" aria-label="Cerrar">✕</button>';
+    document.body.appendChild(bar);
+    document.body.classList.add('has-iab-bar');
+    bar.querySelector('.iab-x').addEventListener('click', function(){
+      bar.remove(); document.body.classList.remove('has-iab-bar');
+      try{ sessionStorage.setItem('iabbar_x','1'); }catch(e){}
+    });
+    bar.querySelector('.iab-act').addEventListener('click', function(){
+      var url = location.href;
+      if(isAndroid){
+        var host = location.host + location.pathname + location.search;
+        window.location.href = 'intent://' + host + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+      } else {
+        bar.querySelector('.iab-txt').textContent = 'Tocá  ⋯  (arriba a la derecha) → "Abrir en el navegador"';
+        var b = this; try{ navigator.clipboard && navigator.clipboard.writeText(url); }catch(e){}
+        b.textContent = 'Link copiado ✓'; setTimeout(function(){ b.textContent = 'Cómo'; }, 3000);
+      }
+    });
+  }
+  if(document.body) build(); else document.addEventListener('DOMContentLoaded', build);
+})();
+</script>
+</head>
+<body>
+
+<!-- Header -->
+
+
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a href="index.html" class="brand">
+      <img src="logo.png" alt="Cofre Didáctico" onerror="this.style.display='none'" />
+      <span>Cofre <strong>Didáctico</strong></span>
+    </a>
+    <nav class="nav">
+      <a href="index.html#catalogo" class="nav-pill nav-pill-blue">📚 Catálogo</a>
+      <a href="interactivos.html" class="active hide-mobile">🎮 Interactivos</a>
+      <a href="gratis.html" class="nav-pill nav-pill-green">🎁 Gratis</a>
+      <a href="index.html#newsletter" class="btn btn-ghost btn-sm hide-xs">📧 Newsletter</a>
+      <a href="herramientas.html">🧰 Aula</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar tema claro/oscuro" title="Cambiar tema" onclick="cambiarTema()">🌙</button>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero-i">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-badge">🎮 Plataformas interactivas</div>
+      <h1>Recursos para <em>jugar y aprender</em> en el aula</h1>
+      <p class="lead">Plataformas didácticas que tus estudiantes pueden usar desde cualquier dispositivo. Probá cada una directamente acá, y si te gusta, jugá completo gratis o sumala a tu aula.</p>
+      <div class="hero-cta">
+        <a href="#grid-i" class="btn btn-primary btn-lg">Ver recursos ↓</a>
+        <a href="index.html#newsletter" class="btn btn-ghost btn-lg">📧 Avisame de nuevos</a>
+      </div>
+      <div class="hero-points">
+        <div class="hero-pt"><span class="pt-em">⚡</span>Probá al instante</div>
+        <div class="hero-pt"><span class="pt-em">📱</span>Cualquier dispositivo</div>
+        <div class="hero-pt"><span class="pt-em">🆓</span>Algunos gratis</div>
+      </div>
+    </div>
+    <div class="mock" aria-hidden="true">
+      <div class="mock-screen">
+        <div class="mock-screen-bd">
+          <div class="mock-blob">
+            <div class="mock-card"><span></span></div>
+            <div class="mock-card"><span></span></div>
+            <div class="mock-card"><span></span></div>
+            <div class="mock-card"><span></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="mock-base"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Cómo funciona -->
+<section class="sec como">
+  <div class="wrap">
+    <div class="sec-hd" style="text-align:center;">
+      <div class="sec-badge">✨ Así funciona</div>
+      <h2 class="sec-h">3 pasos para <em>probar</em> y usar en clase</h2>
+    </div>
+    <div class="como-grid">
+      <div class="como-card reveal">
+        <div class="como-step">01</div>
+        <div class="como-em">🖱️</div>
+        <h3>Elegí un recurso</h3>
+        <p>Filtrá por efeméride, ciclo o tipo de juego y tocá el que te interese.</p>
+      </div>
+      <div class="como-card reveal">
+        <div class="como-step">02</div>
+        <div class="como-em">⏱️</div>
+        <h3>Probalo en el momento</h3>
+        <p>La plataforma se abre acá mismo. Sin descargas, sin registros.</p>
+      </div>
+      <div class="como-card reveal">
+        <div class="como-step">03</div>
+        <div class="como-em">🚀</div>
+        <h3>Jugá completo o llevátelo</h3>
+        <p>Si es gratis, te llevamos a la versión completa. Si es de pago, sumalo a tu aula.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Grid -->
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div class="sec-badge">🎮 Catálogo interactivo</div>
+      <h2 class="sec-h">Recursos <em>para probar ya</em></h2>
+      <p class="sec-sub">Elegí qué querés usar: cuadernillos interactivos, pasapalabras o juegos de cada efeméride. Se prueban sin instalar nada.</p>
+    </div>
+
+    <div class="tabs-i" id="tabs-i" role="tablist" aria-label="Tipo de recurso" hidden></div>
+    <div class="barra-i" id="barra-i" hidden>
+      <input type="search" id="bus-i" placeholder="Buscar tema o juego…" aria-label="Buscar tema o juego">
+      <select id="efe-i" aria-label="Efeméride"></select>
+      <select id="cic-i" aria-label="Ciclo"></select>
+    </div>
+    <div class="tipos-i" id="tipos-i" hidden></div>
+    <div class="filtros-i" id="filtros"></div>
+
+    <div id="extra-i" hidden></div>
+    <div class="grid-i" id="grid-i">
+      <div class="card-i"><div class="card-i-media skel" style="aspect-ratio:16/10;"></div><div class="card-i-bd"><div class="skel" style="height:14px;margin-bottom:8px;"></div><div class="skel" style="height:32px;"></div></div></div>
+      <div class="card-i"><div class="card-i-media skel" style="aspect-ratio:16/10;"></div><div class="card-i-bd"><div class="skel" style="height:14px;margin-bottom:8px;"></div><div class="skel" style="height:32px;"></div></div></div>
+      <div class="card-i"><div class="card-i-media skel" style="aspect-ratio:16/10;"></div><div class="card-i-bd"><div class="skel" style="height:14px;margin-bottom:8px;"></div><div class="skel" style="height:32px;"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer (igual que el index) -->
+<footer>
+  <div class="ft-main">
+    <div class="wrap">
+      <div class="ft-grid">
+        <a href="index.html" class="ft-brand">
+          <img src="logo.png" alt="Cofre Didáctico" onerror="this.style.display='none'" />
+          <span>Cofre <strong>Didáctico</strong></span>
+        </a>
+        <nav class="ft-nav-links">
+          <a href="index.html#catalogo">Catálogo</a>
+          <a href="gratis.html">🎁 Gratis</a>
+          <a href="interactivos.html">🎮 Interactivos</a>
+          <a href="index.html#por-que">Nosotros</a>
+          <a href="index.html#faq">FAQ</a>
+          <a href="index.html#newsletter">Newsletter</a>
+        </nav>
+        <div class="ft-social-row" id="ft-social-row"></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft-bottom-wrap">
+    <div class="wrap">
+      <div class="ft-bottom">
+        <span>© <span id="year"></span> Cofre Didáctico · Hecho con ❤️ para docentes de todo el mundo</span>
+        <span id="ft-email-link"></span>
+        <a href="arrepentimiento.html" class="ft-arrep">↩️ Botón de arrepentimiento</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- WhatsApp flotante deshabilitado — descomentar cuando el número esté listo -->
+
+<!-- ═════════ MODAL para iframe ═════════ -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-tt">
+  <div class="modal-bar">
+    <div class="modal-tt"><span class="modal-em">🎮</span><span id="modal-tt">Cargando…</span></div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="modal-clock" id="modal-clock">⏱ <span id="modal-secs">30</span>s</div>
+      <button class="modal-x" onclick="cerrarModal()" aria-label="Cerrar">✕</button>
+    </div>
+  </div>
+  <div class="modal-stage">
+    <iframe class="modal-iframe" id="modal-iframe" src="about:blank" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe>
+    <div class="modal-cover" id="modal-cover">
+      <div class="ic" id="cover-em">🎉</div>
+      <h2 id="cover-tt">¿Te gustó?</h2>
+      <p id="cover-de">Seguí jugando la versión completa o llevatela para usarla en tu aula.</p>
+      <div class="modal-cover-cta">
+        <a href="#" id="cover-primary" target="_blank" rel="noopener" class="btn btn-primary btn-lg">Jugar completo →</a>
+        <button class="btn btn-ghost btn-lg" onclick="extender()">⏱ Probar 30s más</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+const NIVELES = {
+  'inicial':'🧸 Inicial', '1ciclo':'1️⃣ 1° Ciclo',
+  '2ciclo':'2️⃣ 2° Ciclo', 'secundaria':'🎒 Secundaria',
+  'multinivel':'🌎 Multinivel'
+};
+
+let _data = null;
+let _filtroNivel = 'todos';
+let _filtroAcceso = 'todos';
+let _activeItem = null;
+let _timerId = null;
+let _secsLeft = 30;
+
+// Optimiza imágenes al vuelo (CDN gratis wsrv.nl): redimensiona + comprime + WebP.
+function _imgAbs(ruta){
+  if (!ruta) return '';
+  if (/^https?:\/\//i.test(ruta)) return ruta;
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  return base + String(ruta).replace(/^\//,'');
+}
+function imgOpt(ruta, w){
+  if (/^data:image\//.test(ruta || '')) return ruta;
+  const abs = _imgAbs(ruta); if (!abs) return '';
+  const host = abs.replace(/^https?:\/\//i,'');
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(host) + '&w=' + (w||600) + '&output=webp&q=80&we';
+}
+
+fetch('productos.json?v=' + Math.floor(Date.now() / 60000))
+  .then(r => r.json())
+  .then(async data => { /* lo último que subiste aparece primero */ if (data && Array.isArray(data.productos)) data.productos = data.productos.slice().reverse(); _data = data; await catCargar(); aplicarConfig(); render(); autoAbrir(); })
+  .catch(err => {
+    console.error('Error cargando productos.json', err);
+    $('#grid-i').innerHTML = '<div class="empty"><div class="empty-em">⚠️</div><h3>No pudimos cargar los recursos</h3><p>Probá refrescando en unos segundos.</p></div>';
+  });
+
+// Lee los productos que tienen "demoUrl" cargado (= tienen plataforma interactiva).
+// Mantenemos retro-compatibilidad con un array "interactivos" suelto en el JSON.
+function listarInteractivos(){
+  const desdeProductos = (_data.productos||[])
+    .filter(p => p.activo && p.mostrarEnInteractivos !== false && (p.tipo === 'juego' || (p.demoUrl && String(p.demoUrl).trim())))
+    .map(p => ({
+      id: p.id,
+      nombre: p.nombre,
+      descripcion: p.descripcion,
+      descripcionLarga: p.descripcionLarga,
+      imagen: p.imagen,
+      tematica: p.tematica,
+      nivelGrupo: p.nivelGrupo,
+      demoUrl: p.demoUrl,
+      acceso: p.acceso || 'pago',
+      linkGratis: p.linkGratis || p.demoUrl,
+      linkCompra: p.link || '',
+      precio: p.precio,
+      previewSegundos: p.previewSegundos || 30,
+      etiqueta: p.etiqueta,
+      destacado: !!p.destacado
+    }));
+  const sueltos = (_data.interactivos||[]).filter(x => x.activo);
+  // Evitar duplicados por id
+  const ids = new Set(desdeProductos.map(x => x.id));
+  return [...desdeProductos, ...sueltos.filter(x => !ids.has(x.id))];
+}
+
+function aplicarConfig(){
+  const L = (_data.config && _data.config.links) || {};
+  // if (L.whatsapp) { const wa = $('#wa'); if (wa) wa.href = L.whatsapp; } // WhatsApp deshabilitado
+
+  // Footer — botones de redes con ícono + etiqueta (igual que el index)
+  const ftSocialRow = $('#ft-social-row');
+  if (ftSocialRow) {
+    const btn = (href, icon, label, extra='') =>
+      `<a href="${href}" class="ft-social-btn" ${extra}><span class="ft-btn-icon">${icon}</span><span class="ft-btn-label">${label}</span></a>`;
+    const btns = [];
+    if (L.instagram) btns.push(btn(L.instagram,'📸','Instagram','target="_blank" rel="noopener" data-umami-event="click-ig"'));
+    if (L.tiktok) btns.push(btn(L.tiktok,'🎵','TikTok','target="_blank" rel="noopener" data-umami-event="click-tiktok"'));
+    if (L.threads) btns.push(btn(L.threads,'🧵','Threads','target="_blank" rel="noopener" data-umami-event="click-threads"'));
+    if (L.facebook) btns.push(btn(L.facebook,'📘','Facebook','target="_blank" rel="noopener" data-umami-event="click-facebook"'));
+    if (L.email) btns.push(btn(`mailto:${L.email}`,'✉️','Email',''));
+    if (L.empretienda) btns.push(btn(L.empretienda,'🛍️','Tienda','target="_blank" rel="noopener" data-umami-event="click-empretienda"'));
+    if (L.hotmart) btns.push(btn(L.hotmart,'🔥','Hotmart','target="_blank" rel="noopener"'));
+    ftSocialRow.innerHTML = btns.join('');
+  }
+  const ftEmail = $('#ft-email-link');
+  if (ftEmail && L.email) ftEmail.innerHTML = `<a href="mailto:${L.email}">${L.email}</a>`;
+
+  $('#year').textContent = new Date().getFullYear();
+}
+
+function render(){
+  if (catHay()) return catRender();
+  const items = listarInteractivos();
+
+  if (!items.length){
+    $('#filtros').innerHTML = '';
+    $('#grid-i').innerHTML = `<div class="empty"><div class="empty-em">🚧</div><h3>Pronto vas a ver recursos acá</h3><p>Estamos preparando nuevas plataformas interactivas. Mientras tanto, mirá el <a href="index.html#catalogo" style="color:var(--purple);font-weight:800;">catálogo completo</a>.</p></div>`;
+    return;
+  }
+
+  // Filtros: acceso (todos/gratis/pago) + nivel
+  const niveles = ['todos', ...new Set(items.map(x => x.nivelGrupo).filter(Boolean))];
+  const fHTML = [
+    `<button class="chip-i ${_filtroAcceso==='todos'?'on':''}" onclick="setF('acceso','todos')">✨ Todos <span class="count">${items.length}</span></button>`,
+    `<button class="chip-i ${_filtroAcceso==='gratis'?'on':''}" onclick="setF('acceso','gratis')">🎁 Gratis <span class="count">${items.filter(x=>x.acceso==='gratis').length}</span></button>`,
+    `<button class="chip-i ${_filtroAcceso==='pago'?'on':''}" onclick="setF('acceso','pago')">💎 De pago <span class="count">${items.filter(x=>x.acceso!=='gratis').length}</span></button>`,
+    ...niveles.filter(n => n !== 'todos').map(n => {
+      const count = items.filter(x => x.nivelGrupo === n).length;
+      return `<button class="chip-i ${_filtroNivel===n?'on':''}" onclick="setF('nivel','${n}')">${NIVELES[n]||n} <span class="count">${count}</span></button>`;
+    })
+  ].join('');
+  $('#filtros').innerHTML = fHTML;
+
+  const filtrados = items.filter(x => {
+    if (_filtroAcceso === 'gratis' && x.acceso !== 'gratis') return false;
+    if (_filtroAcceso === 'pago' && x.acceso === 'gratis') return false;
+    if (_filtroNivel !== 'todos' && x.nivelGrupo !== _filtroNivel) return false;
+    return true;
+  });
+
+  if (!filtrados.length){
+    $('#grid-i').innerHTML = `<div class="empty"><div class="empty-em">🔍</div><h3>Sin resultados con estos filtros</h3></div>`;
+    return;
+  }
+
+  $('#grid-i').innerHTML = filtrados.map(tarjeta).join('');
+  initReveal();
+}
+
+function tarjeta(x){
+    const ribbon = x.etiqueta === 'nuevo' ? `<div class="card-i-ribbon">🔥 Nuevo</div>` : '';
+    const acceso = x.acceso === 'gratis'
+      ? `<div class="card-i-tag gratis">🎁 Gratis</div>`
+      : `<div class="card-i-tag pago">💎 De pago</div>`;
+    const meta = [];
+    if (x.nivelGrupo) meta.push(`<span class="chip-meta">${NIVELES[x.nivelGrupo]||x.nivelGrupo}</span>`);
+    if (x.tematica)   meta.push(`<span class="chip-meta">📚 ${x.tematica}</span>`);
+    const precio = x.acceso === 'gratis'
+      ? `<span class="price gratis">¡Gratis!</span>`
+      : (x.precio ? `<span class="price">$${(x.precio).toLocaleString('es-AR')}</span>` : '');
+    return `
+      <div class="card-i reveal" data-id="${x.id}">
+        <div class="card-i-media" onclick="abrirModal('${x.id}')">
+          ${acceso}${ribbon}
+          <img src="${imgOpt(x.imagen,600)}" alt="${x.nombre}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${_imgAbs(x.imagen)}'" />
+          <div class="card-i-overlay"></div>
+          <div class="card-i-play" aria-hidden="true">▶</div>
+        </div>
+        <div class="card-i-bd">
+          ${meta.length?`<div class="card-i-meta">${meta.join('')}</div>`:''}
+          <h3 class="card-i-tt">${x.nombre}</h3>
+          <p class="card-i-de">${x.descripcion||''}</p>
+          <div class="card-i-foot">
+            ${precio || '<span></span>'}
+            <button class="btn-play" onclick="abrirModal('${x.id}')">▶ Probar</button>
+          </div>
+        </div>
+      </div>`;
+}
+
+
+// ═════════ CATÁLOGO DE PASAPALABRAS Y JUEGOS ═════════
+// Lo escribe el panel solo, cada vez que se publica: plataformas/catalogo.json.
+// Si todavía no existe, la página se ve igual que siempre.
+let _cat = null;
+const _v = { ver:'todo', efe:'', cic:'', tipo:'', q:'', abiertos:{} };
+const MESES_I = ['','enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const h = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const urlOk = u => /^(https?:\/\/|data:image\/)/i.test(u || '') || /^[\w./-]+$/.test(u || '') ? u : '#';
+const llano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ]+/g,' ').trim();
+async function catCargar(){
+  try { const r = await fetch('plataformas/catalogo.json?v=' + Math.floor(Date.now() / 60000)); if (r.ok) _cat = await r.json(); } catch(e){ _cat = null; }
+  const p = new URLSearchParams(location.search);
+  if (['cuadernillos','pasapalabras','juegos'].includes(p.get('ver'))) _v.ver = p.get('ver');
+  if (p.get('juego')) { _v.ver = 'juegos'; _v.tipo = p.get('juego'); }
+  if (p.get('ciclo') && NIVELES[p.get('ciclo')]) _v.cic = p.get('ciclo');
+  if (p.get('efemeride')) _v.efePedida = llano(p.get('efemeride'));
+}
+function catHay(){ return !!(_cat && Array.isArray(_cat.temas) && _cat.temas.length); }
+
+// «Plataforma Interactiva - José de San Martín» y «San Martín» son la misma efeméride
+const _VACIAS = new Set(('dia dias de del la las el los y en por para a al plataforma interactiva interactivo general jose miguel nacional mundial primer segundo ciclo con aniversario pasapalabra juegos rosco argentina argentino ' + MESES_I.join(' ')).split(' '));
+function raiz(t){ return [...new Set(llano(t).split(' ').filter(w => w && !/^\d+$/.test(w) && !_VACIAS.has(w)))]; }
+function limpio(t){ return String(t || '').replace(/^plataforma\s+interactiva\s*[-–:]?\s*/i,'').replace(/^\d+\s+de\s+\w+\s*[-–:]\s*/i,'').replace(/\s*\(.*\)\s*$/,'').trim(); }
+function efemerides(cua){
+  const G = [];
+  const add = (nombre, mes, o) => { const k = raiz(nombre); if (!k.length) k.push(llano(nombre)); let g = G.find(x => (!x.mes || !mes || x.mes === mes) && (k.every(w => x.k.includes(w)) || x.k.every(w => k.includes(w)))); if (!g) { g = { id: k.join('-'), t: limpio(nombre), mes: mes || 0, k }; G.push(g); } if (!g.mes && mes) g.mes = mes; o._efe = g.id; };
+  _cat.temas.forEach(t => add(t.tema || t.t, t.mes, t));
+  cua.forEach(x => add(x.nombre, x._mes, x));
+  return G.sort((a,b) => (a.mes || 13) - (b.mes || 13) || a.t.localeCompare(b.t,'es'));
+}
+function catRender(){
+  const meses = {}; (_data.productos || []).forEach(p => { meses[p.id] = (p.meses || [])[0] || 0; });
+  const cua = listarInteractivos().map(x => Object.assign(x, { _mes: meses[x.id] || 0 }));
+  const E = efemerides(cua);
+  if (_v.efePedida) { const g = E.find(x => llano(x.t).includes(_v.efePedida) || x.id === _v.efePedida); if (g) _v.efe = g.id; _v.efePedida = ''; }
+  const cicOk = c => !_v.cic || !c || c === _v.cic || c === 'multinivel', q = llano(_v.q), busca = (...t) => !q || llano(t.join(' ')).includes(q);
+  const base = o => (!_v.efe || o._efe === _v.efe);
+  const C = cua.filter(x => base(x) && cicOk(x.nivelGrupo) && busca(x.nombre, x.tematica, x.descripcion));
+  const P = _cat.temas.filter(t => t.pp && base(t) && cicOk(t.ciclo) && busca(t.t, t.tema, 'pasapalabra'));
+  const J = _cat.temas.filter(t => (t.juegos || []).length && base(t) && cicOk(t.ciclo)).map(t => Object.assign({}, t, { juegos: t.juegos.filter(j => (!_v.tipo || j.k === _v.tipo) && busca(t.t, t.tema, j.n)) })).filter(t => t.juegos.length);
+  const nJ = J.reduce((n,t) => n + t.juegos.length, 0);
+
+  const T = [['todo','✨','Todo',C.length + P.length + nJ],['cuadernillos','📘','Cuadernillos interactivos',C.length],['pasapalabras','🔤','Pasapalabras',P.length],['juegos','🎲','Juegos',nJ]];
+  $('#tabs-i').hidden = false; $('#barra-i').hidden = false; $('#filtros').hidden = true;
+  $('#tabs-i').innerHTML = T.map(t => `<button type="button" class="tab-i" role="tab" data-ver="${t[0]}" aria-selected="${_v.ver === t[0]}">${t[1]} ${t[2]} <span class="n">${t[3]}</span></button>`).join('');
+  const cic = [...new Set(cua.map(x => x.nivelGrupo).concat(_cat.temas.map(t => t.ciclo)).filter(c => NIVELES[c] && c !== 'multinivel'))].sort();
+  $('#efe-i').innerHTML = `<option value="">Todas las efemérides</option>` + E.map(g => `<option value="${h(g.id)}"${g.id === _v.efe ? ' selected' : ''}>${h(g.t)}${g.mes ? ' (' + MESES_I[g.mes] + ')' : ''}</option>`).join('');
+  $('#cic-i').innerHTML = `<option value="">Todos los ciclos</option>` + cic.map(c => `<option value="${c}"${c === _v.cic ? ' selected' : ''}>${NIVELES[c].replace(/^\S+\s/,'')}</option>`).join('');
+
+  const tipos = {}; _cat.temas.forEach(t => (t.juegos || []).forEach(j => { const x = tipos[j.k] = tipos[j.k] || { n:j.n, ic:j.ic, c:0 }; x.c++; }));
+  const tp = $('#tipos-i'), sl = tp.scrollLeft; tp.hidden = _v.ver !== 'juegos';
+  tp.innerHTML = `<button type="button" class="chip-i ${_v.tipo ? '' : 'on'}" data-tipo="">Todos los juegos</button>` + Object.keys(tipos).map(k => `<button type="button" class="chip-i ${_v.tipo === k ? 'on' : ''}" data-tipo="${h(k)}">${h(tipos[k].ic)} ${h(tipos[k].n)}</button>`).join(''); tp.scrollLeft = sl;
+
+  const uno = _v.ver !== 'todo', X = $('#extra-i'), G = $('#grid-i'); X.hidden = false; G.hidden = true; G.innerHTML = '';
+  const cab = (t, d, ver, n, max) => uno ? '' : `<div class="bloque-hd"><div><h3>${t}</h3><p>${d}</p></div>${n > max ? `<button type="button" data-ver="${ver}">Ver los ${n}</button>` : ''}</div>`;
+  const prot = L => L.some(t => t.prot) ? `<p class="nota-i">🔑 Los que vienen con un cuadernillo se juegan completos con el código que está en su portada. Sin código podés probar una muestra.</p>` : '';
+  let out = '';
+  if ((_v.ver === 'todo' || _v.ver === 'cuadernillos') && C.length) out += `<div class="bloque-i">${cab('Cuadernillos interactivos','Las actividades del cuadernillo, para resolver en pantalla.','cuadernillos',C.length,3)}<div class="grid-i">${(uno ? C : C.slice(0,3)).map(tarjeta).join('')}</div></div>`;
+  if ((_v.ver === 'todo' || _v.ver === 'pasapalabras') && P.length) out += `<div class="bloque-i">${cab('Pasapalabras','El rosco de cada efeméride, de la A a la Z.','pasapalabras',P.length,3)}${uno ? prot(P) : ''}<div class="grid-i">${(uno ? P : P.slice(0,3)).map(tPasa).join('')}</div></div>`;
+  if ((_v.ver === 'todo' || _v.ver === 'juegos') && J.length) out += `<div class="bloque-i">${cab('Juegos','Trivia, sopa de letras, bingo, aventuras y más, con las palabras de cada tema.','juegos',J.length,2)}${uno ? prot(J) : ''}${_v.tipo ? `<div class="grid-i">${J.map(t => t.juegos.map(j => tJuego(t,j)).join('')).join('')}</div>` : `<div class="temas-i">${(uno ? J : J.slice(0,2)).map(tTema).join('')}</div>`}</div>`;
+  X.innerHTML = out || `<div class="empty"><div class="empty-em">🔍</div><h3>No hay recursos con esa búsqueda</h3><p>Probá con otra efeméride o <button type="button" data-limpia style="color:var(--purple);font-weight:800;text-decoration:underline;">quitá los filtros</button>.</p></div>`;
+  $$('.reveal', X).forEach(e => e.classList.add('in'));
+  const u = new URLSearchParams(); if (_v.ver !== 'todo') u.set('ver', _v.ver); if (_v.tipo) u.set('juego', _v.tipo); if (_v.efe) u.set('efemeride', _v.efe); if (_v.cic) u.set('ciclo', _v.cic);
+  if (!new URLSearchParams(location.search).get('probar')) try { history.replaceState({}, document.title, location.pathname + (u.toString() ? '?' + u : '')); } catch(e){}
+}
+const cicTx = c => NIVELES[c] ? `<span class="chip-meta">${NIVELES[c]}</span>` : '';
+const etq = t => t.prot ? `<div class="card-i-tag pago">🔑 Muestra gratis</div>` : `<div class="card-i-tag gratis">🎁 Gratis</div>`;
+const compra = t => t.tienda ? `<a class="cua" href="${h(urlOk(t.tienda))}" target="_blank" rel="noopener" data-ev="juego-cuadernillo" data-tema="${h(t.tema)}">Ver cuadernillo</a>` : '<span></span>';
+const fondo = t => `--c1:${/^#[0-9a-f]{3,8}$/i.test((t.col||[])[0]) ? t.col[0] : '#7B61FF'};--c2:${/^#[0-9a-f]{3,8}$/i.test((t.col||[])[1]) ? t.col[1] : '#2196F3'}`;
+function tPasa(t){
+  return `<div class="card-i"><a class="card-i-media pp" style="background:linear-gradient(160deg,var(--c1),var(--c2));${fondo(t)}" href="${h(urlOk(t.pp))}" data-ev="pasapalabra-abrir" data-tema="${h(t.tema)}" aria-label="Jugar ${h(t.t)}">${etq(t)}${t.img ? `<img src="${h(imgOpt(t.img,600))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${h(_imgAbs(urlOk(t.img)))}'">` : '<div class="ic-g" aria-hidden="true">🔤</div>'}<div class="card-i-overlay"></div><div class="card-i-play" aria-hidden="true">▶</div></a>
+    <div class="card-i-bd"><div class="card-i-meta">${cicTx(t.ciclo)}${t.f ? `<span class="chip-meta">📅 ${h(t.f)}</span>` : ''}</div><h3 class="card-i-tt">${h(t.t)}</h3><p class="card-i-de">Definiciones de la A a la Z para jugar en equipos o en casa.</p>
+    <div class="card-i-foot">${compra(t)}<a class="btn-play" href="${h(urlOk(t.pp))}" data-ev="pasapalabra-abrir" data-tema="${h(t.tema)}">▶ Jugar</a></div></div></div>`;
+}
+function tJuego(t,j){
+  const og = urlOk(j.img || String(j.u).replace(/\/?$/,'/og.jpg'));
+  return `<div class="card-i"><a class="card-i-media" style="background:linear-gradient(160deg,var(--c1),var(--c2));${fondo(t)}" href="${h(urlOk(j.u))}" data-ev="juego-abrir" data-juego="${h(j.k)}" data-tema="${h(t.tema)}" aria-label="Jugar ${h(j.n)} de ${h(t.tema)}">${j.libre ? `<div class="card-i-tag gratis">🎁 Gratis</div>` : etq(t)}<div class="ic-g" aria-hidden="true">${h(j.ic)}</div><img style="position:relative" src="${h(j.img ? og : imgOpt(og,600))}" alt="" loading="lazy" onerror="this.remove()"></a>
+    <div class="card-i-bd"><div class="card-i-meta">${cicTx(t.ciclo)}</div><h3 class="card-i-tt">${h(j.n)}</h3><p class="card-i-de">${h(t.tema)}</p><div class="card-i-foot">${compra(t)}<a class="btn-play" href="${h(urlOk(j.u))}" data-ev="juego-abrir" data-juego="${h(j.k)}" data-tema="${h(t.tema)}">▶ Jugar</a></div></div></div>`;
+}
+function tTema(t){
+  const ab = _v.abiertos[t.id] || _v.q, L = ab ? t.juegos : t.juegos.slice(0,8);
+  return `<article class="tema-i" style="${fondo(t)}"><div class="tema-i-img">${t.img ? `<img src="${h(imgOpt(t.img,500))}" alt="" loading="lazy" onerror="this.onerror=function(){this.remove()};this.src='${h(_imgAbs(urlOk(t.img)))}'">` : ''}</div><div class="tema-i-bd"><h4>${h(t.tema)}</h4><p>${[t.f, NIVELES[t.ciclo] ? NIVELES[t.ciclo].replace(/^\S+\s/,'') : '', t.juegos.length + (t.juegos.length === 1 ? ' juego' : ' juegos')].filter(Boolean).map(h).join(', ')}</p>
+    <div class="jts">${L.map(j => `<a class="jt" href="${h(urlOk(j.u))}" data-ev="juego-abrir" data-juego="${h(j.k)}" data-tema="${h(t.tema)}"><i aria-hidden="true">${h(j.ic)}</i><span>${h(j.n)}${t.prot && j.libre ? '<em>Gratis</em>' : ''}</span></a>`).join('')}</div>
+    <div class="tema-i-pie">${t.hub ? `<a class="btn-play" href="${h(urlOk(t.hub))}" data-ev="juegos-recorrido" data-tema="${h(t.tema)}">🗺️ Jugar el recorrido</a>` : ''}${t.juegos.length > 8 && !_v.q ? `<button type="button" data-abre="${h(t.id)}">${ab ? 'Ver menos' : 'Ver los ' + t.juegos.length}</button>` : ''}${t.pp ? `<a href="${h(urlOk(t.pp))}" data-ev="pasapalabra-abrir" data-tema="${h(t.tema)}">Pasapalabra</a>` : ''}${t.tienda ? compra(t).replace('class="cua" ','') : ''}</div></div></article>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ver],[data-tipo],[data-abre],[data-limpia],[data-ev]'); if (!b) return; const d = b.dataset;
+  if (d.ev) { if (window.umami) umami.track(d.ev, { juego: d.juego || '', tema: d.tema || '' }); return; }
+  if (d.ver) { _v.ver = d.ver; if (d.ver !== 'juegos') _v.tipo = ''; const deBloque = !b.classList.contains('tab-i'); catRender(); if (deBloque) $('#tabs-i').scrollIntoView({ block:'start', behavior:'smooth' }); else { const t = $(`.tab-i[data-ver="${d.ver}"]`); t.focus({ preventScroll:true }); t.scrollIntoView({ block:'nearest', inline:'center' }); } if (window.umami) umami.track('interactivos-pestana', { ver: d.ver }); }
+  else if ('tipo' in d) { _v.tipo = d.tipo; catRender(); }
+  else if (d.abre) { _v.abiertos[d.abre] = !_v.abiertos[d.abre]; catRender(); }
+  else { Object.assign(_v, { efe:'', cic:'', tipo:'', q:'' }); $('#bus-i').value = ''; catRender(); }
+});
+$('#tabs-i').addEventListener('keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const L = $$('.tab-i'), i = L.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); L[(i + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length].click(); });
+$('#efe-i').addEventListener('change', e => { _v.efe = e.target.value; catRender(); });
+$('#cic-i').addEventListener('change', e => { _v.cic = e.target.value; catRender(); });
+{ let t = null; $('#bus-i').addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { _v.q = e.target.value; catRender(); }, 180); }); }
+
+function setF(k, v){
+  if (k === 'acceso') _filtroAcceso = v;
+  if (k === 'nivel')  _filtroNivel  = v;
+  render();
+}
+
+function initReveal(){
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); } });
+  }, { rootMargin:'50px' });
+  $$('.reveal').forEach(el => { if(!el.classList.contains('in')) obs.observe(el); });
+}
+
+// ═════════ MODAL ═════════
+function abrirModal(id){
+  const item = listarInteractivos().find(x => x.id === id);
+  if (!item) return;
+  _activeItem = item;
+  _secsLeft = Number(item.previewSegundos || 30);
+
+  $('#modal-tt').textContent = item.nombre;
+  $('#modal-secs').textContent = _secsLeft;
+  $('#modal-clock').classList.remove('warn');
+  $('#modal-cover').classList.remove('show');
+
+  // Cargar iframe
+  $('#modal-iframe').src = item.demoUrl || 'about:blank';
+
+  $('#modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  // Iniciar contador
+  arrancarTimer();
+
+  // Trackear apertura
+  if (window.umami) umami.track('interactivo-abrir', { id: item.id, nombre: item.nombre, acceso: item.acceso });
+}
+
+function arrancarTimer(){
+  stopTimer();
+  _timerId = setInterval(() => {
+    _secsLeft--;
+    $('#modal-secs').textContent = Math.max(_secsLeft, 0);
+    if (_secsLeft <= 5) $('#modal-clock').classList.add('warn');
+    if (_secsLeft <= 0){
+      stopTimer();
+      mostrarCover();
+    }
+  }, 1000);
+}
+function stopTimer(){ if (_timerId){ clearInterval(_timerId); _timerId = null; } }
+
+function mostrarCover(){
+  if (!_activeItem) return;
+  const i = _activeItem;
+  if (i.acceso === 'gratis'){
+    $('#cover-em').textContent = '🎁';
+    $('#cover-tt').textContent = '¡Es 100% gratis! Seguí jugando completo';
+    $('#cover-de').textContent = 'Te llevamos a la versión completa. Compartila con tus colegas si te sirvió 💙';
+    $('#cover-primary').textContent = '🎮 Jugar completo gratis →';
+    $('#cover-primary').href = i.linkGratis || i.demoUrl || '#';
+  } else {
+    // PAGO: el preview ya se usó, ahora ofrecer comprar
+    $('#cover-em').textContent = '🛒';
+    $('#cover-tt').textContent = '¡Gracias por probarla!';
+    const precio = i.precio ? `Esta plataforma interactiva forma parte del cuadernillo y se consigue por <strong>$${(i.precio).toLocaleString('es-AR')}</strong>.` : 'Esta plataforma interactiva forma parte del cuadernillo.';
+    $('#cover-de').innerHTML = precio + ' Si querés sumarla a tu aula y usarla con tus estudiantes, llevátela desde la tienda 💙';
+    $('#cover-primary').textContent = '🛍️ Quiero comprarla →';
+    $('#cover-primary').href = i.linkCompra || i.demoUrl || ((_data.config.links||{}).empretienda || '#');
+  }
+  $('#modal-cover').classList.add('show');
+  if (window.umami) umami.track('interactivo-cover', { id: i.id, acceso: i.acceso });
+}
+
+function extender(){
+  $('#modal-cover').classList.remove('show');
+  _secsLeft = 30;
+  $('#modal-clock').classList.remove('warn');
+  $('#modal-secs').textContent = _secsLeft;
+  arrancarTimer();
+  if (window.umami) umami.track('interactivo-extender');
+}
+
+function cerrarModal(){
+  stopTimer();
+  $('#modal').classList.remove('open');
+  $('#modal-iframe').src = 'about:blank';
+  $('#modal-cover').classList.remove('show');
+  document.body.style.overflow = '';
+  _activeItem = null;
+}
+
+// Cerrar con ESC
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#modal').classList.contains('open')) cerrarModal(); });
+
+// Si entran con ?probar=ID, abrir directo
+function autoAbrir(){
+  const params = new URLSearchParams(location.search);
+  const id = params.get('probar');
+  if (id){
+    const exists = listarInteractivos().find(x => x.id === id);
+    if (exists){
+      setTimeout(() => abrirModal(id), 250);
+      // Limpiar URL
+      history.replaceState({}, document.title, location.pathname);
+    }
+  }
+}
+
+// ─── Detectar Instagram/Facebook IAB y mostrar banner ───
+
+
+// ─── Transición suave entre páginas (igual que el index) ───
+document.querySelectorAll('a[href]').forEach(a => {
+  const href = a.getAttribute('href') || '';
+  if(!href || href.startsWith('#') || href.startsWith('javascript') || href.startsWith('mailto') || a.target === '_blank') return;
+  if(href.includes('index.html') || href.includes('gratis.html') || href.includes('interactivos.html')){
+    a.addEventListener('click', e => {
+      if(e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      if (document.documentElement.classList.contains('is-iab')) { window.location.href = href; return; }
+      document.body.style.opacity = '0';
+      document.body.style.transform = 'translateY(-4px)';
+      document.body.style.transition = 'opacity .18s ease, transform .18s ease';
+      setTimeout(() => { window.location.href = href; }, 190);
+    });
+  }
+});
+// Restaura la visibilidad al mostrarse (arregla la "pantalla negra" de la caché
+// atrás/adelante en el navegador de Instagram)
+window.addEventListener('pageshow', function(){
+  document.body.style.opacity = ''; document.body.style.transform = ''; document.body.style.transition = '';
+});
+// Precalienta las otras secciones + el catálogo (Instagram no cachea con service
+// worker => la 1ra navegación es lenta; bajándolas en segundo plano abren rápido)
+(function(){
+  function _warm(){
+    const here = location.pathname.split('/').pop() || 'index.html';
+    ['index.html','gratis.html','interactivos.html','herramientas.html'].forEach(function(u){
+      if (u === here) return;
+      try{ const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l); }catch(e){}
+      try{ fetch(u).catch(function(){}); }catch(e){}
+    });
+    try{ fetch('productos.json?v=' + Math.floor(Date.now() / 60000)).catch(function(){}); }catch(e){}
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(_warm, { timeout: 3000 }); else setTimeout(_warm, 1800);
+})();
+
+</script>
+
+<script>
+function temaActual(){var a=document.documentElement.getAttribute('data-theme');if(a)return a;return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+function pintarIconoTema(){var b=document.getElementById('theme-toggle');if(b)b.textContent=temaActual()==='dark'?'☀️':'🌙';}
+function cambiarTema(){var n=temaActual()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('tema',n);}catch(e){}pintarIconoTema();}
+pintarIconoTema();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('serviceworker.js').catch(function(){});});}
+</script>
+<button class="to-top" id="to-top" type="button" aria-label="Volver arriba" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<nav class="bottom-nav" aria-label="Navegación principal"><a href="index.html#catalogo"><span class="bn-ico">🛍️</span>Catálogo</a><a href="gratis.html"><span class="bn-ico">🎁</span>Gratis</a><a href="interactivos.html" class="active"><span class="bn-ico">🎮</span>Interactivos</a>
+  <a href="herramientas.html"><span class="bn-ico">🧰</span>Aula</a><a href="index.html"><span class="bn-ico">🏠</span>Inicio</a></nav>
+<script>(function(){var t=document.getElementById("to-top");if(!t)return;window.addEventListener("scroll",function(){t.classList.toggle("show",window.scrollY>600);},{passive:true});})();</script>
+</body>
+</html>

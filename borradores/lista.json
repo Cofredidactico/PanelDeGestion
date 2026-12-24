@@ -1,0 +1,18 @@
+[
+ {
+  "id": "int-1",
+  "path": "interactivos.html",
+  "archivo": "interactivos.html",
+  "titulo": "Interactivos por tipo de recurso",
+  "fecha": "2026-12-24",
+  "base": "75ad9700f620db6241c83fcb01d1ea99db92c1e9",
+  "sha": "19fcccceca070cdaa082edf8d7770fabb637b821",
+  "detalle": [
+   "Pestañas: Todo, Cuadernillos interactivos, Pasapalabras y Juegos.",
+   "Filtros por efeméride, ciclo y tipo de juego, con buscador.",
+   "Se actualiza sola cada vez que publicás un rosco o sus juegos.",
+   "Hasta que publiques el primero, se ve casi igual que hoy."
+  ],
+  "ancla": ".sec:has(#grid-i)"
+ }
+]
