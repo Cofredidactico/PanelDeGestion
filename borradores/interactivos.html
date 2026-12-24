@@ -954,11 +954,14 @@ function tarjeta(x){
 let _cat = null;
 const _v = { ver:'todo', efe:'', cic:'', tipo:'', q:'', abiertos:{} };
 const MESES_I = ['','enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const hoyI = () => window.__cdHoy || Date.now();
 const h = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const urlOk = u => /^(https?:\/\/|data:image\/)/i.test(u || '') || /^[\w./-]+$/.test(u || '') ? u : '#';
 const llano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ]+/g,' ').trim();
 async function catCargar(){
   try { const r = await fetch('plataformas/catalogo.json?v=' + Math.floor(Date.now() / 60000)); if (r.ok) _cat = await r.json(); } catch(e){ _cat = null; }
+  // los que se abren otro día todavía no aparecen
+  if (_cat && Array.isArray(_cat.temas)) _cat.temas = _cat.temas.filter(t => !t.desde || hoyI() >= Date.parse(t.desde + 'T00:00:00-03:00'));
   const p = new URLSearchParams(location.search);
   if (['cuadernillos','pasapalabras','juegos'].includes(p.get('ver'))) _v.ver = p.get('ver');
   if (p.get('juego')) { _v.ver = 'juegos'; _v.tipo = p.get('juego'); }
@@ -1003,7 +1006,7 @@ function catRender(){
 
   const uno = _v.ver !== 'todo', X = $('#extra-i'), G = $('#grid-i'); X.hidden = false; G.hidden = true; G.innerHTML = '';
   const cab = (t, d, ver, n, max) => uno ? '' : `<div class="bloque-hd"><div><h3>${t}</h3><p>${d}</p></div>${n > max ? `<button type="button" data-ver="${ver}">Ver los ${n}</button>` : ''}</div>`;
-  const prot = L => L.some(t => t.prot) ? `<p class="nota-i">🔑 Los que vienen con un cuadernillo se juegan completos con el código que está en su portada. Sin código podés probar una muestra.</p>` : '';
+  const prot = L => L.some(t => t.prot && !promoI(t)) ? `<p class="nota-i">🔑 Los que vienen con un cuadernillo se abren con el código que está en su portada.${L.some(t => t.prot && t.pr) ? ' Sin código podés probar una parte.' : ''}</p>` : '';
   let out = '';
   if ((_v.ver === 'todo' || _v.ver === 'cuadernillos') && C.length) out += `<div class="bloque-i">${cab('Cuadernillos interactivos','Las actividades del cuadernillo, para resolver en pantalla.','cuadernillos',C.length,3)}<div class="grid-i">${(uno ? C : C.slice(0,3)).map(tarjeta).join('')}</div></div>`;
   if ((_v.ver === 'todo' || _v.ver === 'pasapalabras') && P.length) out += `<div class="bloque-i">${cab('Pasapalabras','El rosco de cada efeméride, de la A a la Z.','pasapalabras',P.length,3)}${uno ? prot(P) : ''}<div class="grid-i">${(uno ? P : P.slice(0,3)).map(tPasa).join('')}</div></div>`;
@@ -1014,23 +1017,27 @@ function catRender(){
   if (!new URLSearchParams(location.search).get('probar')) try { history.replaceState({}, document.title, location.pathname + (u.toString() ? '?' + u : '')); } catch(e){}
 }
 const cicTx = c => NIVELES[c] ? `<span class="chip-meta">${NIVELES[c]}</span>` : '';
-const etq = t => t.prot ? `<div class="card-i-tag pago">🔑 Muestra gratis</div>` : `<div class="card-i-tag gratis">🎁 Gratis</div>`;
+// acceso de cada recurso: gratis, gratis por unos días, con correo o con el código del cuadernillo
+const promoI = t => { const g = t.gratis; return g && g.h && hoyI() <= Date.parse(g.h + 'T23:59:59-03:00') && (!g.d || hoyI() >= Date.parse(g.d + 'T00:00:00-03:00')) ? g.h : ''; };
+const accI = (t, a) => !t.prot || promoI(t) ? 'libre' : a || 'codigo';
+const fechaI = d => { const p = String(d).split('-'); return +p[2] + ' de ' + MESES_I[+p[1]]; };
+const etq = (t, a) => { const x = accI(t, a), p = promoI(t); return x === 'libre' ? `<div class="card-i-tag gratis">🎁 Gratis${t.prot && p ? ' hasta el ' + h(fechaI(p)) : ''}</div>` : x === 'correo' ? `<div class="card-i-tag gratis">✉️ Gratis con tu correo</div>` : `<div class="card-i-tag pago">🔑 ${t.pr ? 'Probalo gratis' : 'Con el cuadernillo'}</div>`; };
 const compra = t => t.tienda ? `<a class="cua" href="${h(urlOk(t.tienda))}" target="_blank" rel="noopener" data-ev="juego-cuadernillo" data-tema="${h(t.tema)}">Ver cuadernillo</a>` : '<span></span>';
 const fondo = t => `--c1:${/^#[0-9a-f]{3,8}$/i.test((t.col||[])[0]) ? t.col[0] : '#7B61FF'};--c2:${/^#[0-9a-f]{3,8}$/i.test((t.col||[])[1]) ? t.col[1] : '#2196F3'}`;
 function tPasa(t){
-  return `<div class="card-i"><a class="card-i-media pp" style="background:linear-gradient(160deg,var(--c1),var(--c2));${fondo(t)}" href="${h(urlOk(t.pp))}" data-ev="pasapalabra-abrir" data-tema="${h(t.tema)}" aria-label="Jugar ${h(t.t)}">${etq(t)}${t.img ? `<img src="${h(imgOpt(t.img,600))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${h(_imgAbs(urlOk(t.img)))}'">` : '<div class="ic-g" aria-hidden="true">🔤</div>'}<div class="card-i-overlay"></div><div class="card-i-play" aria-hidden="true">▶</div></a>
+  return `<div class="card-i"><a class="card-i-media pp" style="background:linear-gradient(160deg,var(--c1),var(--c2));${fondo(t)}" href="${h(urlOk(t.pp))}" data-ev="pasapalabra-abrir" data-tema="${h(t.tema)}" aria-label="Jugar ${h(t.t)}">${etq(t, t.ppa)}${t.img ? `<img src="${h(imgOpt(t.img,600))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${h(_imgAbs(urlOk(t.img)))}'">` : '<div class="ic-g" aria-hidden="true">🔤</div>'}<div class="card-i-overlay"></div><div class="card-i-play" aria-hidden="true">▶</div></a>
     <div class="card-i-bd"><div class="card-i-meta">${cicTx(t.ciclo)}${t.f ? `<span class="chip-meta">📅 ${h(t.f)}</span>` : ''}</div><h3 class="card-i-tt">${h(t.t)}</h3><p class="card-i-de">Definiciones de la A a la Z para jugar en equipos o en casa.</p>
     <div class="card-i-foot">${compra(t)}<a class="btn-play" href="${h(urlOk(t.pp))}" data-ev="pasapalabra-abrir" data-tema="${h(t.tema)}">▶ Jugar</a></div></div></div>`;
 }
 function tJuego(t,j){
   const og = urlOk(j.img || String(j.u).replace(/\/?$/,'/og.jpg'));
-  return `<div class="card-i"><a class="card-i-media" style="background:linear-gradient(160deg,var(--c1),var(--c2));${fondo(t)}" href="${h(urlOk(j.u))}" data-ev="juego-abrir" data-juego="${h(j.k)}" data-tema="${h(t.tema)}" aria-label="Jugar ${h(j.n)} de ${h(t.tema)}">${j.libre ? `<div class="card-i-tag gratis">🎁 Gratis</div>` : etq(t)}<div class="ic-g" aria-hidden="true">${h(j.ic)}</div><img style="position:relative" src="${h(j.img ? og : imgOpt(og,600))}" alt="" loading="lazy" onerror="this.remove()"></a>
+  return `<div class="card-i"><a class="card-i-media" style="background:linear-gradient(160deg,var(--c1),var(--c2));${fondo(t)}" href="${h(urlOk(j.u))}" data-ev="juego-abrir" data-juego="${h(j.k)}" data-tema="${h(t.tema)}" aria-label="Jugar ${h(j.n)} de ${h(t.tema)}">${etq(t, j.a)}<div class="ic-g" aria-hidden="true">${h(j.ic)}</div><img style="position:relative" src="${h(j.img ? og : imgOpt(og,600))}" alt="" loading="lazy" onerror="this.remove()"></a>
     <div class="card-i-bd"><div class="card-i-meta">${cicTx(t.ciclo)}</div><h3 class="card-i-tt">${h(j.n)}</h3><p class="card-i-de">${h(t.tema)}</p><div class="card-i-foot">${compra(t)}<a class="btn-play" href="${h(urlOk(j.u))}" data-ev="juego-abrir" data-juego="${h(j.k)}" data-tema="${h(t.tema)}">▶ Jugar</a></div></div></div>`;
 }
 function tTema(t){
-  const ab = _v.abiertos[t.id] || _v.q, L = ab ? t.juegos : t.juegos.slice(0,8);
-  return `<article class="tema-i" style="${fondo(t)}"><div class="tema-i-img">${t.img ? `<img src="${h(imgOpt(t.img,500))}" alt="" loading="lazy" onerror="this.onerror=function(){this.remove()};this.src='${h(_imgAbs(urlOk(t.img)))}'">` : ''}</div><div class="tema-i-bd"><h4>${h(t.tema)}</h4><p>${[t.f, NIVELES[t.ciclo] ? NIVELES[t.ciclo].replace(/^\S+\s/,'') : '', t.juegos.length + (t.juegos.length === 1 ? ' juego' : ' juegos')].filter(Boolean).map(h).join(', ')}</p>
-    <div class="jts">${L.map(j => `<a class="jt" href="${h(urlOk(j.u))}" data-ev="juego-abrir" data-juego="${h(j.k)}" data-tema="${h(t.tema)}"><i aria-hidden="true">${h(j.ic)}</i><span>${h(j.n)}${t.prot && j.libre ? '<em>Gratis</em>' : ''}</span></a>`).join('')}</div>
+  const ab = _v.abiertos[t.id] || _v.q, L = ab ? t.juegos : t.juegos.slice(0,8), mixto = t.juegos.some(j => accI(t, j.a) !== 'codigo'), p = t.prot && promoI(t);
+  return `<article class="tema-i" style="${fondo(t)}"><div class="tema-i-img">${t.img ? `<img src="${h(imgOpt(t.img,500))}" alt="" loading="lazy" onerror="this.onerror=function(){this.remove()};this.src='${h(_imgAbs(urlOk(t.img)))}'">` : ''}</div><div class="tema-i-bd"><h4>${h(t.tema)}</h4><p>${[t.f, NIVELES[t.ciclo] ? NIVELES[t.ciclo].replace(/^\S+\s/,'') : '', t.juegos.length + (t.juegos.length === 1 ? ' juego' : ' juegos'), p ? 'todo gratis hasta el ' + fechaI(p) : !t.prot ? 'todo gratis' : ''].filter(Boolean).map(h).join(', ')}</p>
+    <div class="jts">${L.map(j => `<a class="jt" href="${h(urlOk(j.u))}" data-ev="juego-abrir" data-juego="${h(j.k)}" data-tema="${h(t.tema)}"><i aria-hidden="true">${h(j.ic)}</i><span>${h(j.n)}${t.prot && !promoI(t) && mixto ? { libre:'<em>Gratis</em>', correo:'<em>Con tu correo</em>', codigo:'' }[accI(t, j.a)] : ''}</span></a>`).join('')}</div>
     <div class="tema-i-pie">${t.hub ? `<a class="btn-play" href="${h(urlOk(t.hub))}" data-ev="juegos-recorrido" data-tema="${h(t.tema)}">🗺️ Jugar el recorrido</a>` : ''}${t.juegos.length > 8 && !_v.q ? `<button type="button" data-abre="${h(t.id)}">${ab ? 'Ver menos' : 'Ver los ' + t.juegos.length}</button>` : ''}${t.pp ? `<a href="${h(urlOk(t.pp))}" data-ev="pasapalabra-abrir" data-tema="${h(t.tema)}">Pasapalabra</a>` : ''}${t.tienda ? compra(t).replace('class="cua" ','') : ''}</div></div></article>`;
 }
 document.addEventListener('click', e => {
