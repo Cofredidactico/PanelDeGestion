@@ -30053,15 +30053,15 @@ try { const it = IS_NAV[0][1].find((x) => x[0] === "act"); if (it) it[3] = `${Ob
   function conRegistro(d) {
     if (!d || d.__gx) return d; const pass = (t, o, names) => { names.forEach((n) => { if (typeof t[n] === "function" && !(n in o)) o[n] = (...a) => t[n](...a); }); return o; };
     const ref = (r) => { if (!r) return r; const o = { __wrapped: true, __gx: true, get id() { return r.id; }, get path() { return r.path; },
-      set: async (...a) => { const x = await r.set(...a); registrar("guardó", r.path); return x; }, update: async (...a) => { const x = await r.update(...a); registrar("actualizó", r.path); return x; },
-      delete: async (...a) => { const x = await r.delete(...a); registrar("borró", r.path); return x; }, collection: (c) => coll(r.collection(c)) }; return pass(r, o, ["get", "onSnapshot"]); };
+      set: async (...a) => { const x = await r.set(...a); if (!/^rosarch\//.test(r.path)) registrar("guardó", r.path); return x; }, update: async (...a) => { const x = await r.update(...a); registrar("actualizó", r.path); return x; },
+      delete: async (...a) => { const x = await r.delete(...a); if (!/^rosarch\//.test(r.path)) registrar("borró", r.path); return x; }, collection: (c) => coll(r.collection(c)) }; return pass(r, o, ["get", "onSnapshot"]); };
     const coll = (c) => { if (!c) return c; const o = { __wrapped: true, __gx: true, get path() { return c.path; }, get id() { return c.id; }, doc: (...a) => ref(c.doc(...a)), add: async (v) => { const x = await c.add(v); registrar("agregó", (c.path || "") + "/" + (x && x.id || "")); return x; } };
       return pass(c, o, ["get", "onSnapshot", "where", "orderBy", "limit"]); };
     const o = { __wrapped: true, __gx: true, doc: (p) => ref(d.doc(p)), collection: (c) => coll(d.collection(c)) };
     if (typeof d._upsert === "function") o._upsert = async (m) => { const x = await d._upsert(m); Object.keys(m || {}).forEach((k) => registrar("guardó", k)); return x; };
     if (typeof d._remove === "function") o._remove = async (ps) => { const x = await d._remove(ps); [].concat(ps || []).forEach((k) => registrar("borró", k)); return x; };
     if (typeof d._replace === "function") o._replace = async (...a) => { const x = await d._replace(...a); registrar("reemplazó todos los datos", "panel"); return x; };
-    return pass(d, o, ["transaction", "runTransaction", "batch", "_all", "_stamps", "_isEmpty", "_poll", "_api"]);
+    return pass(d, o, ["transaction", "runTransaction", "batch", "_all", "_stamps", "_isEmpty", "_poll", "_api", "_filas", "_refrescar"]);
   }
   if (typeof wrapDbToasts === "function") { const _w = wrapDbToasts; wrapDbToasts = function (d) { return conRegistro(_w.apply(this, arguments)); }; }
 
@@ -35311,13 +35311,13 @@ function wrapDbToasts(d){ if(!d||d.__wrapped) return d;
   const after=(kind)=>{ if(Date.now()-lastUserAct<1500) toast(kind==="del"?"Eliminado":"Guardado",kind==="del"?"info":"ok"); };
   const pass=(t,o,names)=>{ names.forEach(n=>{ if(typeof t[n]==="function"&&!(n in o)) o[n]=(...a)=>t[n](...a); }); return o; };
   const ref=r=>{ if(!r) return r; const o={__wrapped:true,get id(){ return r.id; },get path(){ return r.path; },
-      set:async(...a)=>{ const x=await r.set(...a); after(); return x; },update:async(...a)=>{ const x=await r.update(...a); after(); return x; },
+      set:async(...a)=>{ const x=await r.set(...a); if(!/^rosarch\//.test(r.path)) after(); return x; },update:async(...a)=>{ const x=await r.update(...a); after(); return x; },
       delete:async(...a)=>{ const x=await r.delete(...a); after("del"); return x; },collection:c=>coll(r.collection(c))};
     return pass(r,o,["get","onSnapshot"]); };
   const coll=c=>{ if(!c) return c; const o={__wrapped:true,get path(){ return c.path; },get id(){ return c.id; },doc:(...a)=>ref(c.doc(...a)),add:async v=>{ const x=await c.add(v); after(); return x; }};
     return pass(c,o,["get","onSnapshot","where","orderBy","limit"]); };
   const o={__wrapped:true,doc:p=>ref(d.doc(p)),collection:c=>coll(d.collection(c))};
-  return pass(d,o,["transaction","runTransaction","batch","_all","_upsert","_remove","_replace","_stamps","_isEmpty","_poll","_api"]); }
+  return pass(d,o,["transaction","runTransaction","batch","_all","_upsert","_remove","_replace","_stamps","_isEmpty","_poll","_api","_filas","_refrescar"]); }
 
 // ---------- Estados vacíos ilustrados ----------
 function emptyArt(){ return `<svg class="ea" viewBox="0 0 120 90" aria-hidden="true"><ellipse cx="60" cy="80" rx="40" ry="5" class="ea-sh"/><path class="ea-b" d="M24 44h72v28a5 5 0 0 1-5 5H29a5 5 0 0 1-5-5z"/><path class="ea-l" d="M24 44V36a14 14 0 0 1 14-14h44a14 14 0 0 1 14 14v8z"/><rect class="ea-k" x="54" y="40" width="12" height="14" rx="3"/><path class="ea-s" d="M38 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM86 8l1.4 3.6L91 13l-3.6 1.4L86 18l-1.4-3.6L81 13l3.6-1.4z"/></svg>`; }
