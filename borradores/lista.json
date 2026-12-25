@@ -15,5 +15,52 @@
    "Hasta que publiques el primero, se ve casi igual que hoy."
   ],
   "ancla": ".sec:has(#grid-i)"
+ },
+ {
+  "id": "web-2",
+  "titulo": "Probalo gratis, buscadores, privacidad y opiniones",
+  "fecha": "2026-12-25",
+  "path": "index.html",
+  "archivo": "web2-index.html",
+  "base": "308c6c91ca5ae147f0a63180ce4efb1ceb4f3705",
+  "sha": "05c955a6c58a7f167807956c08875663e251f524",
+  "hash": "#/producto/revolucion-mayo",
+  "ancla": "#detail-juegos",
+  "mapa": true,
+  "incluye": "fichas de producto, Gratis, la página nueva para dejar opiniones y el mapa del sitio para Google",
+  "detalle": [
+   "En cada producto con pasapalabra o juegos publicados aparece «Probalo gratis». Si no tiene, no cambia nada.",
+   "También sale en las páginas que se comparten por WhatsApp y redes.",
+   "Página nueva para que tus compradoras dejen su opinión. No se ve en el menú: se llega con el enlace que les mandás.",
+   "Tu pasapalabra de Revolución de Mayo entra al mapa del sitio, con un título y una descripción que Google entiende.",
+   "En Gratis, el correo de quien se suscribe ya no va a las estadísticas."
+  ],
+  "con": [
+   {
+    "path": "gratis.html",
+    "archivo": "web2-gratis.html",
+    "base": "03b6b27b02fe6b6f18f29fe5e6f0aede60c0c491",
+    "sha": "72a0ececa2236a90d272fa17c9944cec61da0235"
+   },
+   {
+    "path": "opinar.html",
+    "archivo": "web2-opinar.html",
+    "base": null,
+    "sha": "4077bf95635c4e5930421611dff4a4014254a739"
+   },
+   {
+    "path": "scripts/generarog.mjs",
+    "archivo": "web2-generarog.txt",
+    "base": "30bf64a993a870f41467768d5439c5dffda507ce",
+    "sha": "eb3b3ce55f64adea25e879d4123ae23dea0b97ec"
+   },
+   {
+    "path": "plataformas/pasapalabra-revolucion-de-mayo/index.html",
+    "archivo": "web2-rosco-mayo.html",
+    "base": "2f363d0bcc7e245ccd200975b8fbd33b03848a98",
+    "sha": "26d816d93e370600d5b24ebc0ee9da737e9792c0",
+    "opc": true
+   }
+  ]
  }
 ]

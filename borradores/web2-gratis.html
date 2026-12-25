@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Recursos gratis para docentes — Cofre Didáctico</title>
+<meta name="description" content="Descargá gratis cuadernillos, láminas y juegos educativos. Sin vueltas, listos para usar en tu aula." />
+<meta name="theme-color" content="#1A2744" />
+<meta property="og:title" content="Recursos gratis — Cofre Didáctico" />
+<meta property="og:description" content="Materiales 100% gratis para tu aula. Descargá hoy y empezá a usarlos." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://cofredidactico.com.ar/gratis.html" />
+<meta property="og:image" content="https://cofredidactico.com.ar/previewgratis.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="es_AR" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Recursos gratis — Cofre Didáctico" />
+<meta name="twitter:description" content="Materiales 100% gratis para tu aula. Descargá hoy y empezá a usarlos." />
+<meta name="twitter:image" content="https://cofredidactico.com.ar/previewgratis.png" />
+<link rel="icon" href="logo.png" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Cofre Didáctico" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://wsrv.nl" crossorigin />
+<link rel="dns-prefetch" href="https://wsrv.nl" />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" /></noscript>
+
+<style>
+/* ═════════════════════════════════════════════════════════
+   COFRE DIDÁCTICO — Página de Recursos Gratuitos
+   ═════════════════════════════════════════════════════════ */
+:root{
+  --primary:#2196F3; --primary-dark:#1976D2; --primary-soft:#E3F2FD;
+  --accent:#FF8A4C;
+  --card:#FFFFFF; --hdr-bg:rgba(253,252,248,.85); --dot:rgba(26,39,68,.04); --footer-bg:#1A2744;
+  --green:#4A8F5C; --green-soft:#DBEDDF;
+  --purple:#7B61FF; --purple-soft:#EDE9FF;
+  --gold:#F5A623;
+  --ink:#1A2744; --ink-2:#3E4A65; --ink-3:#6B7280; --ink-4:#9CA3AF;
+  --bg:#FBF7F2; --bg-2:#F5EFE7; --bg-3:#EDE4D6;
+  --line:#E8DFD0;
+  --r:14px; --r-lg:20px;
+  --s-1:0 2px 8px rgba(26,39,68,.07);
+  --s-2:0 12px 32px -8px rgba(26,39,68,.14);
+  --f:'Nunito',system-ui,sans-serif;
+  --f-display:'Outfit',system-ui,sans-serif;
+}
+/* ─── Tema oscuro (automático por sistema + toggle manual) ─── */
+:root[data-theme="dark"]{
+  --ink:#EEF1F6; --ink-2:#C3CAD6; --ink-3:#96A0B0; --ink-4:#6E7889;
+  --bg:#121722; --bg-2:#1A2130; --bg-3:#222B3C; --line:#2C3648;
+  --card:#1B2230; --hdr-bg:rgba(18,23,34,.85); --dot:rgba(255,255,255,.045);
+  --primary:#54ABF5; --primary-dark:#8CC6F8; --primary-soft:#16283A;
+  --accent:#FF9B63; --green:#5CC47B; --green-soft:#16281C; --gold:#F4B740; --footer-bg:#0F141D;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#EEF1F6; --ink-2:#C3CAD6; --ink-3:#96A0B0; --ink-4:#6E7889;
+    --bg:#121722; --bg-2:#1A2130; --bg-3:#222B3C; --line:#2C3648;
+    --card:#1B2230; --hdr-bg:rgba(18,23,34,.85); --dot:rgba(255,255,255,.045);
+    --primary:#54ABF5; --primary-dark:#8CC6F8; --primary-soft:#16283A;
+    --accent:#FF9B63; --green:#5CC47B; --green-soft:#16281C; --gold:#F4B740; --footer-bg:#0F141D;
+  }
+}
+.theme-toggle{width:40px;height:40px;border-radius:10px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-size:1.1rem;transition:background .15s,border-color .15s,transform .15s;}
+.theme-toggle:hover{border-color:var(--primary);transform:translateY(-1px);}
+.theme-toggle:focus-visible{outline:3px solid var(--primary-soft);outline-offset:2px;}
+
+/* ─── Barra de navegación inferior (mobile) + volver arriba ─── */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:none;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--hdr-bg);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));}
+.bottom-nav a,.bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border-radius:12px;font-size:.64rem;font-weight:800;color:var(--ink-3);background:none;transition:color .15s,background .15s;text-align:center;text-decoration:none;cursor:pointer;}
+.bottom-nav .bn-ico{font-size:1.25rem;line-height:1;}
+.bottom-nav a.active{color:var(--primary);}
+.bottom-nav a:active,.bottom-nav button:active{background:var(--bg-2);}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:85;width:46px;height:46px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;box-shadow:var(--s-2);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s,transform .2s,visibility .2s,border-color .15s,color .15s;}
+.to-top.show{opacity:1;visibility:visible;transform:none;}
+.to-top:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-2px);}
+.to-top:focus-visible{outline:3px solid var(--primary-soft);outline-offset:2px;}
+@media (max-width:700px){.bottom-nav{display:grid;}body{padding-bottom:64px;}.to-top{bottom:76px;right:14px;width:42px;height:42px;}.hdr .nav a{display:none !important;}.hdr .nav{gap:0;}}
+
+
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{
+  margin:0; font-family:var(--f); font-size:16px; line-height:1.65;
+  font-weight:400; -webkit-font-smoothing:antialiased; letter-spacing:-.01em;
+  color:var(--ink); background:var(--bg);
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+  background-size: 28px 28px;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block;}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;}
+a{color:inherit;text-decoration:none;}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:800;letter-spacing:-.03em;line-height:1.12;margin:0;}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px;}
+
+/* ─── Header (idéntico al index) ─── */
+.hdr{
+  position:sticky; top:0; z-index:50;
+  background:var(--hdr-bg);
+  backdrop-filter:saturate(160%) blur(14px);
+  -webkit-backdrop-filter:saturate(160%) blur(14px);
+  border-bottom:1px solid rgba(26,39,68,.07);
+}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:24px;}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--f-display);font-weight:800;font-size:1.1rem;letter-spacing:-.03em;}
+.brand img{width:40px;height:40px;border-radius:10px;object-fit:cover;}
+.brand strong{color:var(--accent);}
+.nav{display:flex;align-items:center;gap:6px;}
+.nav a{padding:8px 14px;border-radius:10px;font-weight:700;font-size:.92rem;color:var(--ink-2);transition:background .15s, color .15s;}
+.nav a:hover{background:var(--bg-2);color:var(--ink);}
+.nav a.active{color:var(--green);background:var(--green-soft);}
+/* Pill destacada siempre visible (incluso mobile) */
+.nav-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;border-radius:99px;font-weight:800;font-size:.88rem;
+  border:1.5px solid transparent;transition:all .2s;
+}
+.nav-pill-green{background:var(--green-soft);color:var(--green);border-color:rgba(46,125,50,.15);}
+.nav-pill-green:hover{background:var(--green);color:#fff;border-color:var(--green);}
+.nav-pill-blue{background:var(--primary-soft);color:var(--primary);border-color:rgba(33,150,243,.15);}
+.nav-pill-blue:hover{background:var(--primary);color:#fff;border-color:var(--primary);}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:12px;font-weight:700;font-size:.95rem;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background .2s,border-color .2s;}
+.btn:hover{transform:translateY(-2px);}
+.btn:active{transform:translateY(0);}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#FF6B35);color:#fff;box-shadow:0 4px 14px rgba(255,138,76,.3);}
+.btn-primary:hover{box-shadow:0 8px 24px rgba(255,138,76,.4);}
+.btn-green{background:linear-gradient(135deg,#4A8F5C,#2E7D32);color:#fff;box-shadow:0 4px 14px rgba(46,125,50,.3);}
+.btn-green:hover{box-shadow:0 8px 24px rgba(46,125,50,.4);}
+.btn-ghost{background:var(--card);border:1.5px solid var(--line);color:var(--ink);}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary);}
+.btn-lg{padding:15px 28px;font-size:1rem;}
+.btn-sm{padding:8px 14px;font-size:.85rem;}
+
+/* ─── Hero gratis ─── */
+.hero-g{
+  position:relative;padding:64px 0 60px;overflow:hidden;
+  background:
+    radial-gradient(ellipse 80% 70% at 10% -10%, rgba(46,125,50,.13), transparent 55%),
+    radial-gradient(ellipse 60% 60% at 95% 110%, rgba(255,138,76,.10), transparent 55%),
+    radial-gradient(ellipse 40% 40% at 60% 50%, rgba(74,143,92,.05), transparent 60%),
+    var(--bg);
+}
+.hero-g::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(74,143,92,.07) 1px, transparent 0);
+  background-size:32px 32px;
+}
+.hero-g::after{
+  content:'';position:absolute;
+  width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle, rgba(74,143,92,.07) 0%, transparent 70%);
+  top:-200px;right:-200px;pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:center;}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--card);border:1.5px solid var(--green-soft);
+  padding:8px 16px;border-radius:99px;font-size:.78rem;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--green);
+  box-shadow:var(--s-1);
+}
+.hero-g h1{
+  font-size:clamp(2.4rem, 5.2vw, 4rem);
+  margin:18px 0 18px;text-wrap:balance;
+  letter-spacing:-.04em;font-weight:800;line-height:1.08;
+}
+.hero-g h1 em{
+  font-style:normal;
+  background:linear-gradient(135deg,var(--green),var(--accent));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  position:relative;display:inline-block;padding-bottom:.12em;
+}
+.hero-g h1 em::after{
+  content:'';position:absolute;left:-2%;right:-2%;bottom:-.05em;height:.42em;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 18' preserveAspectRatio='none'><path d='M3 13 Q 40 3 80 10 T 160 9 T 217 7' fill='none' stroke='%232E7D32' stroke-width='4' stroke-linecap='round'/></svg>") center/100% 100% no-repeat;
+  z-index:-1;pointer-events:none;
+}
+.hero-g p.lead{font-size:1.12rem;color:var(--ink-2);max-width:520px;margin:0 0 28px;}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;}
+.hero-promesa{
+  display:flex;gap:24px;align-items:center;flex-wrap:wrap;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;padding:16px 22px;
+  backdrop-filter:blur(8px);box-shadow:var(--s-1);
+}
+.promesa-item{display:flex;align-items:center;gap:10px;font-size:.88rem;font-weight:700;color:var(--ink-2);}
+.promesa-item span{
+  width:32px;height:32px;border-radius:50%;background:var(--green-soft);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;flex:none;
+}
+
+/* Mockup gratuito: paquete envuelto en moño */
+.hero-pack{position:relative;height:420px;display:flex;align-items:center;justify-content:center;}
+.pack{
+  width:300px;height:300px;position:relative;
+  background:linear-gradient(135deg,#FFFDF7,#F5EFE0);
+  border-radius:18px;
+  box-shadow:0 28px 60px rgba(46,125,50,.18), 0 8px 20px rgba(26,39,68,.10), inset 0 -4px 12px rgba(0,0,0,.04);
+  border:1px solid rgba(26,39,68,.06);
+  transform:rotate(-4deg);
+}
+/* moño horizontal */
+.pack::before{
+  content:'';position:absolute;left:-12px;right:-12px;top:50%;height:42px;transform:translateY(-50%);
+  background:linear-gradient(180deg,var(--accent),#FF6B35);
+  box-shadow:0 4px 12px rgba(255,138,76,.3);
+}
+/* moño vertical */
+.pack::after{
+  content:'';position:absolute;top:-12px;bottom:-12px;left:50%;width:42px;transform:translateX(-50%);
+  background:linear-gradient(90deg,var(--accent),#FF6B35);
+  box-shadow:0 4px 12px rgba(255,138,76,.3);
+}
+.pack-knot{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:96px;height:96px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #FFB07A, var(--accent) 60%, #FF6B35);
+  box-shadow:0 8px 20px rgba(255,107,53,.4), inset -4px -6px 12px rgba(0,0,0,.12);
+  z-index:2;display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-display);font-weight:800;font-size:1.5rem;color:#fff;letter-spacing:-.04em;
+}
+.pack-knot::before, .pack-knot::after{
+  content:'';position:absolute;width:44px;height:60px;background:linear-gradient(135deg,var(--accent),#FF6B35);
+  border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+  box-shadow:inset 0 -4px 8px rgba(0,0,0,.15);
+}
+.pack-knot::before{left:-30px;transform:rotate(-25deg);}
+.pack-knot::after{right:-30px;transform:rotate(25deg);}
+.pack-stamp{
+  position:absolute;top:-20px;right:-30px;
+  background:var(--card);color:var(--green);
+  padding:10px 16px;border-radius:99px;font-size:.78rem;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;
+  box-shadow:var(--s-2);
+  border:1.5px dashed var(--green);
+  transform:rotate(8deg);z-index:3;
+}
+.pack-stars i{
+  position:absolute;color:var(--gold);font-size:1.4rem;opacity:.85;
+  font-family:var(--f-display);font-style:normal;
+}
+.pack-stars i:nth-child(1){top:8%;left:-6%;transform:rotate(-15deg);}
+.pack-stars i:nth-child(2){bottom:6%;right:-4%;font-size:1.8rem;transform:rotate(20deg);}
+.pack-stars i:nth-child(3){top:35%;right:-14%;font-size:1.1rem;color:var(--primary);}
+
+/* ─── Sección catalogo gratis ─── */
+.sec{padding:72px 0;}
+.sec-hd{margin-bottom:36px;}
+.sec-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,var(--green-soft),rgba(74,143,92,.08));
+  color:var(--green);
+  padding:7px 16px;border-radius:99px;font-size:.78rem;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;
+  border:1px solid rgba(74,143,92,.2);margin-bottom:14px;
+  box-shadow:0 2px 8px rgba(74,143,92,.1);
+}
+.sec-h{font-size:clamp(2rem,4vw,2.6rem);margin-bottom:10px;letter-spacing:-.035em;font-weight:800;}
+.sec-h em{
+  font-style:normal;
+  background:linear-gradient(135deg,var(--green),var(--accent));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  position:relative;display:inline-block;padding-bottom:.12em;
+}
+.sec-h em::after{
+  content:'';position:absolute;left:-2%;right:-2%;bottom:-.05em;height:.42em;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 18' preserveAspectRatio='none'><path d='M3 13 Q 40 3 80 10 T 160 9 T 217 7' fill='none' stroke='%23FF8A4C' stroke-width='4' stroke-linecap='round'/></svg>") center/100% 100% no-repeat;
+  z-index:-1;pointer-events:none;
+}
+.sec-sub{color:var(--ink-3);max-width:600px;font-size:1.05rem;}
+
+/* ─── Grid productos gratis ─── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px;}
+@media (max-width:600px){
+  .grid{grid-template-columns:repeat(2,1fr);gap:14px;}
+  .card-body{padding:12px 14px 14px;gap:6px;}
+  .card-nivel{font-size:.65rem;}
+  .card-ttl{font-size:.92rem;line-height:1.2;}
+  .card-desc{font-size:.78rem;-webkit-line-clamp:2;}
+  .card-foot{padding-top:10px;}
+  .price-gratis{font-size:1rem;}
+  .btn-card{padding:6px 10px;font-size:.72rem;border-radius:8px;}
+  .ribbon-gratis{font-size:.62rem;padding:4px 9px;top:10px;left:10px;}
+  .tag-tipo{font-size:.62rem;padding:4px 8px;top:10px;right:10px;}
+}
+.card{
+  background:var(--card);border-radius:var(--r-lg);border:1px solid rgba(26,39,68,.07);
+  overflow:hidden;cursor:pointer;display:flex;flex-direction:column;
+  box-shadow:var(--s-1);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .25s;
+  position:relative;
+}
+.card:hover{
+  transform:translateY(-8px) scale(1.01);
+  border-color:rgba(74,143,92,.3);
+  box-shadow:0 20px 50px -12px rgba(74,143,92,.2), 0 8px 20px rgba(26,39,68,.08);
+}
+.card-img-link{display:block;}
+.card-img{
+  position:relative;aspect-ratio:4/5;overflow:hidden;
+  background:linear-gradient(135deg,var(--bg-2),var(--bg-3));
+}
+.card-img::before{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background-image:radial-gradient(circle at 1px 1px, rgba(26,39,68,.05) 1px, transparent 0);
+  background-size:14px 14px;opacity:.5;mix-blend-mode:multiply;
+}
+.card-img img{
+  width:100%;height:100%;object-fit:contain;position:relative;z-index:0;
+  transition:transform .5s cubic-bezier(.25,0,.25,1),opacity .35s;opacity:0;
+}
+.card-img img.loaded{opacity:1;}
+.card:hover .card-img img{transform:scale(1.04);}
+.card-img::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.4),transparent 50%);pointer-events:none;z-index:1;}
+.ribbon-gratis{
+  position:absolute;top:14px;left:14px;
+  background:var(--green);color:#fff;
+  padding:6px 12px;border-radius:99px;font-size:.74rem;font-weight:800;
+  letter-spacing:.04em;text-transform:uppercase;
+  box-shadow:var(--s-2);z-index:2;
+}
+.tag-tipo{
+  position:absolute;top:14px;right:14px;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  padding:6px 11px;border-radius:99px;font-size:.74rem;font-weight:700;color:var(--ink-2);
+  border:1px solid rgba(26,39,68,.06);z-index:2;
+}
+.card-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1;}
+.card-nivel{font-size:.72rem;font-weight:700;color:var(--ink-4);letter-spacing:.05em;text-transform:uppercase;}
+.card-ttl{font-family:var(--f-display);font-size:1.1rem;font-weight:700;color:var(--ink);line-height:1.25;}
+.card-desc{color:var(--ink-3);font-size:.88rem;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);}
+.price-gratis{font-family:var(--f-display);font-weight:800;font-size:1.25rem;color:var(--green);display:flex;align-items:center;gap:6px;}
+.btn-card{
+  background:linear-gradient(135deg,var(--green),#2E7D32);color:#fff;
+  padding:9px 16px;border-radius:10px;font-size:.82rem;font-weight:700;
+  transition:background .2s, transform .15s, box-shadow .2s;
+  box-shadow:0 3px 10px rgba(74,143,92,.3);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn-card:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(74,143,92,.4);}
+.card:hover .btn-card{background:linear-gradient(135deg,#2E7D32,#1B5E20);}
+@media (max-width:600px){.card-foot{flex-wrap:wrap;gap:8px;}.price-gratis{font-size:1rem;}.btn-card{flex:1 1 100%;justify-content:center;padding:9px 10px;font-size:.8rem;white-space:nowrap;}}
+
+/* ─── Estado vacío ─── */
+.empty{text-align:center;padding:60px 20px;color:var(--ink-3);grid-column:1/-1;}
+.empty-em{font-size:3.4rem;margin-bottom:14px;}
+.empty h3{font-size:1.4rem;color:var(--ink);margin-bottom:8px;}
+
+/* ─── Newsletter (más prominente acá) ─── */
+.nl{
+  background:
+    radial-gradient(ellipse 80% 100% at 50% -20%, rgba(74,143,92,.12), transparent 65%),
+    radial-gradient(ellipse 50% 60% at 10% 100%, rgba(255,138,76,.06), transparent 60%),
+    linear-gradient(180deg,var(--bg-2),#EDE4D6);
+  text-align:center;position:relative;overflow:hidden;
+}
+.nl-card{
+  background:var(--card);
+  backdrop-filter:blur(12px);
+  border:1px solid var(--line);
+  border-radius:28px;
+  padding:56px 40px;
+  max-width:620px;
+  margin:0 auto;
+  box-shadow:0 20px 60px -20px rgba(74,143,92,.15), var(--s-1);
+  position:relative;z-index:1;
+}
+.nl .wrap{position:relative;z-index:1;}
+.nl-icon{
+  width:72px;height:72px;border-radius:20px;
+  background:var(--card);display:flex;align-items:center;justify-content:center;
+  font-size:2rem;margin:0 auto 18px;
+  box-shadow:0 10px 24px rgba(46,125,50,.18), 0 1px 2px rgba(26,39,68,.06);
+  border:1px solid rgba(26,39,68,.05);transform:rotate(-6deg);
+}
+.nl .sec-badge{margin-left:auto;margin-right:auto;}
+.nl-form{display:flex;gap:8px;max-width:480px;margin:24px auto 0;}
+.nl-form input{
+  flex:1;padding:15px 18px;border-radius:12px;border:1.5px solid var(--line);
+  font:inherit;background:var(--card);color:var(--ink);
+}
+.nl-form input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px var(--green-soft);}
+.nl-mini{font-size:.82rem;color:var(--ink-3);margin-top:14px;}
+.nl::before, .nl::after{
+  content:'✦';position:absolute;color:var(--accent);opacity:.25;
+  font-size:1.5rem;font-family:var(--f-display);
+}
+.nl::before{top:18%;left:8%;transform:rotate(-10deg);}
+.nl::after{bottom:22%;right:9%;font-size:2rem;opacity:.18;transform:rotate(15deg);}
+
+/* ─── Cafecito ─── */
+.cafecito{
+  padding:56px 0;
+  background:linear-gradient(180deg,var(--bg-2),var(--bg));
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.cafecito::before{
+  content:'☕';position:absolute;
+  font-size:14rem;opacity:.04;
+  top:-2rem;right:-2rem;line-height:1;pointer-events:none;
+}
+.cafecito-card{
+  display:inline-flex;flex-direction:column;align-items:center;gap:16px;
+  background:var(--card);border:1px solid var(--line);border-radius:28px;
+  padding:40px 48px;
+  box-shadow:0 12px 40px -10px rgba(26,39,68,.1), var(--s-1);
+  max-width:500px;width:100%;
+  position:relative;z-index:1;
+}
+.cafecito-emoji{
+  width:72px;height:72px;border-radius:20px;
+  background:linear-gradient(135deg,#FFFBF0,#FFF3D4);
+  border:1.5px solid rgba(217,119,87,.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.2rem;
+  box-shadow:0 8px 20px rgba(217,119,87,.12);
+}
+.cafecito-card h3{
+  font-size:1.3rem;font-weight:800;letter-spacing:-.03em;
+  color:var(--ink);margin:0;
+}
+.cafecito-card p{
+  font-size:.95rem;color:var(--ink-3);line-height:1.6;
+  margin:0;max-width:340px;
+}
+.cafecito-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,#2196F3,#1976D2);
+  color:#fff;padding:13px 28px;border-radius:14px;
+  font-weight:800;font-size:.95rem;letter-spacing:-.01em;
+  text-decoration:none;
+  box-shadow:0 6px 20px rgba(217,119,87,.35);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .2s;
+}
+.cafecito-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 28px rgba(217,119,87,.45);
+}
+.cafecito-mini{font-size:.78rem;color:var(--ink-4);}
+
+/* ─── Por qué gratis ─── */
+.porque-gratis{
+  background:linear-gradient(180deg,var(--bg),var(--bg-2));
+  position:relative;overflow:hidden;
+}
+.porque-gratis::before{
+  content:'';position:absolute;
+  width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle, rgba(74,143,92,.06) 0%, transparent 70%);
+  bottom:-200px;left:-100px;pointer-events:none;
+}
+.pq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0;position:relative;}
+.pq-grid::before{
+  content:'';position:absolute;top:50%;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--line),transparent);
+  display:none;
+}
+.pq{
+  background:transparent;padding:36px 32px;
+  border-right:1px solid rgba(26,39,68,.07);
+  position:relative;
+}
+.pq:last-child{border-right:none;}
+.pq-num{
+  font-family:var(--f-display);font-size:4rem;font-weight:800;
+  color:var(--green-soft);line-height:1;margin-bottom:12px;
+  position:absolute;top:24px;right:24px;
+}
+.pq-em{
+  width:56px;height:56px;border-radius:16px;
+  background:linear-gradient(135deg,var(--green-soft),rgba(74,143,92,.04));
+  border:1px solid rgba(74,143,92,.15);
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+  margin-bottom:18px;box-shadow:0 4px 12px rgba(74,143,92,.1);
+}
+.pq h3{font-size:1.1rem;margin-bottom:8px;font-weight:800;}
+.pq p{font-size:.93rem;color:var(--ink-3);margin:0;line-height:1.6;}
+
+/* ─── Footer (igual que el index) ─── */
+footer{background:var(--footer-bg);color:#D1D7E0;padding:0;}
+.ft-main{padding:36px 0 28px;border-bottom:1px solid rgba(255,255,255,.08);}
+.ft-grid{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+.ft-brand{display:flex;align-items:center;gap:10px;color:#fff;font-family:var(--f-display);font-weight:800;font-size:1.1rem;}
+.ft-brand img{width:44px;height:44px;border-radius:10px;object-fit:cover;}
+.ft-brand strong{color:var(--accent);}
+.ft-nav-links{display:flex;gap:18px;flex-wrap:wrap;}
+.ft-nav-links a{color:rgba(255,255,255,.62);font-size:.88rem;transition:color .15s;font-weight:600;}
+.ft-nav-links a:hover{color:#fff;}
+.ft-social-row{display:flex;gap:10px;flex-wrap:wrap;}
+.ft-social-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-width:60px;padding:10px 12px;border-radius:12px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);
+  text-decoration:none;color:#fff;
+  transition:background .15s,transform .15s,border-color .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.ft-social-btn:hover{background:rgba(255,255,255,.18);transform:translateY(-3px);border-color:rgba(255,255,255,.25);}
+.ft-social-btn .ft-btn-icon{font-size:1.2rem;line-height:1;}
+.ft-social-btn .ft-btn-label{font-size:.6rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.55);line-height:1;}
+.ft-bottom-wrap{background:rgba(0,0,0,.2);}
+.ft-bottom{padding:14px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:.76rem;color:rgba(255,255,255,.38);}
+.ft-bottom a{color:rgba(255,255,255,.5);transition:color .15s;}
+.ft-bottom a:hover{color:#fff;}
+@media(max-width:640px){.ft-grid{flex-direction:column;align-items:flex-start;gap:18px;}.ft-bottom{flex-direction:column;text-align:center;gap:6px;}}
+
+/* WhatsApp flotante deshabilitado — descomentar cuando el número esté listo */
+
+/* ─── Skeleton ─── */
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+/* Botón "Ver muestra" + lightbox de previsualización (#16) */
+.btn-muestra{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:2px;padding:9px 12px;border-radius:10px;font-weight:800;font-size:.82rem;background:var(--bg-2);color:var(--ink);border:1.5px solid var(--line);cursor:pointer;transition:all .15s;}
+.btn-muestra:hover{border-color:var(--primary,#2196F3);color:var(--primary,#2196F3);}
+.glb{position:fixed;inset:0;z-index:220;background:#080b12;display:none;align-items:center;justify-content:center;padding:22px;}
+.glb.on{display:flex;}
+.glb img{max-width:92vw;max-height:82vh;object-fit:contain;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.6);}
+.glb-close,.glb-nav{position:absolute;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;border:none;backdrop-filter:blur(6px);transition:background .15s;}
+.glb-close{top:18px;right:20px;width:44px;height:44px;font-size:1.25rem;}
+.glb-nav{top:50%;transform:translateY(-50%);width:52px;height:52px;font-size:2rem;line-height:1;}
+.glb-prev{left:16px;} .glb-next{right:16px;}
+.glb-close:hover,.glb-nav:hover{background:rgba(255,255,255,.28);}
+.glb-counter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.9);background:rgba(0,0,0,.45);padding:6px 15px;border-radius:99px;font-weight:700;font-size:.85rem;}
+/* Fix navegador interno de Instagram/Facebook (IAB) */
+html.is-iab,html.is-iab body{max-width:100vw!important;overflow-x:hidden!important;width:100%!important;}
+html.is-iab .hdr{width:100%!important;}
+html.is-iab .wrap{max-width:100%!important;padding:0 16px!important;}
+html.is-iab *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+/* Barra "Abrir en tu navegador" (solo dentro del navegador de Instagram) */
+.iab-bar{position:fixed;top:0;left:0;right:0;z-index:600;display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(135deg,#2196F3,#0D63C4);color:#fff;font-weight:700;font-size:.82rem;box-shadow:0 3px 14px rgba(0,0,0,.22);}
+.iab-bar .iab-txt{flex:1;line-height:1.25;}
+.iab-bar .iab-act{background:#fff;color:#1565C0;border:none;border-radius:8px;padding:7px 13px;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap;}
+.iab-bar .iab-x{background:rgba(255,255,255,.22);color:#fff;border:none;border-radius:7px;width:28px;height:28px;font-size:.85rem;cursor:pointer;flex:none;line-height:1;}
+body.has-iab-bar{padding-top:48px;}
+body.has-iab-bar .hdr{top:48px;}
+.skeleton{background:linear-gradient(110deg,var(--bg-2) 8%,var(--bg-3) 18%,var(--bg-2) 33%);background-size:200% 100%;animation:shimmer 1.6s linear infinite;}
+
+/* ─── Reveal ─── */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .7s, transform .7s;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* ─── Hero entrance animations ─── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+@keyframes badgePop{0%{opacity:0;transform:scale(.8) translateY(8px);}70%{transform:scale(1.05) translateY(-2px);}100%{opacity:1;transform:scale(1) translateY(0);}}
+@keyframes packFloat{0%,100%{transform:rotate(-4deg) translateY(0);}50%{transform:rotate(-4deg) translateY(-10px);}}
+.hero-badge{animation:badgePop .55s cubic-bezier(.2,.8,.2,1) both;}
+.hero-g h1{animation:fadeUp .65s .1s cubic-bezier(.2,.8,.2,1) both;}
+.hero-g p.lead{animation:fadeUp .65s .22s cubic-bezier(.2,.8,.2,1) both;}
+.hero-cta{animation:fadeUp .65s .34s cubic-bezier(.2,.8,.2,1) both;}
+.hero-promesa{animation:fadeUp .65s .46s cubic-bezier(.2,.8,.2,1) both;}
+.pack{animation:packFloat 4s ease-in-out infinite;}
+
+@media (max-width:840px){
+  .hero-grid{grid-template-columns:1fr;}
+  .hero-pack{display:none;}
+  .ft-grid{grid-template-columns:1fr 1fr;}
+  .nav .hide-mobile{display:none;}
+  .nav{gap:8px;}
+  .hdr-in{gap:12px;}
+}
+@media (max-width:520px){
+  .sec{padding:56px 0;}
+  .hero-g{padding:40px 0 48px;}
+  .hero-g h1{font-size:2.2rem;}
+  .nl-form{flex-direction:column;}
+  .ft-grid{grid-template-columns:1fr;}
+  /* .wa mobile — deshabilitado */
+  .brand span{font-size:.95rem;}
+  .nav-pill{padding:7px 11px;font-size:.82rem;}
+}
+@media (max-width:380px){
+  .hide-xs{display:none;}
+  .brand img{width:34px;height:34px;}
+  .brand span{display:none;}
+}
+</style>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="52b78f4b-a423-415e-bea9-beb9a2424bcc"></script>
+<script>
+(function(){try{var t=localStorage.getItem('tema');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();
+</script>
+</head>
+<body>
+
+<!-- Header -->
+
+
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a href="index.html" class="brand">
+      <img src="logo.png" alt="Cofre Didáctico" onerror="this.style.display='none'" />
+      <span>Cofre <strong>Didáctico</strong></span>
+    </a>
+    <nav class="nav">
+      <a href="index.html#catalogo" class="nav-pill nav-pill-blue">📚 Catálogo</a>
+      <a href="interactivos.html" class="hide-mobile">🎮 Interactivos</a>
+      <a href="index.html#faq" class="hide-mobile">FAQ</a>
+      <a href="gratis.html" class="active hide-mobile">🎁 Gratis</a>
+      <a href="#newsletter" class="btn btn-ghost btn-sm hide-xs">📧 Newsletter</a>
+      <a href="herramientas.html">🧰 Aula</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar tema claro/oscuro" title="Cambiar tema" onclick="cambiarTema()">🌙</button>
+    </nav>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero-g">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-badge">🎁 100% Gratis · Sin vueltas</div>
+      <h1>Recursos <em>gratis</em><br>para tu aula</h1>
+      <p class="lead">Cuadernillos, láminas y juegos didácticos sin costo. Descargá hoy, imprimí mañana, y empezá a usarlos en clase esta semana.</p>
+      <div class="hero-cta">
+        <a href="#gratis-grid" class="btn btn-green btn-lg">Ver todos los recursos ↓</a>
+        <a href="#newsletter" class="btn btn-ghost btn-lg">📧 Quiero recibir más</a>
+      </div>
+      <div class="hero-promesa">
+        <div class="promesa-item"><span>⚡</span>Descarga inmediata</div>
+        <div class="promesa-item"><span>📄</span>Listos para imprimir</div>
+        <div class="promesa-item"><span>🌍</span>Para todo el mundo</div>
+      </div>
+    </div>
+    <div class="hero-pack" aria-hidden="true">
+      <div class="pack">
+        <div class="pack-stars"><i>✦</i><i>✦</i><i>✦</i></div>
+        <span class="pack-stamp">¡Gratis!</span>
+        <div class="pack-knot">CD</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Grid de recursos gratis -->
+<section class="sec" id="gratis-grid">
+  <div class="wrap">
+    <div class="sec-hd">
+      <div class="sec-badge">📚 Todo lo que está gratis</div>
+      <h2 class="sec-h">Recursos <em>sin costo</em>, sin trampa</h2>
+      <p class="sec-sub">Cada uno se descarga directo desde la tienda. Solo hacés clic y lo recibís en tu mail.</p>
+    </div>
+    <div class="grid" id="grid">
+      <div class="card"><div class="card-img skeleton"></div><div class="card-body"><div class="skeleton" style="height:14px;border-radius:6px;margin-bottom:8px;"></div><div class="skeleton" style="height:32px;border-radius:6px;"></div></div></div>
+      <div class="card"><div class="card-img skeleton"></div><div class="card-body"><div class="skeleton" style="height:14px;border-radius:6px;margin-bottom:8px;"></div><div class="skeleton" style="height:32px;border-radius:6px;"></div></div></div>
+      <div class="card"><div class="card-img skeleton"></div><div class="card-body"><div class="skeleton" style="height:14px;border-radius:6px;margin-bottom:8px;"></div><div class="skeleton" style="height:32px;border-radius:6px;"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Cafecito -->
+<section class="cafecito">
+  <div class="wrap" style="display:flex;justify-content:center;">
+    <div class="cafecito-card reveal">
+      <div class="cafecito-emoji">☕</div>
+      <h3>¿Te sirvió el material?</h3>
+      <p>Si estos recursos te ayudaron en el aula y querés apoyar el proyecto, podés invitarme un cafecito. ¡Cada uno ayuda a seguir creando!</p>
+      <a href="https://cafecito.app/cofredidactico" target="_blank" rel="noopener" class="cafecito-btn">
+        ☕ Invitame un cafecito
+      </a>
+      <span class="cafecito-mini">Opcional y con mucho amor 💛</span>
+    </div>
+  </div>
+</section>
+
+<!-- Por qué los regalamos -->
+<section class="sec porque-gratis">
+  <div class="wrap">
+    <div class="sec-hd" style="text-align:center;">
+      <div class="sec-badge">💚 Nuestra forma de empezar</div>
+      <h2 class="sec-h">¿Por qué hay <em>recursos gratis</em>?</h2>
+    </div>
+    <div class="pq-grid">
+      <div class="pq reveal">
+        <div class="pq-num">01</div>
+        <div class="pq-em">🤝</div>
+        <h3>Para que nos conozcas</h3>
+        <p>Queremos que pruebes la calidad antes de pagar nada. Si te gusta, sabés que el resto del catálogo va por el mismo camino.</p>
+      </div>
+      <div class="pq reveal">
+        <div class="pq-num">02</div>
+        <div class="pq-em">👩‍🏫</div>
+        <h3>Porque también soy docente</h3>
+        <p>Sé lo que cuesta armar materiales lindos para el aula. Estos recursos son mi forma de devolver a la comunidad.</p>
+      </div>
+      <div class="pq reveal">
+        <div class="pq-num">03</div>
+        <div class="pq-em">📬</div>
+        <h3>Para construir comunidad</h3>
+        <p>Al suscribirte a la newsletter recibís nuevos recursos cada semana, antes que nadie. Sin spam, podés bajarte cuando quieras.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Newsletter (PROMINENTE en esta página) -->
+<section class="sec nl" id="newsletter">
+  <div class="wrap">
+    <div class="nl-card">
+      <div class="nl-icon" aria-hidden="true">✉️</div>
+      <div class="sec-badge" style="margin:0 auto 14px;">🎁 Recibí más cada semana</div>
+      <h2 class="sec-h">Nuevos recursos <em>todos los miércoles</em></h2>
+      <p class="sec-sub" style="margin:12px auto 0;text-align:center;">Dejá tu email y recibí material exclusivo, actividades inéditas y descuentos antes que nadie. Sin spam, podés bajarte cuando quieras.</p>
+      <form class="nl-form" id="nl-form" onsubmit="return suscribirse(event);">
+        <input type="email" required placeholder="tu@email.com" id="nl-email" />
+        <button class="btn btn-green">¡Me apunto! →</button>
+      </form>
+      <p class="nl-mini" id="nl-msg">🔒 Tus datos están seguros · 1 email por semana · Cancelás cuando quieras</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer (igual que el index) -->
+<footer>
+  <div class="ft-main">
+    <div class="wrap">
+      <div class="ft-grid">
+        <a href="index.html" class="ft-brand">
+          <img src="logo.png" alt="Cofre Didáctico" onerror="this.style.display='none'" />
+          <span>Cofre <strong>Didáctico</strong></span>
+        </a>
+        <nav class="ft-nav-links">
+          <a href="index.html#catalogo">Catálogo</a>
+          <a href="gratis.html">🎁 Gratis</a>
+          <a href="interactivos.html">🎮 Interactivos</a>
+          <a href="index.html#por-que">Nosotros</a>
+          <a href="index.html#faq">FAQ</a>
+          <a href="#newsletter">Newsletter</a>
+        </nav>
+        <div class="ft-social-row" id="ft-social-row"></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft-bottom-wrap">
+    <div class="wrap">
+      <div class="ft-bottom">
+        <span>© <span id="year"></span> Cofre Didáctico · Hecho con ❤️ para docentes de todo el mundo</span>
+        <span id="ft-email-link"></span>
+        <a href="arrepentimiento.html" class="ft-arrep">↩️ Botón de arrepentimiento</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- WhatsApp flotante deshabilitado — descomentar cuando el número esté listo -->
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+const TIPO_LABELS = {
+  cuadernillo:'📓 Cuadernillo', juego:'🎮 Juego',
+  lamina:'🖼️ Lámina', pack:'🎁 Pack', otro:'📄 Recurso'
+};
+
+let _data = null;
+
+// Optimiza imágenes al vuelo (CDN gratis wsrv.nl): redimensiona + comprime + WebP.
+// Baja las miniaturas de ~800KB a ~50KB sin re-subir nada. Cae al original si falla.
+function _imgAbs(ruta){
+  if (!ruta) return '';
+  if (/^https?:\/\//i.test(ruta)) return ruta;
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  return base + String(ruta).replace(/^\//,'');
+}
+function imgOpt(ruta, w){
+  const abs = _imgAbs(ruta); if (!abs) return '';
+  const host = abs.replace(/^https?:\/\//i,'');
+  return 'https://wsrv.nl/?url=' + encodeURIComponent(host) + '&w=' + (w||600) + '&output=webp&q=80&we';
+}
+
+fetch('productos.json?v=' + Math.floor(Date.now() / 60000))
+  .then(r => r.json())
+  .then(data => { /* lo último que subiste aparece primero */ if (data && Array.isArray(data.productos)) data.productos = data.productos.slice().reverse(); _data = data; aplicarConfig(); render(); })
+  .catch(err => {
+    console.error('Error cargando productos.json', err);
+    $('#grid').innerHTML = '<div class="empty"><div class="empty-em">⚠️</div><h3>No pudimos cargar los recursos</h3><p>Probá refrescando en unos segundos.</p></div>';
+  });
+
+function aplicarConfig(){
+  const c = _data.config || {};
+  const L = c.links || {};
+  // if (L.whatsapp) { const wa = $('#wa'); if (wa) wa.href = L.whatsapp; } // WhatsApp deshabilitado
+
+  // Footer — botones de redes con ícono + etiqueta (igual que el index)
+  const ftSocialRow = $('#ft-social-row');
+  if (ftSocialRow) {
+    const btn = (href, icon, label, extra='') =>
+      `<a href="${href}" class="ft-social-btn" ${extra}><span class="ft-btn-icon">${icon}</span><span class="ft-btn-label">${label}</span></a>`;
+    const btns = [];
+    if (L.instagram) btns.push(btn(L.instagram,'📸','Instagram','target="_blank" rel="noopener" data-umami-event="click-ig"'));
+    if (L.tiktok) btns.push(btn(L.tiktok,'🎵','TikTok','target="_blank" rel="noopener" data-umami-event="click-tiktok"'));
+    if (L.threads) btns.push(btn(L.threads,'🧵','Threads','target="_blank" rel="noopener" data-umami-event="click-threads"'));
+    if (L.facebook) btns.push(btn(L.facebook,'📘','Facebook','target="_blank" rel="noopener" data-umami-event="click-facebook"'));
+    if (L.email) btns.push(btn(`mailto:${L.email}`,'✉️','Email',''));
+    if (L.empretienda) btns.push(btn(L.empretienda,'🛍️','Tienda','target="_blank" rel="noopener" data-umami-event="click-empretienda"'));
+    if (L.hotmart) btns.push(btn(L.hotmart,'🔥','Hotmart','target="_blank" rel="noopener"'));
+    ftSocialRow.innerHTML = btns.join('');
+  }
+  const ftEmail = $('#ft-email-link');
+  if (ftEmail && L.email) ftEmail.innerHTML = `<a href="mailto:${L.email}">${L.email}</a>`;
+
+  $('#year').textContent = new Date().getFullYear();
+}
+
+function render(){
+  const gratis = (_data.productos || []).filter(p => p.activo && p.acceso === 'gratis');
+  const grid = $('#grid');
+
+  if (!gratis.length){
+    grid.innerHTML = `<div class="empty"><div class="empty-em">🎁</div><h3>Pronto habrá recursos gratis</h3><p>Suscribite a la newsletter y te avisamos en cuanto los publiquemos.</p></div>`;
+    return;
+  }
+
+  grid.innerHTML = gratis.map((p, i) => {
+    const tipo = `<div class="tag-tipo">${TIPO_LABELS[p.tipo]||p.tipo}</div>`;
+    const fp = i < 3 ? 'fetchpriority="high"' : '';
+    const linkDescarga = p.linkGratis || p.link || '#';
+    return `
+      <div class="card reveal" data-umami-event="click-producto-gratis" data-umami-event-id="${p.id}">
+        <a href="${linkDescarga}" target="_blank" rel="noopener" class="card-img-link">
+          <div class="card-img">
+            <div class="ribbon-gratis">🎁 Gratis</div>${tipo}
+            <img src="${imgOpt(p.imagen, 600)}" alt="${p.nombre}" width="600" height="750" loading="lazy" decoding="async" ${fp} onload="this.classList.add('loaded')" onerror="this.onerror=null;this.src='${_imgAbs(p.imagen)}'" />
+          </div>
+        </a>
+        <div class="card-body">
+          ${p.nivel?`<div class="card-nivel">${p.nivel}</div>`:''}
+          <h3 class="card-ttl">${p.nombre}</h3>
+          <p class="card-desc">${p.descripcion||''}</p>
+          ${(p.previews||[]).length ? `<button type="button" class="btn-muestra" onclick="abrirMuestra('${p.id}')" data-umami-event="ver-muestra-gratis" data-umami-event-id="${p.id}">👁️ Ver muestra (${(p.previews||[]).length + 1} págs.)</button>` : ''}
+          <div class="card-foot">
+            <div class="price-gratis">¡Gratis!</div>
+            <a href="${linkDescarga}" target="_blank" rel="noopener" class="btn-card" onclick="if(window.umami)umami.track('descarga-gratis',{id:'${p.id}'})">⬇️ Descargar →</a>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  initReveal();
+}
+
+function initReveal(){
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting){ e.target.classList.add('in'); obs.unobserve(e.target); }
+    });
+  }, { rootMargin:'50px' });
+  $$('.reveal').forEach(el => { if(!el.classList.contains('in')) obs.observe(el); });
+}
+initReveal();
+
+async function suscribirse(e){
+  e.preventDefault();
+  const email = $('#nl-email').value.trim();
+  if (!email) return false;
+  const msg = $('#nl-msg');
+  const formAction = (_data && _data.config && _data.config.brevo && _data.config.brevo.formAction) || '';
+  const emailField = (_data && _data.config && _data.config.brevo && _data.config.brevo.emailField) || 'EMAIL';
+
+  if (formAction){
+    try{
+      const fd = new FormData();
+      fd.append(emailField, email);
+      fd.append('email_address_check', '');
+      fd.append('locale', 'es');
+      await fetch(formAction, {method:'POST', body:fd, mode:'no-cors'});
+      msg.textContent = '✅ ¡Listo! Revisá tu casilla en unos minutos.';
+    }catch(err){
+      msg.textContent = '⚠️ Hubo un problema. Escribinos a ' + ((_data.config.links||{}).email||'cofredidacticoo@gmail.com');
+      msg.style.color = 'var(--accent)';
+      return false;
+    }
+  } else {
+    msg.textContent = '✅ ¡Anotado! (Configurá Brevo en /admin para activar envío real)';
+  }
+  msg.style.color = 'var(--green)';
+  $('#nl-form').reset();
+  if (window.umami) umami.track('newsletter-suscripcion-gratis'); // sin datos personales
+  return false;
+}
+
+// ─── Fix navegador interno de Instagram/Facebook (IAB): zoom, viewport y ancho ───
+(function(){
+  const ua = navigator.userAgent || '';
+  if(!/Instagram|FBAN|FBAV|FB_IAB|FB4A|FBIOS/i.test(ua)) return;
+  const vp = document.querySelector('meta[name="viewport"]');
+  if(vp) vp.setAttribute('content','width=device-width, initial-scale=1.0, shrink-to-fit=no');
+  document.documentElement.style.zoom = '1';
+  document.documentElement.style.webkitTextSizeAdjust = '100%';
+  document.body && (document.body.style.zoom = '1');
+  const fixWidth = () => { const w = window.innerWidth; if(document.body){ document.body.style.maxWidth = w + 'px'; document.body.style.overflowX = 'hidden'; } };
+  fixWidth();
+  window.addEventListener('resize', fixWidth);
+  document.documentElement.classList.add('is-iab');
+})();
+
+// Barra "Abrir en tu navegador" dentro del navegador de Instagram/Facebook
+(function(){
+  var ua = navigator.userAgent || '';
+  if(!/Instagram|FBAN|FBAV|FB_IAB|FB4A|FBIOS/i.test(ua)) return;
+  try{ if(sessionStorage.getItem('iabbar_x')==='1') return; }catch(e){}
+  var isAndroid = /Android/i.test(ua);
+  function build(){
+    if(!document.body || document.getElementById('iab-bar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'iab-bar'; bar.className = 'iab-bar';
+    bar.innerHTML = '<span class="iab-txt">🚀 Para verlo más rápido, abrí esto en tu navegador</span>'
+      + '<button class="iab-act" type="button">' + (isAndroid ? 'Abrir' : 'Cómo') + '</button>'
+      + '<button class="iab-x" type="button" aria-label="Cerrar">✕</button>';
+    document.body.appendChild(bar);
+    document.body.classList.add('has-iab-bar');
+    bar.querySelector('.iab-x').addEventListener('click', function(){
+      bar.remove(); document.body.classList.remove('has-iab-bar');
+      try{ sessionStorage.setItem('iabbar_x','1'); }catch(e){}
+    });
+    bar.querySelector('.iab-act').addEventListener('click', function(){
+      var url = location.href;
+      if(isAndroid){
+        var host = location.host + location.pathname + location.search;
+        window.location.href = 'intent://' + host + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+      } else {
+        bar.querySelector('.iab-txt').textContent = 'Tocá  ⋯  (arriba a la derecha) → "Abrir en el navegador"';
+        var b = this; try{ navigator.clipboard && navigator.clipboard.writeText(url); }catch(e){}
+        b.textContent = 'Link copiado ✓'; setTimeout(function(){ b.textContent = 'Cómo'; }, 3000);
+      }
+    });
+  }
+  if(document.body) build(); else document.addEventListener('DOMContentLoaded', build);
+})();
+
+// ─── Transición suave entre páginas (igual que el index) ───
+document.querySelectorAll('a[href]').forEach(a => {
+  const href = a.getAttribute('href') || '';
+  if(!href || href.startsWith('#') || href.startsWith('javascript') || href.startsWith('mailto') || a.target === '_blank') return;
+  if(href.includes('index.html') || href.includes('gratis.html') || href.includes('interactivos.html')){
+    a.addEventListener('click', e => {
+      if(e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      if (document.documentElement.classList.contains('is-iab')) { window.location.href = href; return; }
+      document.body.style.opacity = '0';
+      document.body.style.transform = 'translateY(-4px)';
+      document.body.style.transition = 'opacity .18s ease, transform .18s ease';
+      setTimeout(() => { window.location.href = href; }, 190);
+    });
+  }
+});
+// Restaura la visibilidad al mostrarse (arregla la "pantalla negra" de la caché
+// atrás/adelante en el navegador de Instagram)
+window.addEventListener('pageshow', function(){
+  document.body.style.opacity = ''; document.body.style.transform = ''; document.body.style.transition = '';
+});
+// Precalienta las otras secciones + el catálogo (Instagram no cachea con service
+// worker => la 1ra navegación es lenta; bajándolas en segundo plano abren rápido)
+(function(){
+  function _warm(){
+    const here = location.pathname.split('/').pop() || 'index.html';
+    ['index.html','gratis.html','interactivos.html','herramientas.html'].forEach(function(u){
+      if (u === here) return;
+      try{ const l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l); }catch(e){}
+      try{ fetch(u).catch(function(){}); }catch(e){}
+    });
+    try{ fetch('productos.json?v=' + Math.floor(Date.now() / 60000)).catch(function(){}); }catch(e){}
+  }
+  if ('requestIdleCallback' in window) requestIdleCallback(_warm, { timeout: 3000 }); else setTimeout(_warm, 1800);
+})();
+
+</script>
+
+<script>
+function temaActual(){var a=document.documentElement.getAttribute('data-theme');if(a)return a;return window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+function pintarIconoTema(){var b=document.getElementById('theme-toggle');if(b)b.textContent=temaActual()==='dark'?'☀️':'🌙';}
+function cambiarTema(){var n=temaActual()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('tema',n);}catch(e){}pintarIconoTema();}
+pintarIconoTema();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('serviceworker.js').catch(function(){});});}
+</script>
+<button class="to-top" id="to-top" type="button" aria-label="Volver arriba" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- Lightbox de muestra (previsualización del material gratis) -->
+<div class="glb" id="glb" aria-hidden="true" onclick="if(event.target.id==='glb')cerrarMuestra()">
+  <button class="glb-close" type="button" onclick="cerrarMuestra()" aria-label="Cerrar">✕</button>
+  <button class="glb-nav glb-prev" type="button" onclick="glbNav(-1,event)" aria-label="Anterior">‹</button>
+  <img id="glb-img" alt="Muestra del material" />
+  <button class="glb-nav glb-next" type="button" onclick="glbNav(1,event)" aria-label="Siguiente">›</button>
+  <div class="glb-counter" id="glb-counter"></div>
+</div>
+<script>
+(function(){
+  let _mg = [], _mi = 0;
+  function _mAct(){
+    const im = document.getElementById('glb-img'); if (!im) return;
+    const orig = _imgAbs(_mg[_mi]); im.onerror = function(){ im.onerror=null; if(orig) im.src=orig; };
+    im.src = imgOpt(_mg[_mi], 1400);
+    const c = document.getElementById('glb-counter'); if (c) c.textContent = (_mi+1)+' / '+_mg.length;
+    const solo = _mg.length < 2;
+    document.querySelectorAll('.glb-nav').forEach(n => n.style.display = solo ? 'none' : '');
+    if (c) c.style.display = solo ? 'none' : '';
+  }
+  window.abrirMuestra = function(id){
+    const p = (_data && _data.productos || []).find(x => x.id === id); if (!p) return;
+    const prevs = (p.previews||[]).map(x => typeof x === 'string' ? x : (x && (x.imagen || x.img))).filter(Boolean);
+    _mg = [p.imagen, ...prevs].filter(Boolean); _mi = 0;
+    if (!_mg.length) return;
+    _mAct();
+    const g = document.getElementById('glb'); g.classList.add('on'); g.setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+    if (window.umami) umami.track('muestra-abierta', { id });
+  };
+  window.glbNav = function(d, e){ if(e) e.stopPropagation(); _mi = (_mi + d + _mg.length) % _mg.length; _mAct(); };
+  window.cerrarMuestra = function(){
+    const g = document.getElementById('glb'); if (g){ g.classList.remove('on'); g.setAttribute('aria-hidden','true'); }
+    document.body.style.overflow = '';
+  };
+  document.addEventListener('keydown', function(e){
+    const g = document.getElementById('glb'); if (!g || !g.classList.contains('on')) return;
+    if (e.key === 'Escape') cerrarMuestra();
+    else if (e.key === 'ArrowLeft') glbNav(-1);
+    else if (e.key === 'ArrowRight') glbNav(1);
+  });
+})();
+</script>
+<nav class="bottom-nav" aria-label="Navegación principal"><a href="index.html#catalogo"><span class="bn-ico">🛍️</span>Catálogo</a><a href="gratis.html" class="active"><span class="bn-ico">🎁</span>Gratis</a><a href="interactivos.html"><span class="bn-ico">🎮</span>Interactivos</a>
+  <a href="herramientas.html"><span class="bn-ico">🧰</span>Aula</a><a href="index.html"><span class="bn-ico">🏠</span>Inicio</a></nav>
+<script>(function(){var t=document.getElementById("to-top");if(!t)return;window.addEventListener("scroll",function(){t.classList.toggle("show",window.scrollY>600);},{passive:true});})();</script>
+</body>
+</html>
