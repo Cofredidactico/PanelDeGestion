@@ -6,7 +6,7 @@
   "titulo": "Interactivos por tipo de recurso",
   "fecha": "2026-12-24",
   "base": "75ad9700f620db6241c83fcb01d1ea99db92c1e9",
-  "sha": "468db9d239104b1aa6aa7d748003a0ca756b1f9d",
+  "sha": "a3a8539690433ce6b38d1acfa01ec11b96ed8778",
   "detalle": [
    "Pestañas: Todo, Cuadernillos interactivos, Pasapalabras y Juegos.",
    "Filtros por efeméride, ciclo y tipo de juego, con buscador.",
@@ -23,7 +23,7 @@
   "path": "index.html",
   "archivo": "web2-index.html",
   "base": "308c6c91ca5ae147f0a63180ce4efb1ceb4f3705",
-  "sha": "05c955a6c58a7f167807956c08875663e251f524",
+  "sha": "07dea0dd18bfe717bd3b74f4f23d327406e5cf63",
   "hash": "#/producto/revolucion-mayo",
   "ancla": "#detail-juegos",
   "mapa": true,
@@ -40,13 +40,13 @@
     "path": "gratis.html",
     "archivo": "web2-gratis.html",
     "base": "03b6b27b02fe6b6f18f29fe5e6f0aede60c0c491",
-    "sha": "72a0ececa2236a90d272fa17c9944cec61da0235"
+    "sha": "d8caf635cfa6bac0009f55e5c0af846dd35634bb"
    },
    {
     "path": "opinar.html",
     "archivo": "web2-opinar.html",
     "base": null,
-    "sha": "4077bf95635c4e5930421611dff4a4014254a739"
+    "sha": "6b1c96c6be85bc84f7b2b14c8dc2f73a3fb0a701"
    },
    {
     "path": "scripts/generarog.mjs",
@@ -58,7 +58,7 @@
     "path": "plataformas/pasapalabra-revolucion-de-mayo/index.html",
     "archivo": "web2-rosco-mayo.html",
     "base": "2f363d0bcc7e245ccd200975b8fbd33b03848a98",
-    "sha": "26d816d93e370600d5b24ebc0ee9da737e9792c0",
+    "sha": "093cb2625fd2d3bf46614507be15086473de712e",
     "opc": true
    }
   ]
