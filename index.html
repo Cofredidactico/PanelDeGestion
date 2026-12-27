@@ -36206,37 +36206,20 @@ function pzProblemas(it,ros){ const P=[], p=pzN(it.p), l=pzN(it.l); if(!p) retur
 function pzArreglar(it){ const p=pzN(it.p), l=pzN(it.l); if(it.tipo!=="contiene"&&p&&!p.startsWith(l)&&p.includes(l)) it.tipo="contiene"; if(it.tipo==="contiene"&&p.startsWith(l)) it.tipo="empieza"; it.p=String(it.p||"").trim(); it.d=String(it.d||"").trim(); return it; }
 
 // ---------- Claude crea el rosco ----------
-function pzPedido(R,cant,extra){ const nivel=R.ciclo==="pc"?"primer ciclo (6 a 8 años): palabras conocidas y definiciones de hasta 12 palabras, muy claras":"segundo ciclo (9 a 12 años): vocabulario de la efeméride y definiciones de hasta 20 palabras, precisas";
-  return `Sos docente de primaria en Argentina y armás un PASAPALABRA (rosco de letras como el programa de TV) sobre: "${R.tema||R.titulo}".
-Nivel: ${nivel}.
-${R.texto?`Usá sobre todo el contenido de este cuadernillo:\n"""${R.texto.slice(0,7000)}"""\n`:""}Reglas:
-- Una palabra por letra, en este orden: ${pzLetras(R).join(" ")}.
-- "tipo":"empieza" si la palabra empieza con esa letra; si no hay una buena palabra del tema, usá "tipo":"contiene" con una palabra que contenga la letra (pasa con K, Ñ, W, X, Y, Z, a veces Q).
-- Palabras relacionadas con el tema: personajes, lugares, objetos, conceptos, valores. Pueden ser nombres propios. Una sola palabra (sin artículo).
-- La definición NO puede incluir la palabra ni otra de su misma familia. Datos históricos exactos y seguros; nada dudoso.
-- Español rioplatense, sin repetir palabras.
-- "dimg": descripción de UNA ilustración que represente la palabra, para un pack de imágenes del cuadernillo: qué se ve, en qué posición o acción, detalles y colores característicos, en 15 a 30 palabras. Concreta y fácil de dibujar, sin texto ni letras en la imagen. Personas con proporciones naturales; objetos y animales sin caras de dibujito.
-${extra||""}Respondé SOLO un JSON: {"roscos":[ ${Array.from({length:cant},(_,i)=>`[ {"l":"A","tipo":"empieza","p":"palabra","d":"definición","dimg":"descripción de la imagen"}, … 27 letras ]`).join(", ")} ]}${cant>1?" (los dos roscos con palabras distintas, para dos equipos)":""}`; }
+let pzPedido=()=>""; // el pedido completo está en pzcal.js
 async function pzCrear(){ const R=PZ.R; R.tema=($("#pzTema").value||"").trim(); R.ciclo=$("#pzCiclo").value; R.nroscos=+$("#pzN").value; R.texto=($("#pzTexto").value||"").trim(); R.titulo=R.titulo||R.tema;
   if(R.tema.length<3){ pzMsg("✍️ Escribí o elegí el tema del rosco."); $("#pzTema").focus(); return; } const sf=await getSample(); if(!sf){ pzMsg("Crear el rosco con Claude funciona en el panel dentro de Claude. En la web podés escribirlo a mano abajo."); return; }
-  PZ.busy.crear=true; pzPintar(); pzMsg("✨ Claude está armando el rosco… tarda alrededor de un minuto.");
-  try{ const v=await sf.json(pzPedido(R,R.nroscos),{modelTier:"complex",cache:false}); const L=(v&&v.roscos)||[]; if(!L.length) throw new Error("Claude no devolvió el rosco");
-    R.roscos=L.slice(0,R.nroscos).map(r=>pzLetras(R).map(l=>pzArreglar(Object.assign({l,tipo:"empieza",p:"",d:""},(r||[]).find(x=>pzN(x.l)===pzN(l))||{},{l})))); PZ.sel=0;
-    // segunda vuelta para las letras con problemas
-    const malas=[]; R.roscos.forEach((r,ri)=>r.forEach((it,i)=>{ if(pzProblemas(it,r).length) malas.push([ri,i]); }));
-    if(malas.length){ pzMsg(`🔎 Corrigiendo ${malas.length} letra${malas.length>1?"s":""}…`); await pzRehacer(malas,sf); }
-    if(!R.titulo) R.titulo=R.tema; await pzGuardar(true); pzMsg("✅ Rosco listo. Revisá cada palabra (tocá ⟳ para cambiar una) y probalo en la vista previa."); }
-  catch(e){ pzMsg("⚠️ "+esc(sampleErr(e)||e.message)); }
+  if(R.roscos.some(r=>r.filter(x=>pzN(x.p)).length>=5)&&!(PZ.fab&&PZ.fab.corriendo)&&!await pcConfirm("Se reemplazan todas las palabras y las pistas de este rosco. Las imágenes de las palabras que cambien salen de acá, pero quedan en tu banco.",{ok:"Sí, crear de nuevo",titulo:"¿Crear el rosco de nuevo?"})) return;
+  const viejas=R.roscos.map(r=>r.map(x=>pzN(x.p)));
+  PZ.busy.crear=true; pzPintar(); pzFase(1,"Eligiendo las palabras y escribiendo las pistas…");
+  try{ const v=await pzPideJson(sf,pzPedido(R,R.nroscos),"complex"); const L=(v&&v.roscos)||[]; if(!L.length||!Array.isArray(L[0])) throw new Error("Claude no devolvió el rosco");
+    R.roscos=L.slice(0,R.nroscos).map(r=>pzLetras(R).map(l=>pzLetraDe(l,(r||[]).find(x=>x&&pzN(x.l)===pzN(l))))); if(PZ.R===R) PZ.sel=0; if(!R.titulo) R.titulo=R.tema;
+    // reglas, segunda lectura y fichas visuales (pzcal.js)
+    const ris=R.roscos.map((_,i)=>i), x=await pzPulir(R,sf,ris); if(PZ.R===R){ let n=0; ris.forEach(ri=>{ n+=pzImgSoltarViejas(R,ri,viejas[ri]||[]); }); if(n) await pzImgGuardar(); }
+    await pzGuardarDe(R); const t=pzResumenCrear(R,x,ris); pzMsg(t); if(PZ.R===R) pzRevMsg(`<p>${t}</p>${pzRevCambios(x)}`); }
+  catch(e){ pzFase(0); pzMsg("⚠️ "+esc(sampleErr(e)||e.message)); }
   finally{ PZ.busy.crear=false; pzPintar(); } }
-async function pzRehacer(pos,sf){ sf=sf||await getSample(); if(!sf) return; const R=PZ.R;
-  const usadas=R.roscos.flat().map(x=>x.p).filter(Boolean).join(", ");
-  const pedir=pos.map(([ri,i])=>`{"r":${ri},"l":"${R.roscos[ri][i].l}"}`).join(", ");
-  const v=await sf.json(`Pasapalabra sobre "${R.tema||R.titulo}" para ${R.ciclo==="pc"?"primer ciclo (definiciones de hasta 12 palabras)":"segundo ciclo (definiciones de hasta 20 palabras)"} de primaria en Argentina.${R.texto?` Contenido de referencia: """${R.texto.slice(0,3000)}"""`:""}
-Necesito palabras NUEVAS para estas letras: [${pedir}]. No uses ninguna de estas: ${usadas}.
-"tipo":"empieza" si la palabra empieza con la letra; si no hay una buena del tema, "contiene". Una sola palabra; la definición no puede incluir la palabra; datos exactos.${R.idioma==="en"?" Las palabras van en INGLÉS (vocabulario de primaria) y la definición en español simple.":""}
-Sumá "dimg": descripción de una ilustración que represente la palabra (15 a 30 palabras, concreta, sin texto en la imagen, objetos sin caras).
-Respondé SOLO JSON: {"items":[{"r":0,"l":"A","tipo":"empieza","p":"...","d":"...","dimg":"..."}]}`,{modelTier:"default",cache:false});
-  ((v&&v.items)||[]).forEach(x=>{ const ri=+x.r||0, i=R.roscos[ri]?R.roscos[ri].findIndex(y=>pzN(y.l)===pzN(x.l)):-1; if(i>=0&&pos.some(([a,b])=>a===ri&&b===i)) R.roscos[ri][i]=pzArreglar({l:R.roscos[ri][i].l,tipo:x.tipo==="contiene"?"contiene":"empieza",p:x.p||"",d:x.d||"",dimg:x.dimg||""}); }); }
+let pzRehacer=async()=>{}; // está en pzcal.js
 async function pzUna(i){ const k=PZ.sel+":"+i; if(PZ.busy[k]) return; PZ.busy[k]=true; pzTabla();
   try{ await pzRehacer([[PZ.sel,i]]); await pzGuardar(true); }catch(e){ toast(sampleErr(e)||e.message,"warn"); } finally{ PZ.busy[k]=false; pzTabla(); pzVista(); } }
 
@@ -36447,7 +36430,7 @@ async function pzImgSoltar(files){ const R=PZ.R, L=[...files].filter(f=>/^image\
   pzTabla(); pzVista(); pzMsg(asig.length?`✅ Ubiqué ${asig.length} de ${L.length} imágenes por su nombre.${asig.length<L.length?" Las otras subilas en su fila (el nombre del archivo tiene que ser la palabra, por ejemplo “agua.png”, o la letra, “A.png”).":""}`:"No reconocí las imágenes por el nombre. Nombralas con la palabra (agua.png) o la letra (A.png), o subilas en cada fila.","pzMsgI"); }
 async function pzCvGenerar(i,silencio){ const R=PZ.R, it=R.roscos[PZ.sel][i]; if(!it||!it.p) return false; const k=PZ.sel+":"+i; if(PZ.busy["cv"+k]) return false; const M=await pnMcp(); if(!M){ pzMsg("Las imágenes con Canva se generan en el panel dentro de Claude.","pzMsgI"); return false; }
   PZ.busy["cv"+k]=true; pzTabla();
-  try{ const prompt=`One single clear illustration of "${it.p}" (${String(it.d).slice(0,140)}) for a primary-school worksheet about ${R.tema||R.titulo}, sticker style with a clean dark outline, centered, isolated on a plain pure white background. Realistic proportions: people have normal-sized heads, no chibi, objects and animals without cartoon faces. Vivid, saturated, very well defined colors. No text, no letters, no watermark.`;
+  try{ const prompt=pzPromptCanva(R,it);
     const r=await M.callTool(S2_CV,"generate-image",{prompt,aspectRatio:"SQUARE_1_1",user_intent:`Imagen para la letra ${it.l} del Pasapalabra (${it.p})`}); const job=(payloadOf(r)||{}).jobId||s2Find(r,/"jobId"\s*:\s*"([^"]+)"/); if(!job) throw {code:"tool_error",message:"Canva no devolvió el pedido."};
     let mid=null; for(let n=0;n<30&&!mid;n++){ await s2Wait(n?5000:12000); const q=await M.callTool(S2_CV,"get-generate-image-job",{jobId:job,user_intent:"Ver si terminó la imagen"}); const p=payloadOf(q)||{}, st=String(p.status||s2Find(q,/"status"\s*:\s*"([A-Z_]+)"/)||"");
       if(/FAIL|ERROR/.test(st)) throw {code:"tool_error",message:"Canva no pudo generar esta imagen."}; mid=(p.result&&p.result.results&&p.result.results[0]&&p.result.results[0].id)||(/SUCCESS/.test(st)?s2Find(q,/"id"\s*:\s*"(M[A-Za-z0-9_-]+)"/):null); }
@@ -36558,7 +36541,7 @@ function pzCss(){ if($("#pzCss")) return; const s=document.createElement("style"
 // PASAPALABRA · editor visual del rosco, pack de imágenes con descripciones y vista de páginas
 // =====================================================================
 PZ.vista="rueda"; PZ.ed=0;
-function pzEstiloTxt(R){ const e=(typeof isEstilo!=="undefined"&&isEstilo)||{}; return {estilo:e.estilo||"", paleta:e.paleta||"", extra:(R&&R.estiloExtra)||"ilustración tipo sticker: una sola figura protagonista, centrada y grande, con contorno oscuro limpio, sobre fondo blanco liso, sin sombra en el piso"}; }
+function pzEstiloTxt(R){ const e=(typeof isEstilo!=="undefined"&&isEstilo)||{}; const D=typeof IS_DEF!=="undefined"?IS_DEF:{}; return {estilo:e.estilo||D.estilo||"", paleta:e.paleta||D.paleta||"", extra:(R&&R.estiloExtra)||"ilustración tipo sticker: una sola figura protagonista, centrada y grande, con contorno oscuro limpio, sobre fondo blanco liso, sin sombra en el piso"}; }
 function pzPromptImg(R,it){ const E=pzEstiloTxt(R); const que=(it.dimg||"").trim()||`${it.p}: ${it.d}`;
   return `Ilustración para un Pasapalabra escolar sobre ${R.tema||R.titulo||"la efeméride"} (palabra: ${String(it.p).toUpperCase()}). Qué tiene que mostrar: ${que}. Estilo: ${E.estilo}. ${E.extra}. Paleta: ${E.paleta}. Personas con la cabeza proporcionada al cuerpo (nada cabezón); objetos, alimentos y animales sin caras ni ojos de dibujito. Colores vivos y bien definidos. Sin texto, sin letras, sin marcas de agua. Formato cuadrado.`; }
 function pzNombreImg(it){ return `${it.l} - ${String(it.p).toLowerCase()}.png`; }
@@ -36617,7 +36600,7 @@ async function pzVerPaginas(){ const R=PZ.R; if(!pzRoscosListos(R).length) retur
       <div class="pz-acts"><button type="button" class="btn small primary" id="pzDescr"${MODE.cloud?"":" disabled"}>✨ Describir las imágenes</button><button type="button" class="btn small" id="pzPackCopy">📋 Copiar los pedidos para ChatGPT</button><button type="button" class="btn small" id="pzPackTxt">⬇ Descargar el pack (.txt)</button></div>`;
     imgs.insertBefore(pk,imgs.querySelector(".pz-acts"));
     const verB=document.createElement("button"); verB.type="button"; verB.className="btn"; verB.id="pzVerPag"; verB.textContent="👁 Ver las páginas"; $("#pzPdfOut").after(verB);
-    try{ if(typeof isCargarEstilo==="function") await isCargarEstilo(); }catch{} pzEstPintar(); pzP3Css();
+    try{ if(typeof isCargarEstilo==="function") await isCargarEstilo(); }catch{} pzEstiloPintar(); pzP3Css();
     const v=$("#view-pasapalabra");
     v.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
       if(b.dataset.pzvis){ PZ.vista=b.dataset.pzvis; pzTabla(); return; } if(b.dataset.pzed!=null){ PZ.ed=+b.dataset.pzed; pzRuedaPintar(); return; }
@@ -36632,8 +36615,8 @@ async function pzVerPaginas(){ const R=PZ.R; if(!pzRoscosListos(R).length) retur
       if(t.id==="pzEstExtra"){ R.estiloExtra=t.value; pzGuardarPronto(); } });
     v.addEventListener("keydown",e=>{ if(PZ.vista!=="rueda"||!e.target.closest(".pzr-aro")) return; const n=PZ.R.roscos[PZ.sel].length; if(e.key==="ArrowRight"||e.key==="ArrowDown"){ PZ.ed=(PZ.ed+1)%n; } else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){ PZ.ed=(PZ.ed-1+n)%n; } else return; e.preventDefault(); pzRuedaPintar(); const b=$(`#pzRueda [data-pzed="${PZ.ed}"]`); if(b) b.focus(); });
     pzTabla(); }; }
-function pzEstPintar(){ const E=pzEstiloTxt(PZ.R), a=$("#pzEstTxt"); if(!a) return; if(document.activeElement!==a) a.value=E.estilo; const p=$("#pzEstPal"); if(document.activeElement!==p) p.value=E.paleta; const x=$("#pzEstExtra"); if(document.activeElement!==x) x.value=E.extra; }
-{ const _p=pzPintar; pzPintar=function(){ _p(); pzEstPintar(); }; }
+function pzEstiloPintar(){ const E=pzEstiloTxt(PZ.R), a=$("#pzEstTxt"); if(!a) return; if(document.activeElement!==a) a.value=E.estilo; const p=$("#pzEstPal"); if(document.activeElement!==p) p.value=E.paleta; const x=$("#pzEstExtra"); if(document.activeElement!==x) x.value=E.extra; }
+{ const _p=pzPintar; pzPintar=function(){ _p(); pzEstiloPintar(); }; }
 
 function pzP3Css(){ if($("#pz3Css")) return; const s=document.createElement("style"); s.id="pz3Css"; s.textContent=`
 .pz-vis{margin-bottom:10px}.pz-vis .seg button[aria-pressed="true"]{background:var(--navy);color:var(--on-navy)}
@@ -36916,7 +36899,6 @@ function pzNum(g,np){ g.save(); g.font=`700 36px ${PZ_FB}`; g.fillStyle=PZ_C.gri
 
 // ---------- datos: definición en lectura fácil ----------
 pzRoscosListos=function(R){ return R.roscos.map((r,ri)=>r.map((x,i)=>Object.assign({},x,{img:pzImgDe(ri,i)||undefined})).filter(x=>pzN(x.p)&&String(x.d||"").trim()).map(x=>{ const o={l:x.l,tipo:x.tipo,p:x.p,d:x.d}; if(x.img) o.img=x.img; if(x.df&&String(x.df).trim()) o.df=String(x.df).trim(); return o; })).filter(r=>r.length>=5); };
-{ const _pp=pzPedido; pzPedido=function(R,cant,extra){ return _pp(R,cant,(extra||"")+`- "df": la misma definición en LECTURA FÁCIL, para quienes necesitan más apoyo: una frase corta de hasta 10 palabras, con palabras simples y sin la palabra a adivinar. Agregá "df" a cada objeto del JSON.\n`); }; }
 function pzDfInfo(){ const el=$("#pzDfN"), R=PZ.R; if(!el||!R) return; const L=R.roscos.flat().filter(x=>x.p), n=L.filter(x=>String(x.df||"").trim()).length; el.textContent=L.length?(n===L.length?`✓ Las ${n} palabras tienen definición en lectura fácil.`:`${n} de ${L.length} palabras con lectura fácil.`):""; }
 async function pzDfCrear(){ const R=PZ.R, sf=await getSample(); if(!sf) return pzMsg("Las definiciones en lectura fácil las escribe Claude en el panel dentro de Claude.","pzMsg2");
   const L=[]; R.roscos.forEach((r,ri)=>r.forEach(it=>{ if(it.p&&it.d&&!String(it.df||"").trim()) L.push(`{"r":${ri},"l":"${it.l}","p":${JSON.stringify(it.p)},"d":${JSON.stringify(it.d)}}`); }));
@@ -37503,7 +37485,7 @@ function pzBVariantes(p){ const k=pzBKey(p), v=[k]; if(/es$/.test(k)) v.push(k.s
 async function pzBIdx(){ try{ return (await mpxGet(PZB_IDX))||{}; }catch{ return {}; } }
 let pzBGuardando=false;
 async function pzBancoGuardar(){ const R=PZ.R; if(!R||!PZ.img||pzBGuardando) return; pzBGuardando=true;
-  try{ const idx=await pzBIdx(); let cambio=false; for(let ri=0;ri<R.roscos.length;ri++) for(let i=0;i<R.roscos[ri].length;i++){ const it=R.roscos[ri][i], im=pzImgDe(ri,i); if(!it.p||!im) continue; const k=pzBKey(it.p); if(idx[k]&&idx[k].h===im.length) continue;
+  try{ const idx=await pzBIdx(); let cambio=false; for(let ri=0;ri<R.roscos.length;ri++) for(let i=0;i<R.roscos[ri].length;i++){ const it=R.roscos[ri][i], im=pzImgDe(ri,i); if(!it.p||!im||(it.ip&&it.ip!==pzN(it.p))) continue; const k=pzBKey(it.p); if(idx[k]&&idx[k].h===im.length) continue;
         try{ await mpxPut("pzbank:"+k,im); idx[k]={p:String(it.p).toUpperCase(),h:im.length,upd:Date.now()}; cambio=true; }catch{} }
     if(cambio) await mpxPut(PZB_IDX,idx); pzBancoInfo(idx); }
   catch(e){ console.warn("banco",e); } finally{ pzBGuardando=false; } }
@@ -37767,7 +37749,7 @@ function pzRegla(it){ const p=pzN(it.p), l=pzN(it.l); if(!p) return {ok:false,t:
   if(empieza) return {ok:true,t:`${esc(W)} empieza con la ${esc(it.l)}.`}; if(tiene) return {ok:false,t:`${esc(W)} no empieza con la ${esc(it.l)}, pero la contiene.`,fix:"contiene",fixT:`Cambiar a «Contiene la ${esc(it.l)}»`};
   return {ok:false,t:`${esc(W)} no tiene la letra ${esc(it.l)}. Elegí otra palabra o pedile opciones a Claude.`}; }
 function pzPalabraVista(it){ const l=pzN(it.l); let marcada=false; return [...String(it.p||"").toUpperCase()].map(ch=>{ const on=!marcada&&pzN(ch)===l&&(it.tipo!=="contiene"||true); if(on) marcada=true; return ch===" "?'<i class="sp"></i>':`<i class="${on?"on":""}">${esc(ch)}</i>`; }).join(""); }
-function pzCuenta(d){ const n=String(d||"").trim().split(/\s+/).filter(Boolean).length, max=PZ.R.ciclo==="pc"?12:20; return {n,max,c:n===0?"":n>max+4?"mal":n>max?"aviso":"ok"}; }
+function pzCuenta(d){ const n=String(d||"").trim().split(/\s+/).filter(Boolean).length, max=pzMaxDef(PZ.R); return {n,max,c:n===0?"":n>max+4?"mal":n>max?"aviso":"ok"}; }
 function pzEdHtml(it,r){ const L=esc(it.l), Rg=pzRegla(it), P=it.p||it.d?pzProblemas(it,r):["vacía"], cu=pzCuenta(it.d), h=(PZ.hist[pzHK()]||[]).length, o=PZ.opc&&PZ.opc.k===pzHK()?PZ.opc:null, bz=PZ.busy["opc"+pzHK()];
   return `<div class="pze">
   <div class="pze-h"><div class="pze-st ${P.length?"mal":"ok"}">${P.length?"⚠️ Revisar":"✓ Lista"}</div><button type="button" class="btn small ghost" data-pzundo ${h?"":"disabled"} title="Deshacer el último cambio de esta letra">↶ Deshacer${h?` (${h})`:""}</button></div>
@@ -37799,23 +37781,28 @@ function pzEdHtml(it,r){ const L=esc(it.l), Rg=pzRegla(it), P=it.p||it.d?pzProbl
     document.querySelectorAll("#pzTabla .pz-re[data-pzre]").forEach(b=>{ if(b.parentNode.classList.contains("pz-reb")) return; const w=document.createElement("span"); w.className="pz-reb"; b.replaceWith(w); w.appendChild(b); w.insertAdjacentHTML("beforeend",`<button type="button" class="pz-re pz-ab" data-pzabrir="${b.dataset.pzre}" title="Editar la letra con opciones de Claude" aria-label="Editar la letra con opciones de Claude">✨</button>`); }); }; }
 // pedidos a Claude
 async function pzPedirOpciones(){ const R=PZ.R, i=PZ.ed, it=R.roscos[PZ.sel][i], k=pzHK(), o=PZ.opc&&PZ.opc.k===k?PZ.opc:(PZ.opc={k,modo:"pal",pref:"todas"}); o.indic=($("#pzIndic")||{}).value||""; const sf=await getSample(); if(!sf) return pzEdMsg("Las opciones con Claude funcionan en el panel dentro de Claude.");
-  PZ.busy["opc"+k]=true; pzRuedaPintar(); const usadas=R.roscos.flat().map(x=>x.p).filter(Boolean).join(", "), max=R.ciclo==="pc"?12:20, L=it.l;
+  PZ.busy["opc"+k]=true; pzRuedaPintar(); const usadas=R.roscos.flat().map(x=>x.p).filter(Boolean).join(", "), L=it.l;
   const regla=o.pref==="empieza"?`Las 5 tienen que EMPEZAR con la letra ${L}.`:o.pref==="contiene"?`Las 5 tienen que CONTENER la letra ${L} y no empezar con ella.`:`Preferí palabras que empiecen con la ${L}; si no hay buenas del tema, que la contengan.`;
-  try{ const v=await sf.json(`Pasapalabra sobre "${R.tema||R.titulo}" para ${R.ciclo==="pc"?"primer ciclo (6 a 8 años)":"segundo ciclo (9 a 12 años)"} de primaria en Argentina.${R.texto?` Contenido de referencia: """${R.texto.slice(0,2500)}"""`:""}
-Necesito 5 opciones NUEVAS y distintas entre sí para la letra ${L}. ${regla}${o.indic?` Indicación del docente: ${o.indic}.`:""}
-No uses ninguna de estas palabras: ${usadas}. Una sola palabra, relacionada con el tema.${R.idioma==="en"?" Las palabras van en INGLÉS (vocabulario de primaria) y la definición en español simple.":""} La definición no puede incluir la palabra ni otra de su familia; datos exactos y seguros; hasta ${max} palabras; español rioplatense.
-Sumá "dimg" (descripción de una ilustración de 15 a 30 palabras, sin texto, personas con proporciones naturales, objetos sin caras) y "df" (la misma pista en lectura fácil, hasta 10 palabras).
-Respondé SOLO JSON: {"opciones":[{"tipo":"empieza","p":"...","d":"...","dimg":"...","df":"..."}]}`,{modelTier:"default",cache:false});
+  try{ const v=await pzPideJson(sf,`Pasapalabra sobre "${R.tema||R.titulo}" para ${pzNivelTxt(R)} de primaria en Argentina.
+${pzFichaTxt(R)}
+Necesito 5 opciones NUEVAS y distintas entre sí para la letra ${L}. ${regla}${o.indic?` Indicación del docente: ${o.indic}.`:""} Si hay menos de 5 buenas, devolvé menos: no fuerces ninguna.
+No uses ninguna de estas palabras: ${usadas}.
+${pzCritPal(R)}
+${pzCritDef(R)}
+${PZ_DF}Respondé SOLO JSON: {"opciones":[{"tipo":"empieza","p":"...","d":"...","df":"..."}]}`);
     const r=R.roscos[PZ.sel]; o.items=((v&&v.opciones)||[]).filter(x=>x&&x.p&&x.d).slice(0,6).map(x=>{ const n=pzArreglar({l:L,tipo:x.tipo==="contiene"?"contiene":"empieza",p:x.p,d:x.d,dimg:x.dimg||"",df:x.df||""}); const P=pzProblemas(n,r.map((y,j)=>j===i?n:y)); n.warn=P.join(" · "); return n; });
     if(!o.items.length) pzEdMsg("Claude no devolvió opciones. Probá de nuevo o cambiá la indicación."); }
   catch(e){ pzEdMsg("⚠️ "+esc(sampleErr(e)||e.message)); } finally{ PZ.busy["opc"+k]=false; pzRuedaPintar(); } }
 async function pzPedirDefinicion(dm){ const R=PZ.R, it=R.roscos[PZ.sel][PZ.ed], k=pzHK(); PZ.opc={k,modo:"def",dmodo:dm}; const sf=await getSample(); if(!sf) return pzEdMsg("Las opciones con Claude funcionan en el panel dentro de Claude.");
-  const pedido={corta:"más corta y directa",facil:"más fácil de entender para chicos, con palabras simples",precisa:"más precisa, con un dato concreto y seguro",pista:"con otra pista distinta a la actual"}[dm], max=R.ciclo==="pc"?12:20;
+  const pedido={corta:"más corta y directa",facil:"más fácil de entender para chicos, con palabras simples",precisa:"más precisa, con un dato concreto y seguro",pista:"con otra pista distinta a la actual"}[dm];
   PZ.busy["opc"+k]=true; pzRuedaPintar();
-  try{ const v=await sf.json(`Reescribí la definición de un pasapalabra sobre "${R.tema||R.titulo}" para ${R.ciclo==="pc"?"primer ciclo":"segundo ciclo"} de primaria en Argentina.
-Palabra: "${it.p}" (${it.tipo==="contiene"?"contiene":"empieza con"} la ${it.l}). Definición actual: "${it.d}".
-Pedido: una definición ${pedido}. Dame 3 versiones distintas. Reglas: no incluir la palabra ni otra de su familia; datos exactos y seguros; hasta ${max} palabras; español rioplatense.
-Respondé SOLO JSON: {"opciones":["...","...","..."]}`,{modelTier:"default",cache:false});
+  try{ const v=await pzPideJson(sf,`Reescribí la pista de un pasapalabra sobre "${R.tema||R.titulo}" para ${pzNivelTxt(R)} de primaria en Argentina.
+${pzFichaTxt({...R,texto:""})}
+Palabra: "${it.p}" (${it.tipo==="contiene"?"contiene":"empieza con"} la ${it.l}). Pista actual: "${it.d}".
+Otras palabras del rosco, para que la pista no sirva también para ellas: ${R.roscos[PZ.sel].filter(x=>x.p&&x!==it).map(x=>x.p).join(", ")}.
+Pedido: una pista ${pedido}. Dame 3 versiones distintas.
+${pzCritDef(R)}
+Respondé SOLO JSON: {"opciones":["...","...","..."]}`);
     PZ.opc.items=((v&&v.opciones)||[]).map(x=>String(x||"").trim()).filter(Boolean).slice(0,4); if(!PZ.opc.items.length) pzEdMsg("Claude no devolvió opciones. Probá de nuevo."); }
   catch(e){ pzEdMsg("⚠️ "+esc(sampleErr(e)||e.message)); } finally{ PZ.busy["opc"+k]=false; pzRuedaPintar(); } }
 async function pzUsarOpcion(j){ const o=PZ.opc; if(!o||!o.items||!o.items[j]) return; const R=PZ.R, ri=PZ.sel, i=PZ.ed, it=R.roscos[ri][i]; pzHistPush(ri,i);
@@ -37896,8 +37883,6 @@ const PZ_AREAS={"Ciencias Naturales":["El sistema solar","El cuerpo humano","Los
   "Educación Física y ESI":["Deportes y juegos","Hábitos saludables","Las emociones","La convivencia en el aula"]};
 const PZ_AREA_MOT={"Ciencias Naturales":"naturaleza","Ciencias Sociales":"diversidad","Lengua":"escuela","Matemática":"escuela","Inglés":"estrellas","Educación Artística":"primavera","Educación Física y ESI":"diversidad"};
 { const _m=pzMotivo; pzMotivo=function(R){ if(R&&R.clase==="cont"&&(!R.motivo||R.motivo==="auto")&&PZ_AREA_MOT[R.area]) return PZ_AREA_MOT[R.area]; return _m(R); }; }
-{ const _pp=pzPedido; pzPedido=function(R,cant,extra){ let x=extra||""; if(R.clase==="cont") x+=`- Es un CONTENIDO CURRICULAR de ${R.area||"primaria"} (no una efeméride): usá el vocabulario específico del tema, acorde a los diseños curriculares de primaria de Argentina. Pueden ser conceptos, ejemplos, partes, procesos o personajes del tema.\n`;
-    if(R.idioma==="en") x+=`- Las PALABRAS van en INGLÉS (vocabulario básico de primaria, bien escrito) y las DEFINICIONES en español simple. La regla de la letra se aplica a la palabra en inglés. No hay Ñ.\n`; return _pp(R,cant,x); }; }
 function pzClasePintar(){ const R=PZ.R, w=$("#pzClaseW"); if(!w||!R) return; const cont=R.clase==="cont"; w.querySelectorAll("[data-pzclase]").forEach(b=>{ const on=(b.dataset.pzclase==="cont")===cont; b.classList.toggle("on",on); b.setAttribute("aria-checked",on); });
   const a=$("#pzAreaW"); if(a) a.hidden=!cont; const as=$("#pzArea"); if(as&&R.area) as.value=R.area;
   const t=$("#pzTema"); if(t){ t.setAttribute("list",cont?"pzConts":"pzEfs"); t.placeholder=cont?"Ej.: El sistema solar, Las fracciones, Animals":"Ej.: Día de la Independencia, el agua, Martín Fierro"; const lb=t.closest("label"); if(lb&&lb.firstChild&&lb.firstChild.nodeType===3) lb.firstChild.textContent=cont?"Contenido o tema":"Efeméride o tema"; }
@@ -38072,7 +38057,7 @@ function pzRevisar(R,otros){ const out=[], maxP=R.ciclo==="pc"?16:24; (R.roscos|
 async function pzOtrosRoscos(R){ const L=[]; try{ if(db){ const q=await db.collection("pasapalabra").get(); qDocs(q).forEach(d=>{ const v=d.data(); if(!v||v.id===R.id) return; L.push({t:v.titulo||v.tema||"Rosco",w:new Set((v.roscos||[]).flat().map(x=>pzN(x.p)).filter(Boolean))}); }); } }catch{} return L; }
 function pzRevMsg(h){ const m=$("#pzRevMsg"); if(m) m.innerHTML=h; }
 async function pzRevPintar(){ const box=$("#pzRevL"); if(!box||!PZ.R) return; const R=PZ.R, P=pzRevisar(R,await pzOtrosRoscos(R)), mal=P.filter(p=>p.g==="mal").length, av=P.filter(p=>p.g==="aviso").length;
-  const sum=$("#pzRevS"); if(sum) sum.innerHTML=!P.length?`<span class="pzq-ok">✓ Sin problemas</span>`:`${mal?`<span class="pzq-mal">${mal} para corregir</span>`:""}${av?`<span class="pzq-av">${av} avisos</span>`:""}${P.length-mal-av?`<span class="pzq-in">${P.length-mal-av} datos</span>`:""}`;
+  const sum=$("#pzRevS"); if(sum) sum.innerHTML=!P.length?`<span class="pzq-ok">✓ Sin problemas</span>`:`${mal?`<span class="pzq-mal">${mal} para corregir</span>`:""}${av?`<span class="pzq-av">${av} aviso${av>1?"s":""}</span>`:""}${P.length-mal-av?`<span class="pzq-in">${P.length-mal-av} dato${P.length-mal-av>1?"s":""}</span>`:""}`;
   box.innerHTML=P.length?P.map(p=>`<button type="button" class="pzq-i ${p.g}" data-pzqir="${p.ri}:${p.i}"><b>${esc(p.l)}</b><span>${esc(p.t)}</span>${(R.roscos.length>1)?`<small>Rosco ${p.ri+1}</small>`:""}</button>`).join(""):`<p class="muted">Todas las letras cumplen su regla, ninguna definición regala la respuesta y no hay palabras repetidas.</p>`; return P; }
 async function pzRevClaude(){ const R=PZ.R, sf=await getSample(); if(!sf) return pzRevMsg("La revisión con Claude funciona en el panel dentro de Claude."); const r=R.roscos[PZ.sel]||[]; const b=$("#pzRevC"); b.disabled=true; pzRevMsg("🔎 Claude está revisando ortografía, datos y claridad…");
   try{ const v=await sf.json(`Revisá este pasapalabra para ${R.ciclo==="pc"?"primer":"segundo"} ciclo de primaria (Argentina). Tema: ${R.tema||R.titulo}.
@@ -38101,7 +38086,7 @@ function pzFabHtml(){ const E=pzFabEfs(), mes=+(($("#pzFabMes")||{}).value||0);
   return E.filter(e=>!mes||e.m===mes).map(e=>`<label class="pzf-i"><input type="checkbox" data-pzfab="${esc(e.t)}" ${PZ.fab.sel.has(e.t)?"checked":""}><span>${esc(e.t)}</span><small>${e.d} de ${PZ_MES12[e.m-1]}</small></label>`).join("")||`<p class="muted">No hay efemérides cargadas para ese mes.</p>`; }
 function pzFabPintar(lista=true){ const l=$("#pzFabL"); if(l&&lista) l.innerHTML=pzFabHtml(); const n=PZ.fab.sel.size, b=$("#pzFabGo"); if(b){ b.disabled=!n||PZ.fab.corriendo; b.textContent=n?`✨ Crear ${n} rosco${n>1?"s":""}`:"Elegí las efemérides"; } const c=$("#pzFabN"); if(c) c.textContent=n?`${n} elegida${n>1?"s":""}`:""; }
 async function pzFabCorrer(){ const L=[...PZ.fab.sel]; if(!L.length) return; const sf=await getSample(); if(!sf) return pzFabMsg("La fábrica funciona en el panel dentro de Claude.");
-  if(L.length>12) return pzFabMsg("Elegí hasta 12 efemérides por tanda: cada rosco tarda alrededor de un minuto.");
+  if(L.length>12) return pzFabMsg("Elegí hasta 12 efemérides por tanda: cada rosco se crea, se revisa y se describe, y puede tardar unos minutos.");
   PZ.fab.corriendo=true; PZ.fab.parar=false; pzFabPintar(); const ciclo=$("#pzFabCiclo").value, lote=Date.now().toString(36), E=pzFabEfs(); let hechos=0;
   $("#pzFabStop").hidden=false;
   try{ for(const t of L){ if(PZ.fab.parar) break; pzFabMsg(`⏳ Creando ${hechos+1} de ${L.length}: <b>${esc(t)}</b>… (no cierres el panel)`);
@@ -38179,7 +38164,7 @@ function pz12Css(){ if($("#pz12Css")) return; const s=document.createElement("st
 // PASAPALABRA 13 · Estudio del rosco: cabecera con estado, pasos en pestañas y carga perezosa
 // =====================================================================
 const PZ_PASOS=[
-  {k:"crear",n:"Crear",ic:"✍️",t:"¿Sobre qué es el rosco?",s:"Elegí la efeméride o el contenido, el ciclo y el estilo. Claude arma las 27 palabras."},
+  {k:"crear",n:"Crear",ic:"✍️",t:"¿Sobre qué es el rosco?",s:"Elegí la efeméride o el contenido, el ciclo y el estilo. Claude elige las palabras, escribe las pistas y las revisa."},
   {k:"palabras",n:"Palabras",ic:"🔤",t:"Revisá cada letra",s:"Tocá una letra del rosco para editarla. La revisión de calidad te marca lo que conviene corregir."},
   {k:"imagenes",n:"Imágenes",ic:"🖼️",t:"Imágenes del rosco y de la portada",s:"Una imagen por palabra para quienes todavía no leen o necesitan apoyo visual, y la ilustración de la portada."},
   {k:"probar",n:"Probar",ic:"▶️",t:"Jugalo antes de compartirlo",s:"Así lo ven tus alumnos. Probalo también en celular, tablet y proyector."},
@@ -38875,9 +38860,9 @@ function pzDecirPro(){ return "function decir(t,cb){ if(A){ A.pause(); A=null; }
 async function pzDueloB(){ const R=PZ.R; if(!R||!R.roscos[0].some(x=>pzN(x.p))) return pzMsg("Primero creá el rosco del equipo 1.","pzMsg18");
   if(R.roscos[1]&&R.roscos[1].filter(x=>pzN(x.p)).length>=5){ PZ.sel=1; pzPintar(); return pzMsg("Ya tenés el rosco del equipo 2: lo ves en la pestaña «Rosco B». En el juego aparece la opción «Dos equipos».","pzMsg18"); }
   const sf=await getSample(); if(!sf) return pzMsg("Crear con Claude funciona en el panel dentro de Claude. También podés elegir «2 roscos» y escribirlo a mano.","pzMsg18");
-  const b=$("#pz18Duelo"); if(b){ b.disabled=true; b.textContent="⏳ Creando el rosco B…"; } pzMsg("✨ Claude arma 27 palabras distintas para el equipo 2… tarda alrededor de un minuto.","pzMsg18");
+  const b=$("#pz18Duelo"); if(b){ b.disabled=true; b.textContent="⏳ Creando el rosco B…"; } pzMsg("✨ Claude elige palabras distintas para el equipo 2, las revisa y describe sus imágenes. Puede tardar unos minutos.","pzMsg18");
   try{ R.nroscos=2; R.roscos[1]=pzLetras(R).map(l=>({l,tipo:"empieza",p:"",d:""})); await pzRehacer(R.roscos[1].map((x,i)=>[1,i]),sf);
-    const malas=[]; R.roscos[1].forEach((it,i)=>{ if(pzProblemas(it,R.roscos[1]).length||R.roscos[0].some(a=>pzN(a.p)&&pzN(a.p)===pzN(it.p))) malas.push([1,i]); }); if(malas.length) await pzRehacer(malas,sf);
+    const malas=[]; R.roscos[1].forEach((it,i)=>{ if(pzProblemas(it,R.roscos[1]).length||R.roscos[0].some(a=>pzN(a.p)&&pzN(a.p)===pzN(it.p))) malas.push([1,i]); }); if(malas.length) await pzRehacer(malas,sf); await pzPulir(R,sf,[1]);
     await pzGuardar(true); PZ.sel=1; pzPintar(); pz18Pintar(); pzMsg(`✅ Rosco B listo: ${R.roscos[1].filter(x=>pzN(x.p)).length} palabras nuevas. Revisalas en la pestaña «Rosco B». Para el duelo, en el juego elegí «Dos equipos» y «La seño marca».`,"pzMsg18"); }
   catch(e){ pzMsg("⚠️ "+esc(sampleErr(e)||e.message),"pzMsg18"); } finally{ if(b){ b.disabled=false; } pz18Pintar(); } }
 
@@ -39602,7 +39587,7 @@ async function pjQR(b){ const R=PZ.R, hub=R.juegosPub&&R.juegosPub.hub; if(!hub)
 function pzPackDestacar(){ const pk=$(".pz-pack"); if(!pk||pk.dataset.dest) return; pk.dataset.dest="1"; pk.open=true; pk.classList.add("pz-pack-dest");
   const b=pk.querySelector("summary b"); if(b) b.textContent="🎨 Imágenes con ChatGPT · packs de 9";
   const pasos=document.createElement("ol"); pasos.className="pz-pk-pasos";
-  pasos.innerHTML=`<li><b>1</b><span><strong>Opcional:</strong> tocá «✨ Describir las imágenes» y Claude escribe qué dibujar en cada letra, con tu estilo.</span></li><li><b>2</b><span>Tocá <strong>«📋 Copiar pedido»</strong> en cada grilla y pegalo en ChatGPT. Cada pedido son 9 dibujos en una sola imagen.</span></li><li><b>3</b><span>Descargá la imagen de ChatGPT y tocá <strong>«⬆ Subir la grilla»</strong>: el panel la recorta y pone cada dibujo en su letra.</span></li>`;
+  pasos.innerHTML=`<li><b>1</b><span>Las descripciones se escriben solas al crear el rosco. Si cambiaste una palabra, tocá <strong>«✨ Describir»</strong> y se hace la suya.</span></li><li><b>2</b><span>Tocá <strong>«📋 Copiar pedido»</strong> en cada grilla y pegalo en ChatGPT. Cada pedido son 9 dibujos en una sola imagen.</span></li><li><b>3</b><span>Descargá la imagen de ChatGPT y tocá <strong>«⬆ Subir la grilla»</strong>: el panel la recorta y pone cada dibujo en su letra.</span></li>`;
   const sm=pk.querySelector("summary"); sm.after(pasos);
   if(!$("#pzPkCss")){ const s=document.createElement("style"); s.id="pzPkCss"; s.textContent=`
 .pz-pack.pz-pack-dest{border:1px solid var(--line);border-top:1px solid var(--line);background:var(--surface);border-radius:18px;padding:14px 16px;margin:0 0 14px;box-shadow:var(--shadow)}
@@ -39871,7 +39856,7 @@ function pzCrearPro(){ const pn=$("#pzPanel-crear"); if(!pn) return; const sec=p
       <section class="pzc-b" id="pzcB2"><h3><i>2</i>¿Para quién es?</h3><span class="pzc-lab">Nivel</span>${pzcOpciones("pzCiclo")}<span class="pzc-lab">Cantidad de roscos</span>${pzcOpciones("pzN",["⭕","⚔️","🏭"],["Para jugar individual o todo el grado","Uno para cada equipo, con palabras distintas"])}<div class="pzc-s2"></div></section>
       <section class="pzc-b" id="pzcB3"><h3><i>3</i>¿Cómo se ve?</h3><div class="pzc-s3"></div></section>
       <section class="pzc-b" id="pzcB4"><h3><i>4</i>Tu cuadernillo <small>opcional</small></h3><p class="pzc-ayu">Si pegás el texto o subís el PDF del cuadernillo, Claude usa tus mismas palabras y definiciones.</p><div class="pzc-s4"></div></section>
-      <section class="pzc-cta"><div class="pzc-que"><b>¿Qué hace Claude?</b><ul><li>✍️ Arma las 27 palabras (de la A a la Z, con la Ñ)</li><li>📖 Escribe cada definición para el nivel que elegiste</li><li>✅ Revisa que ninguna definición regale la respuesta</li><li>⏱ Tarda menos de un minuto</li></ul></div><div class="pzc-go"></div><div class="pzc-bar" aria-hidden="true"><i></i></div><p class="pzc-gen" aria-live="polite"></p></section>
+      <section class="pzc-cta"><div class="pzc-que"><b>¿Qué hace Claude?</b><ul><li>✍️ Elige palabras del tema, de la A a la Z. Si una letra no tiene una buena, la deja libre y te avisa</li><li>📖 Escribe pistas cortas y claras para el nivel que elegiste</li><li>🔎 Vuelve a leer todo: datos, pistas y modalidad</li><li>🎨 Describe la imagen exacta de cada palabra</li></ul></div><ol class="pzc-pasos" aria-hidden="true"><li>Palabras y pistas</li><li>Revisión</li><li>Descripción de las imágenes</li></ol><div class="pzc-go"></div><div class="pzc-bar" aria-hidden="true"><i></i></div><p class="pzc-gen" aria-live="polite"></p></section>
     </div><aside class="pzc-side"><div class="pzc-prev" id="pzcPrev"></div></aside></div>`;
   const put=(sel,...els)=>{ const d=w.querySelector(sel); els.forEach(e=>{ if(e) d.appendChild(e); }); };
   put(".pzc-s1",clase,area,dl); put(".pzc-s1b",fila1); put(".pzc-s2",fila3); put(".pzc-s3",fila2,colw,mot); put(".pzc-s4",txt); put(".pzc-go",acts,msg); put(".pzc-side",tip);
@@ -39883,7 +39868,7 @@ function pzCrearPro(){ const pn=$("#pzPanel-crear"); if(!pn) return; const sec=p
     setTimeout(pzcPrev,30); });
   w.addEventListener("input",()=>setTimeout(pzcPrev,10)); w.addEventListener("change",()=>setTimeout(pzcPrev,10));
   const bt=$("#pzCrear"), cta=w.querySelector(".pzc-cta"), FR=["Eligiendo las palabras de la A a la Z…","Escribiendo las definiciones…","Revisando que no regalen la respuesta…","Ajustando al nivel elegido…","¡Ya casi!"]; let ti=null;
-  new MutationObserver(()=>{ const on=bt.disabled; cta.classList.toggle("gen",on); clearInterval(ti); const g=cta.querySelector(".pzc-gen"); if(on){ let k=0; g.textContent=FR[0]; ti=setInterval(()=>{ k=(k+1)%FR.length; g.textContent=FR[k]; },3200); } else g.textContent=""; }).observe(bt,{attributes:true,attributeFilter:["disabled"]});
+  new MutationObserver(()=>{ const on=bt.disabled; cta.classList.toggle("gen",on); clearInterval(ti); const g=cta.querySelector(".pzc-gen"); if(on){ let k=0; g.textContent=PZ.fase?PZ.fase.t:FR[0]; ti=setInterval(()=>{ if(PZ.fase) return; k=(k+1)%FR.length; g.textContent=FR[k]; },3200); } else g.textContent=""; }).observe(bt,{attributes:true,attributeFilter:["disabled"]});
   pzcCss(); pzcPrev(); }
 function pzcCss(){ if($("#pzcCss")) return; const s=document.createElement("style"); s.id="pzcCss"; s.textContent=`
 .pzc-pb{display:block!important}.pzc-sec{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
@@ -40716,8 +40701,10 @@ function pjNivel2(){ const R=PZ.R; if(!R||!pjItems(R).length) return pjMsg("Prim
 async function pjN2Generar(R){ const I=pjItems(R), sf=await getSample(); if(!sf) throw new Error("sin"); const nn=new Set(I.map(x=>pjNn(x.p))), pal=Object.fromEntries(I.map(x=>[pjNn(x.p),x.p]));
   const v=await sf.json(`Sos docente de primaria en Argentina. Un juego sobre «${R.tema||R.titulo}» ya tiene contenido para 1.º a 3.º grado. Escribí la versión para 4.º a 6.º grado (9 a 12 años): más precisa, con causas, contexto y vocabulario del área, en frases claras.
 Palabras con su definición de 1.º a 3.º: ${JSON.stringify(I.map(x=>({palabra:x.p,definicion:x.d})))}
+${pzFichaTxt({...R,ciclo:"sc",texto:""})}
+${pzCritDef({...R,ciclo:"sc"})}
 Armá:
-1) "d": para CADA palabra, una definición más profunda (6 a 18 palabras) sin nombrar la palabra. "p" es la palabra EXACTA.
+1) "d": para CADA palabra, una pista con más precisión (8 a 20 palabras) sin nombrar la palabra, con los criterios de arriba. "p" es la palabra EXACTA.
 2) "vf": 12 afirmaciones, mitad falsas, con "e": explicación breve.
 3) "trivia": 12 preguntas con 4 opciones de largo parecido, "r" el índice de la correcta y "e" un dato breve.
 4) "linea": 7 hechos en orden cronológico, "a" (año o fecha corta), "t" (hasta 10 palabras), "e" (qué pasó y por qué importó, en una oración de hasta 22 palabras), "p" (pista para ubicarlo antes o después de los otros, sin decir la fecha ni el año) y "g" (cómo se vería ese momento en un dibujo: quiénes están, dónde y qué hacen).
@@ -40760,7 +40747,7 @@ const PJ_SEM={"v":1,"L":[{"id":"revolucion-de-mayo-06q9","datos2":{"vf":[{"t":"E
 async function pjSembrar(){ if(PJ_SEM.ya||!db) return; PJ_SEM.ya=1; let L; try{ L=await pzBibDatos(); }catch(e){ PJ_SEM.ya=0; return; } if(!L||!L.length){ PJ_SEM.ya=0; return; } const hechos=[]; for(const S of PJ_SEM.L){ const R=L.find(x=>x.id===S.id); if(!R||!Array.isArray(R.roscos)) continue; const J=R.juegos=R.juegos||{}; if((J.sem||0)>=PJ_SEM.v&&!R.pubSem) continue; const ps=!!R.pubSem; delete R.pubSem; const alDia=ps&&(!R.pubSig||R.pubSig===rsFirma(R)||R.pubSig===rsFirma(R,1)); const D=J.datos=J.datos||{}; let c=ps?1:0;
     for(const k in S.datos||{}) if(!D[k]||(Array.isArray(D[k])&&!D[k].length)){ D[k]=S.datos[k]; c++; } if(S.datos&&!J.k) J.k=pzHash((R.roscos[0]||[]).filter(x=>x.p).map(x=>x.p).join()); if(S.datos2&&!pjN2Hay(R)){ J.datos2=S.datos2; c++; } if(S.col&&!J.col&&!R.color){ J.col=S.col; c++; } for(const k in S.set||{}) if(R[k]==null||R[k]===""){ R[k]=S.set[k]; c++; }
     if(S.img){ try{ if(typeof nbTraer==="function") await Promise.race([nbTraer(S.id),new Promise(r=>setTimeout(r,9000))]); const v=(await mpxGet("pzimg:"+S.id))||{centro:"",r:[[],[]]}; v.r=Array.isArray(v.r)?v.r:[[],[]]; const a=(v.r[0]||[]).slice(); let n=0; S.img.forEach((u,i)=>{ if(!a[i]){ a[i]=u; n++; } }); if(n){ v.r[0]=a; await mpxPut("pzimg:"+S.id,v); c++; } if(S.port&&!(await mpxGet("pzport:"+S.id))){ await mpxPut("pzport:"+S.id,S.port); c++; } }catch(e){ console.warn("semilla img",e); } }
-    J.sem=PJ_SEM.v; if(!c) continue; J.upd=R.upd=new Date().toISOString(); /* esto mismo ya está en la web */ if(alDia) R.pubSig=rsFirma(R); try{ await db.doc("pasapalabra/"+R.id).set(JSON.parse(JSON.stringify(R))); try{ localStorage.setItem("cofre-pz-"+R.id,JSON.stringify(R)); }catch{} hechos.push(R.titulo||R.tema); if(PZ.R&&PZ.R.id===R.id){ await pzAbrir(R.id); } }catch(e){ console.warn("semilla",e); PJ_SEM.ya=0; } }
+    J.sem=PJ_SEM.v; if(!c) continue; J.upd=R.upd=new Date().toISOString(); /* esto mismo ya está en la web */ if(alDia){ R.pubSig=rsFirma(R); R.pubSigV=rsFirma(R,0,1); } try{ await db.doc("pasapalabra/"+R.id).set(JSON.parse(JSON.stringify(R))); try{ localStorage.setItem("cofre-pz-"+R.id,JSON.stringify(R)); }catch{} hechos.push(R.titulo||R.tema); if(PZ.R&&PZ.R.id===R.id){ await pzAbrir(R.id); } }catch(e){ console.warn("semilla",e); PJ_SEM.ya=0; } }
   if(hechos.length) toast(`Contenido nuevo en ${hechos.map(x=>`«${x}»`).join(", ")}: juegos y nivel de 4.º a 6.º.`); }
 { const _i=pjInit; pjInit=async function(){ try{ await pjSembrar(); }catch(e){ console.warn(e); } return _i.apply(this,arguments); }; const _z=pzInit; pzInit=async function(){ try{ await pjSembrar(); }catch(e){ console.warn(e); } return _z.apply(this,arguments); }; }
 
@@ -40896,7 +40883,7 @@ async function rosBajar(ids){ const L=(await pzBibDatos()).filter(R=>ids.include
   const po=await mpxGet("pjposes"); if(po){ P.comun.pjposes=await rosAfuera(po); P.comun.posesf=(await mpxGet("pjposesf"))||{}; } for(const R of L){ const id=pjDestino(R), v=id&&VIM.e[id]; if(v&&!v.base&&(v.f||v.p)) (P.comun.esc=P.comun.esc||{})[id]=JSON.parse(JSON.stringify(v)); } const b=new Blob([JSON.stringify(P)],{type:"application/json"}), n=L.length===1?`Rosco - ${mpSlug(L[0].titulo||L[0].tema)}.json`:`Roscos Cofre Didactico (${L.length}).json`; await saveFile(n,b,"application/json"); return {n,tam:b.size,total:L.length}; }
 async function rosLeer(file){ let P; try{ P=JSON.parse(await file.text()); }catch{ P=null; } const L=P&&P.cofre==="roscos"&&Array.isArray(P.roscos)?P.roscos.filter(r=>r&&/^[\w-]{1,120}$/.test(r.id||"")&&Array.isArray(r.roscos)):[]; if(!L.length) throw new Error("Ese archivo no tiene roscos. Usá el que descargaste con «Exportar» desde el panel de Claude."); P.roscos=L; return P; }
 // guarda acá los roscos elegidos de un archivo ya leído
-async function rosTraer(P,ids){ const ya=new Map((await pzBibDatos()).map(x=>[x.id,x])), R={bien:[],fallas:[]}; for(const r0 of P.roscos){ if(!ids.includes(r0.id)) continue; const r=JSON.parse(JSON.stringify(r0)), o=ya.get(r.id); if(o) ["url","pubFecha","pubSig","juegosPub"].forEach(k=>{ if(o[k]&&!r[k]) r[k]=o[k]; });
+async function rosTraer(P,ids){ const ya=new Map((await pzBibDatos()).map(x=>[x.id,x])), R={bien:[],fallas:[]}; for(const r0 of P.roscos){ if(!ids.includes(r0.id)) continue; const r=JSON.parse(JSON.stringify(r0)), o=ya.get(r.id); if(o) ["url","pubFecha","pubSig","pubSigV","juegosPub"].forEach(k=>{ if(o[k]&&!r[k]) r[k]=o[k]; });
     try{ for(const k of ROS_K){ const v=(P.idb||{})[k+":"+r.id]; if(v!=null) await mpxPut(k+":"+r.id,await rosAdentro(v)); } if(db) await db.doc("pasapalabra/"+r.id).set(r); try{ localStorage.setItem("cofre-pz-"+r.id,JSON.stringify(r)); }catch{} R.bien.push(r.id); }catch(e){ console.warn("rosco",e); R.fallas.push(r.titulo||r.id); } }
   if(P.comun&&P.comun.pjposes) try{ const n=await rosAdentro(P.comun.pjposes), v=(await mpxGet("pjposes"))||{}; const fn=P.comun.posesf||{}, fv=(await mpxGet("pjposesf"))||{}; let ca=0; for(const k of Object.keys(n)) for(const p of Object.keys(n[k])){ const q=k+"-"+p, ya=v[k]&&v[k][p]; if(ya&&(ya===n[k][p]||String(fv[q]||"")>String(fn[q]||""))) continue; (v[k]=v[k]||{})[p]=n[k][p]; fv[q]=fn[q]||new Date().toISOString(); ca++; } if(ca){ await mpxPut("pjposes",v); await mpxPut("pjposesf",fv); R.poses=ca; } if(typeof PJP!=="undefined") PJP=v; }catch(e){ console.warn("poses",e); }
   if(P.comun&&P.comun.esc) try{ if(!VIM.listo) await vimLeer(); for(const [id,v] of Object.entries(P.comun.esc)){ const o=VIM.e[id]; if(!VIM_P[id]||!v||!(v.f||v.p)||(o&&!o.base&&String(o.upd||"")>=String(v.upd||""))) continue; VIM.e[id]=v; await vimGuarda(id); R.esc=(R.esc||0)+1; } }catch(e){ console.warn("fecha",e); }
@@ -40914,9 +40901,9 @@ function rsCon(R,fn){ const imp=RSX.modo==="importar"?RSX.imp:null; const p=rsCo
 const rsLetras=R=>{ const r=(R.roscos||[])[0]||[]; return [r.filter(x=>pzN(x.p)&&String(x.d||"").trim()).length,r.length||27]; };
 const rsLista=()=>RSX.modo==="importar"?RSX.imp.roscos:(RSX.L||[]);
 const rsSlug=R=>mpSlug(R.titulo||R.tema);
-function rsFirma(R,antes){ const no=new Set(["id","upd","url","pubFecha","pubSig","juegosPub","juegosVoz","juegosFest","reel","reelx","fab","vozGrab","vozK","portadaCfg","qr","texto","nroscos","fuera","oculto","pubCat","pubPromo","cfgUpd","imgSin","pdfT","tapaMod","vozSin","revOk"].concat(PJ_ARTE||[])); const o=v=>Array.isArray(v)?v.map(o):v&&typeof v==="object"?Object.keys(v).sort().reduce((a,k)=>{ if(v[k]!==""&&v[k]!=null&&v[k]!==false) a[k]=o(v[k]); return a; },{}):v; const x={}; Object.keys(R).sort().forEach(k=>{ if(!no.has(k)&&!/version/i.test(k)&&R[k]!==""&&R[k]!=null&&R[k]!==false) x[k]=o(R[k]); }); if(!antes){ ["protegido","clave","libres","correos","sinProbar","muestraGratis","gratisDe","gratisA"].forEach(k=>delete x[k]); if(accProt(R)) x.acceso=[R.clave,accLibres(R,pjSel(R)).slice().sort(),(R.correos||[]).slice().sort(),accProbar(R)?1:0,R.gratisDe||"",R.gratisA||""]; } return pzHash(JSON.stringify(x)); }
+function rsFirma(R,antes,sinVis){ const nk=new Set(["dp","ip","duda"].concat(sinVis?["dimg","dr","dno","tx","sin"]:[])); const no=new Set(["id","upd","url","pubFecha","pubSig","juegosPub","juegosVoz","juegosFest","reel","reelx","fab","vozGrab","vozK","portadaCfg","qr","texto","nroscos","fuera","oculto","pubCat","pubPromo","cfgUpd","imgSin","pdfT","tapaMod","vozSin","revOk","pubSigV","calidad"].concat(PJ_ARTE||[])); const o=v=>Array.isArray(v)?v.map(o):v&&typeof v==="object"?Object.keys(v).sort().reduce((a,k)=>{ if(!nk.has(k)&&v[k]!==""&&v[k]!=null&&v[k]!==false) a[k]=o(v[k]); return a; },{}):v; const x={}; Object.keys(R).sort().forEach(k=>{ if(!no.has(k)&&!/version/i.test(k)&&R[k]!==""&&R[k]!=null&&R[k]!==false) x[k]=o(R[k]); }); if(!antes){ ["protegido","clave","libres","correos","sinProbar","muestraGratis","gratisDe","gratisA"].forEach(k=>delete x[k]); if(accProt(R)) x.acceso=[R.clave,accLibres(R,pjSel(R)).slice().sort(),(R.correos||[]).slice().sort(),accProbar(R)?1:0,R.gratisDe||"",R.gratisA||""]; } return pzHash(JSON.stringify(x)); }
 function rsEstado(R){ const [a,b]=rsLetras(R); if(RSX.modo==="importar"){ const o=(RSX.L||[]).find(x=>x.id===R.id); if(!o) return ["nuevo","Nuevo en este panel"]; if(rsFirma(o)===rsFirma(R)) return ["igual","Ya lo tenés igual"]; return String(o.upd||"")>String(R.upd||"")?["ojo","Acá tenés una versión más nueva"]:["cambio","Actualiza el que tenés"]; }
-  if(a<b) return ["falta",`Incompleto: ${a} de ${b} letras`]; const pub=!!R.url||!!(R.juegosPub&&R.juegosPub.hub); if(!pub) return ["no","Sin publicar"]; if(R.fuera) return ["falta","Fuera de la web"]; if(R.pubPromo&&R.pubPromo<accHoy()) return ["cambio","Terminaron los días gratis: publicalo para cerrarlo"]; if(R.pubSig&&R.pubSig!==rsFirma(R)&&R.pubSig!==rsFirma(R,1)) return ["cambio","Cambios sin publicar"]; if(accDesde(R)) return ["nuevo",`Se abre el ${accFecha(R.desde)}`]; if(R.oculto) return ["ojo","En tu web, oculto"]; const p=accPromo(R); return ["ok",p&&(!p.d||p.d<=accHoy())?`En tu web, gratis hasta el ${accFecha(p.h)}`:"En tu web"]; }
+  if(a<b) return ["falta",`Incompleto: ${a} de ${b} letras`]; const pub=!!R.url||!!(R.juegosPub&&R.juegosPub.hub); if(!pub) return ["no","Sin publicar"]; if(R.fuera) return ["falta","Fuera de la web"]; if(R.pubPromo&&R.pubPromo<accHoy()) return ["cambio","Terminaron los días gratis: publicalo para cerrarlo"]; if(R.pubSig&&R.pubSig!==rsFirma(R)&&R.pubSig!==rsFirma(R,1)&&!(R.pubSigV&&R.pubSigV===rsFirma(R,0,1))) return ["cambio","Cambios sin publicar"]; if(accDesde(R)) return ["nuevo",`Se abre el ${accFecha(R.desde)}`]; if(R.oculto) return ["ojo","En tu web, oculto"]; const p=accPromo(R); return ["ok",p&&(!p.d||p.d<=accHoy())?`En tu web, gratis hasta el ${accFecha(p.h)}`:"En tu web"]; }
 // las imágenes viven aparte: si este rosco no es el que está abierto, no se reclama una imagen que sí tiene
 const rsLuz=(R,t)=>{ const x=pjLuz(R,t); if(x.c==="verde"||(PZ.img&&PZ.img.id===R.id)||(RSX.imgs&&RSX.imgs[R.id]===0)) return x; const f=L=>(L||[]).filter(e=>!/imagen/i.test(e)), E=f(x.E), W=f(x.W); return {...x,E,W,c:E.length?"rojo":W.length?"amar":"verde"}; };
 const rsJuegos=R=>{ const G=pjMotor(); return pjSel(R).filter(t=>G.G[t]&&rsLuz(R,t).c!=="rojo"); };
@@ -40992,7 +40979,7 @@ async function rsPublicar(){ const S=rsLista().filter(R=>RSX.sel.has(R.id)&&(rsQ
     for(const x of plan){ const nom=x.R.titulo||x.R.tema, r={nom,id:x.R.id,ok:[],mal:[]}; res.push(r); await pzAbrir(x.R.id); if(!PZ.R||PZ.R.id!==x.R.id){ r.mal.push("No pude abrirlo."); k+=(x.pp?1:0)+(x.jj.length?1:0); continue; } PZ.voz=null; try{ await pzVozCargar(); }catch{}
       if(x.pp){ pinta(`Publicando el pasapalabra de «${nom}»`); RSX.subio=0; RSX.fallo=""; await pzPublicar(); if(RSX.subio){ r.ok.push(["Pasapalabra",PZ.R.url]); } else r.mal.push(RSX.fallo||"El pasapalabra no se pudo publicar."); k++; }
       if(x.jj.length){ pinta(`Publicando ${x.jj.length} juegos de «${nom}»`); RSX.subio=0; RSX.fallo=""; await pjPublicar(x.jj); if(RSX.subio){ r.ok.push([`${x.jj.length} juegos`,(PZ.R.juegosPub||{}).hub]); } else r.mal.push(RSX.fallo||"Los juegos no se pudieron publicar."); k++; }
-      if(r.ok.length&&!r.mal.length){ PZ.R.pubFecha=new Date().toISOString(); delete RSX.vers[PZ.R.id]; await pzGuardar(true); const g=(await pzBibDatos()).find(y=>y.id===x.R.id); if(g){ PZ.R.pubSig=rsFirma(g); await pzGuardar(true); } } }
+      if(r.ok.length&&!r.mal.length){ PZ.R.pubFecha=new Date().toISOString(); delete RSX.vers[PZ.R.id]; await pzGuardar(true); const g=(await pzBibDatos()).find(y=>y.id===x.R.id); if(g){ PZ.R.pubSig=rsFirma(g); PZ.R.pubSigV=rsFirma(g,0,1); await pzGuardar(true); } } }
     if(abierto&&abierto.id) await pzAbrir(abierto.id); }
   catch(e){ console.warn(e); res.push({nom:"Publicación",ok:[],mal:[e.message||"Se cortó antes de terminar."]}); }
   finally{ RSX.auto=false; RSX.ocup=false; } RSX.sel=new Set(); RSX.res=res; MW.lista=null; MW.vivo={}; await rsInit(); rsResultado(res); }
@@ -41047,7 +41034,7 @@ function rsCss(){ if(document.getElementById("rx-css")) return; const s=document
 
 // ===================== Roscos y juegos · cómo se publica cada uno =====================
 Object.assign(RSX,{sec:"acceso",det:false,prods:null,pq:"",dia:"",vieja:null,vers:{},est:30});
-const RX_K=["protegido","clave","libres","correos","sinProbar","muestraGratis","tienda","venta","gratisDe","gratisA","desde","oculto","fuera","pubCat","pubSig","pubPromo","cfgUpd","ventaNo"];
+const RX_K=["protegido","clave","libres","correos","sinProbar","muestraGratis","tienda","venta","gratisDe","gratisA","desde","oculto","fuera","pubCat","pubSig","pubSigV","pubPromo","cfgUpd","ventaNo"];
 const rxAct=()=>RSX.modo==="importar"?null:rsLista().find(x=>x.id===RSX.act)||null, rxPub=R=>!!(R.url||(R.juegosPub&&R.juegosPub.hub));
 // guarda sin pisar lo que esté abierto en el editor
 function rxGuardar(R){ const o={}; RX_K.forEach(k=>o[k]=R[k]===undefined?undefined:JSON.parse(JSON.stringify(R[k]))); const pone=x=>RX_K.forEach(k=>{ if(o[k]===undefined) delete x[k]; else x[k]=JSON.parse(JSON.stringify(o[k])); });
@@ -41128,7 +41115,7 @@ async function rxSacar(R){ if(!await rxLlaveOk()) return; if(!await pcConfirm(`E
   rxEspera(`Sacando «${R.titulo||R.tema}» de la web`); try{ const F=accFuera(R), D=rxDirs(R), hay=await rxCarpetas("main"), v={f:new Date().toISOString(),sha:""}; R.fuera=v; await rxGuardar(R); v.sha=await rxSubir(D.filter(d=>hay[d]).map(d=>({path:`plataformas/${d}/index.html`,content:F})).concat(await rxListas()),`Sacar de la web: ${R.titulo||R.tema} (desde el panel)`); await rxGuardar(R); toast("Listo: en 1 o 2 minutos deja de estar en tu web."); }catch(e){ delete R.fuera; await rxGuardar(R); toast("No se pudo sacar. "+(e.message||""),"err"); } RSX.ocup=false; rsFilas(); rsPie(); rxCfg(); }
 async function rxCarpetas(ref){ const L=await mpGh(`/contents/plataformas?ref=${ref}&t=${Date.now()}`), o={}; (Array.isArray(L)?L:[]).forEach(x=>{ if(x.type==="dir") o[x.name]=x.sha; }); return o; }
 async function rxVersiones(R){ if(!await rxLlaveOk()) return; const b=document.querySelector('[data-rx="vers"]'); if(b){ b.disabled=true; b.textContent="Buscando…"; } try{ const M=new Map(); for(const d of rxDirs(R).slice(0,2)){ const L=await mpGh(`/commits?path=${encodeURIComponent("plataformas/"+d)}&per_page=12&t=${Date.now()}`); (Array.isArray(L)?L:[]).forEach(c=>{ const m=c.commit.message.split("\n")[0]; if(!/^Sacar de la web/.test(m)) M.set(c.sha,{sha:c.sha,f:c.commit.author.date,q:/^Pasapalabra/.test(m)?"Pasapalabra":/^Juegos/.test(m)?"Juegos":/^Volver/.test(m)?"Versión recuperada":"Cambios"}); }); } const L=[...M.values()].sort((a,b)=>b.f.localeCompare(a.f)); if(L[0]) L[0].hoy=true; RSX.vers[R.id]=L; }catch(e){ toast("No pude leer las versiones. "+(e.message||""),"err"); } rxCfg(); }
-async function rxVolver(R,sha,motivo){ if(!await rxLlaveOk()) return; rxEspera("Recuperando la versión anterior"); try{ const V=await rxCarpetas(sha), D=rxDirs(R).filter(d=>V[d]); if(!D.length) throw new Error("Esa versión no tiene las páginas de este rosco."); let ent=null; try{ ent=(JSON.parse(await mwLeer("plataformas/catalogo.json",sha)).temas||[]).find(t=>t.id===pjSlug(R))||null; }catch{} delete R.fuera; if(ent) R.pubCat=ent; if(!motivo) R.pubSig="anterior"; await rxGuardar(R); await rxSubir(D.map(d=>({path:"plataformas/"+d,sha:V[d]})).concat(await rxListas()),`Volver a una versión anterior: ${R.titulo||R.tema} (desde el panel)`); RSX.vieja=null; delete RSX.vers[R.id]; toast(motivo||"Listo: en 1 o 2 minutos tu web muestra esa versión."); }catch(e){ toast("No se pudo recuperar. "+(e.message||""),"err"); } RSX.ocup=false; rsFilas(); rsPie(); rxCfg(); rsPrev(); }
+async function rxVolver(R,sha,motivo){ if(!await rxLlaveOk()) return; rxEspera("Recuperando la versión anterior"); try{ const V=await rxCarpetas(sha), D=rxDirs(R).filter(d=>V[d]); if(!D.length) throw new Error("Esa versión no tiene las páginas de este rosco."); let ent=null; try{ ent=(JSON.parse(await mwLeer("plataformas/catalogo.json",sha)).temas||[]).find(t=>t.id===pjSlug(R))||null; }catch{} delete R.fuera; if(ent) R.pubCat=ent; if(!motivo){ R.pubSig="anterior"; delete R.pubSigV; } await rxGuardar(R); await rxSubir(D.map(d=>({path:"plataformas/"+d,sha:V[d]})).concat(await rxListas()),`Volver a una versión anterior: ${R.titulo||R.tema} (desde el panel)`); RSX.vieja=null; delete RSX.vers[R.id]; toast(motivo||"Listo: en 1 o 2 minutos tu web muestra esa versión."); }catch(e){ toast("No se pudo recuperar. "+(e.message||""),"err"); } RSX.ocup=false; rsFilas(); rsPie(); rxCfg(); rsPrev(); }
 function rxEspera(t){ RSX.ocup=true; const p=document.getElementById("rxP"); if(p) p.classList.remove("sin"); if(p) p.innerHTML=`<div class="rx-pg" role="status"><b>${esc(t)}</b><div class="rx-bar"><i class="rx-in"></i></div><span>No cierres esta página.</span></div>`; }
 
 // ===================== Kit para compartir =====================
@@ -41210,7 +41197,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 document.addEventListener("change",e=>{ const R=PZ.R; if(e.target.id==="pzTienda"&&R&&R.venta&&R.venta.link!==R.tienda) delete R.venta; });
 
 // ===================== Roscos en la nube: imágenes en cualquier navegador y los dos paneles iguales =====================
-const NB_T=170000, NB_PUB=["url","pubFecha","pubSig","juegosPub","juegosVoz","juegosFest","pubCat","pubPromo","fuera","oculto"], NB_CFG=["protegido","clave","libres","correos","sinProbar","muestraGratis","tienda","venta","gratisDe","gratisA","desde","cfgUpd"];
+const NB_T=170000, NB_PUB=["url","pubFecha","pubSig","pubSigV","juegosPub","juegosVoz","juegosFest","pubCat","pubPromo","fuera","oculto"], NB_CFG=["protegido","clave","libres","correos","sinProbar","muestraGratis","tienda","venta","gratisDe","gratisA","desde","cfgUpd"];
 const NB={t:{},falla:false,ocup:false,txt:""}, nbHay=()=>!!db&&(MODE.supa||MODE.cloud)&&!NB.falla;
 const nbDoc=(id,k,i)=>`rosarch/${id}${k?`~${k}~${i}`:""}`, nbOk=id=>/^[\w-]{1,120}$/.test(id||"");
 async function nbLee(P){ if(MODE.supa&&db._filas){ const o={}; for(let i=0;i<P.length;i+=4) (await db._filas(`&path=in.(${P.slice(i,i+4).map(p=>`"${encodeURIComponent(p)}"`).join(",")})`)).forEach(r=>o[r.path]=r.data); return o; } const o={}; for(let i=0;i<P.length;i+=6) (await Promise.all(P.slice(i,i+6).map(async p=>[p,await db.doc(p).get()]))).forEach(([p,s])=>{ if(s.exists) o[p]=s.data(); }); return o; }
@@ -41489,6 +41476,355 @@ function itwCss(){ if(document.getElementById("itw-css")) return; const s=docume
     else if(extra){ c="en"; t="👀 Ensayo: incluye roscos sin publicar"; s="La página ya está al día. Para ver la real, tocá «Como está hoy»."; }
     else { t="✅ Tu web ya está así"; s="No hay cambios pendientes en esta página."; }
     d.className="itw-c "+c; d.innerHTML=`<div><b>${t}</b><span>${s}</span></div>${bt}`; const m=f.querySelector(".mw-m"); f.insertBefore(d,m); }); } }catch(e){ console.warn("ensayo",e); } return pr; }; }
+
+// =====================================================================
+// PASAPALABRA · FICHAS DE REFERENCIA
+// datos comprobados de cada efeméride, errores comunes para no repetir y cómo se ven sus símbolos.
+// Claude las recibe al elegir palabras, escribir pistas, revisar y describir imágenes.
+// k: cómo reconocer el tema · f: datos · o: errores a evitar · s: tema sensible
+// =====================================================================
+const PZ_FICHAS=[
+ {k:/creacion de la bandera/,f:["Manuel Belgrano hizo izar la bandera por primera vez el 27 de febrero de 1812 en Rosario, a orillas del río Paraná, junto a las baterías Libertad e Independencia.","Tomó los colores de la escarapela, aprobada el 18 de febrero de 1812.","La tradición cuenta que la cosió María Catalina Echevarría y que la izó Cosme Maciel.","El Congreso adoptó la bandera celeste y blanca en julio de 1816 y sumó el sol en 1818.","El Monumento a la Bandera está en Rosario."],o:["No hay documentos que digan cómo era el diseño exacto de la primera bandera.","La bandera de 1812 no tenía sol.","El Día de la Bandera es el 20 de junio, porque recuerda la muerte de Belgrano en 1820."]},
+ {k:/mujer/,f:["El 8 de marzo recuerda la lucha de las mujeres por sus derechos.","Mujeres de la historia argentina: Juana Azurduy, María Remedios del Valle, Macacha Güemes, Cecilia Grierson (primera médica recibida en el país, en 1889), Julieta Lanteri, Alicia Moreau, Eva Perón.","La ley de voto femenino es de 1947 y las mujeres votaron por primera vez en todo el país en 1951."],o:["No es un día de regalos ni de flores: es un día de derechos.","No mostrar a las mujeres solo en tareas de la casa."]},
+ {k:/afroargentin|cultura afro/,f:["El 8 de noviembre es el Día Nacional de los Afroargentinos y de la Cultura Afro. Recuerda la muerte de María Remedios del Valle, en 1847.","María Remedios del Valle luchó en la guerra de la Independencia con el Ejército del Norte. Belgrano la nombró capitana. Hoy se la recuerda como Madre de la Patria.","En 1810, cerca de un tercio de los habitantes de Buenos Aires era afrodescendiente.","Aportes a la cultura: candombe, tambores, milonga, palabras como mucama, mandinga o tango."],o:["No reducir a los afroargentinos a la esclavitud ni a los oficios de servicio.","No es del pasado: hoy viven afroargentinos en todo el país.","No pintar la piel como disfraz."]},
+ {k:/dia mundial del agua|\bagua\b/,f:["El Día Mundial del Agua es el 22 de marzo. Se celebra desde 1993.","El agua cambia de estado: sólido, líquido y gaseoso.","Ciclo: evaporación, condensación, precipitación.","La mayor parte del agua del planeta es salada; el agua dulce para beber es muy poca."],o:["El vapor de agua no se ve: la nube está hecha de gotitas."]},
+ {k:/memoria|24 de marzo/,s:1,f:["El 24 de marzo de 1976 un golpe de Estado dio comienzo a una dictadura.","La democracia volvió el 10 de diciembre de 1983.","Las Madres de Plaza de Mayo empezaron a reunirse en 1977. Su símbolo es el pañuelo blanco.","Las Abuelas de Plaza de Mayo buscan a sus nietos.","La fecha se llama Día Nacional de la Memoria por la Verdad y la Justicia."],o:["No usar detalles de violencia.","No poner cifras discutidas ni nombres de víctimas como respuesta."]},
+ {k:/malvinas|2 de abril/,s:1,f:["La guerra fue del 2 de abril al 14 de junio de 1982, entre la Argentina y el Reino Unido, durante la dictadura.","Murieron 649 argentinos; 323 de ellos en el hundimiento del crucero General Belgrano, el 2 de mayo.","Las dos islas mayores son Soledad (al este) y Gran Malvina (al oeste), separadas por el estrecho de San Carlos.","La capital es Puerto Argentino.","El Reino Unido ocupa las islas desde 1833 y la Argentina reclama su soberanía.","El cementerio argentino está en Darwin.","Clima frío y ventoso. Pasto, turba, rocas, pingüinos, ovejas y gaviotas."],o:["En las islas no hay palmeras ni bosques: casi no hay árboles.","No festejar la guerra: se recuerda y se homenajea.","Los soldados no son superhéroes: sin capas ni poses de acción."]},
+ {k:/dia mundial de la salud|\bsalud\b/,f:["El Día Mundial de la Salud es el 7 de abril, porque ese día de 1948 empezó a funcionar la Organización Mundial de la Salud (OMS).","La salud es el bienestar del cuerpo, de la mente y con los demás."],o:["No asociar la salud con ser flaco ni con el aspecto del cuerpo."]},
+ {k:/americas/,f:["El Día de las Américas es el 14 de abril. Recuerda la primera reunión de países americanos, que terminó en Washington en 1890.","América se divide en América del Norte, Central y del Sur."],o:["América es todo el continente, no un solo país."]},
+ {k:/dia de la tierra|\btierra\b/,f:["El Día de la Tierra es el 22 de abril. Se celebra desde 1970.","La Tierra es el tercer planeta desde el Sol y tiene un satélite natural: la Luna."],o:["El reciclaje es una acción entre varias: también reducir y reutilizar."]},
+ {k:/dia mundial del libro|\blibro\b/,f:["El Día Mundial del Libro es el 23 de abril. Lo estableció la UNESCO en 1995 y recuerda a Miguel de Cervantes, William Shakespeare y el Inca Garcilaso de la Vega.","Partes del libro: tapa, contratapa, lomo, páginas, índice."],o:["El Día del Libro argentino es el 15 de junio."]},
+ {k:/dia del animal|\banimal/,f:["El Día del Animal es el 29 de abril y recuerda a Ignacio Lucas Albarracín, defensor de los animales, que murió ese día de 1926.","La ley 14.346, de 1954, castiga el maltrato animal."],o:["Los animales silvestres no son mascotas."]},
+ {k:/trabajador|\b1 de mayo|constitucion nacional/,f:["El 1.º de mayo recuerda a los trabajadores de Chicago que en 1886 reclamaron una jornada de ocho horas.","La Constitución Nacional se sancionó el 1.º de mayo de 1853 en Santa Fe."],o:["No mostrar oficios de varones y oficios de mujeres por separado."]},
+ {k:/escarapela/,f:["El 13 de febrero de 1812 Belgrano pidió una escarapela para que los soldados se reconocieran, y el Primer Triunvirato la aprobó el 18 de febrero.","El Consejo Nacional de Educación eligió el 18 de mayo para celebrarla en las escuelas.","Se lleva en el pecho, del lado del corazón."],o:["No se sabe con certeza por qué se eligieron el celeste y el blanco.","No hay pruebas de que French y Beruti repartieran escarapelas celestes y blancas en 1810."]},
+ {k:/revolucion de mayo|25 de mayo|semana de mayo/,f:["Ocurrió en Buenos Aires entre el 18 y el 25 de mayo de 1810. El 22 de mayo hubo un Cabildo Abierto.","El 25 de mayo se formó la Primera Junta: Cornelio Saavedra (presidente), Mariano Moreno y Juan José Paso (secretarios), Manuel Belgrano, Juan José Castelli, Manuel Alberti, Miguel de Azcuénaga, Juan Larrea y Domingo Matheu (vocales).","El virrey era Baltasar Hidalgo de Cisneros. El rey de España, Fernando VII, estaba preso por orden de Napoleón.","Buenos Aires era la capital del Virreinato del Río de la Plata.","Oficios y objetos de la época: aguatero, vendedora de empanadas, mazamorrera, lavandera, sereno, vendedor de velas; farol, carreta, tinaja, peineta, mantilla, abanico, brasero, pluma y tintero."],o:["Ese día no se declaró la independencia: eso fue el 9 de julio de 1816.","San Martín no estaba: llegó en 1812.","Todavía no existían la bandera (1812), el himno (1813) ni la Pirámide de Mayo (1811).","Los paraguas no eran de uso común, y no se sabe de qué color eran las cintas que repartieron French y Beruti.","El peinetón gigante se usó más tarde: en 1810 se usaba una peineta con mantilla.","No elegir «independencia», «bandera» ni «himno» como si fueran de mayo de 1810."]},
+ {k:/medio ambiente|dia mundial del ambiente|\bambiente\b/,f:["El Día Mundial del Ambiente es el 5 de junio, elegido por las Naciones Unidas en 1972.","Regla de las tres R: reducir, reutilizar y reciclar."],o:["No culpar a los chicos: mostrar acciones posibles."]},
+ {k:/guemes/,f:["Martín Miguel de Güemes nació en Salta el 8 de febrero de 1785 y murió el 17 de junio de 1821, a los 36 años, diez días después de ser herido.","Fue gobernador de Salta desde 1815.","Con sus gauchos, los Infernales, defendió el norte de los ejércitos del rey de España. A esas luchas se las llama Guerra Gaucha.","Su hermana Macacha Güemes lo ayudó con la política y la información."],o:["Los enemigos eran los realistas, que defendían al rey de España.","No confundirlo con San Martín ni ponerlo a cruzar los Andes."]},
+ {k:/dia de la bandera|20 de junio|belgrano/,f:["El 20 de junio recuerda la muerte de Manuel Belgrano, en Buenos Aires, en 1820. Había nacido el 3 de junio de 1770.","Era abogado. Creó la bandera, izada por primera vez en Rosario el 27 de febrero de 1812.","Condujo el Éxodo Jujeño (agosto de 1812) y ganó las batallas de Tucumán (1812) y Salta (1813).","Donó un premio en dinero para construir cuatro escuelas."],o:["Belgrano era abogado, no militar de carrera.","El 20 de junio no se creó la bandera: se recuerda a quien la creó."]},
+ {k:/independencia|9 de julio/,f:["El 9 de julio de 1816, en San Miguel de Tucumán, el Congreso declaró la independencia de las Provincias Unidas en Sud América. Firmaron 29 diputados.","Presidía Francisco Narciso de Laprida, de San Juan. Los secretarios eran Juan José Paso y José Mariano Serrano.","Se reunieron en la casa de Francisca Bazán de Laguna, hoy Casa Histórica.","Muchos diputados viajaron semanas en carreta, galera o a caballo.","El 19 de julio agregaron «y de toda otra dominación extranjera»."],o:["No fue en el Cabildo ni en Buenos Aires.","San Martín y Belgrano la apoyaron, pero no firmaron el acta.","No existían todavía la Argentina de 23 provincias ni la escuela con guardapolvos."]},
+ {k:/san martin|17 de agosto|cruce de los andes/,f:["José de San Martín nació en Yapeyú (hoy Corrientes) el 25 de febrero de 1778 y murió en Boulogne-sur-Mer (Francia) el 17 de agosto de 1850.","Creó el Regimiento de Granaderos a Caballo en 1812 y ganó el combate de San Lorenzo en 1813.","Preparó el Ejército de los Andes en Mendoza y cruzó la cordillera entre enero y febrero de 1817.","Ganó en Chacabuco (1817) y Maipú (1818). Ayudó a la libertad de la Argentina, Chile y Perú.","Su esposa fue Remedios de Escalada y su hija, Merceditas.","El cruce llevó unas 10.000 mulas y 1.600 caballos."],o:["En el cruce se usaron sobre todo mulas.","El caballo blanco es de los cuadros: no presentarlo como un dato."]},
+ {k:/folklore|folclore/,f:["El Día del Folklore es el 22 de agosto. Recuerda el día de 1846 en que se publicó por primera vez la palabra, creada por William Thoms: «folk» (pueblo) y «lore» (saber).","Incluye danzas (zamba, chacarera, gato), leyendas, comidas, juegos, refranes, artesanías e instrumentos (bombo, charango, quena)."],o:["El folklore no es solo del gaucho ni es cosa del pasado: cada región tiene el suyo."]},
+ {k:/maestro|sarmiento|11 de septiembre/,f:["El 11 de septiembre recuerda la muerte de Domingo Faustino Sarmiento, en Asunción (Paraguay), en 1888. Había nacido en San Juan el 15 de febrero de 1811.","Fue presidente entre 1868 y 1874 y creó muchas escuelas.","Una reunión de ministros de Educación de América eligió la fecha en 1943."],o:["No repetir que nunca faltó a la escuela como si fuera un dato probado."]},
+ {k:/primavera|estudiante/,f:["El Día del Estudiante es el 21 de septiembre porque ese día de 1888 llegaron a Buenos Aires los restos de Sarmiento. Se celebra desde 1902.","En el hemisferio sur la primavera empieza alrededor de esa fecha."],o:["En el hemisferio norte empieza el otoño."]},
+ {k:/diversidad cultural|12 de octubre/,f:["El 12 de octubre es el Día del Respeto a la Diversidad Cultural. Tiene ese nombre en la Argentina desde 2010.","El 12 de octubre de 1492 Cristóbal Colón llegó a América, donde ya vivían muchos pueblos.","Pueblos originarios que viven hoy en la Argentina: mapuche, qom, wichí, guaraní, kolla, diaguita, mocoví, tehuelche, huarpe, entre otros."],o:["No decir «descubrimiento de América», «raza» ni «indios».","Los pueblos originarios no son del pasado: viven hoy.","No mezclar en un mismo dibujo ropa u objetos de pueblos distintos."]},
+ {k:/tradicion|10 de noviembre|martin fierro/,f:["El 10 de noviembre recuerda el nacimiento de José Hernández, en 1834, autor de «Martín Fierro» (1872) y «La vuelta de Martín Fierro» (1879).","Vida del gaucho: caballo, mate, poncho, rancho, lazo, boleadoras, guitarra, payada, asado, doma.","San Antonio de Areco celebra la Fiesta de la Tradición."],o:["Martín Fierro es un personaje; José Hernández es el escritor.","La tradición no es solo del campo de Buenos Aires: hay tradiciones en todas las regiones."]},
+ {k:/soberania|obligado|20 de noviembre/,f:["El 20 de noviembre recuerda la batalla de la Vuelta de Obligado, en 1845, en el río Paraná, cerca de San Pedro (Buenos Aires).","Lucio N. Mansilla cruzó el río con tres cadenas sostenidas por 24 barcazas para frenar a la flota de Inglaterra y Francia.","Gobernaba Juan Manuel de Rosas.","Soberanía es el derecho de un país a decidir sobre su territorio, sus ríos y su gente."],o:["La flota logró pasar: se recuerda la defensa, no una victoria en la batalla."]}
+];
+// cómo se ven personajes, símbolos y oficios que suelen salir mal. Se busca por la palabra del rosco.
+const PZ_ICONOS=[
+ [/^escarapela/,"Roseta de cinta plisada en tres círculos: el de afuera celeste, el del medio blanco y el centro celeste, con dos puntas de cinta que cuelgan. No es una bandera, un moño ni un escudo."],
+ [/^bandera/,"Tres franjas horizontales iguales: celeste arriba, blanca en el medio y celeste abajo, con el Sol de Mayo dorado en el centro. Si la escena es anterior a 1818, va sin sol."],
+ [/^escudo/,"Óvalo con la mitad de arriba celeste y la de abajo blanca, dos manos que se estrechan y sostienen una pica con un gorro frigio rojo, laureles a los costados y un sol naciente arriba."],
+ [/^cabildo/,"El Cabildo de Buenos Aires como era en 1810, visto de frente: edificio blanco de dos pisos, con una galería de once arcos abajo y otra arriba, y una torre con reloj en el centro. Sin gente ni reunión adentro."],
+ [/^(casa|casita|tucuman)/,"Si se refiere a la Casa Histórica de Tucumán: casa blanca de una planta vista de frente, con un portal en el centro y dos columnas en espiral a los lados de la puerta de madera, y ventanas con reja a los costados."],
+ [/^belgrano|^manuel/,"Manuel Belgrano: pelo castaño claro, corto y ondulado, patillas, cara afeitada. En mayo de 1810 tenía 39 años y era abogado: levita oscura, chaleco claro y pañuelo blanco al cuello. Desde 1812, uniforme militar azul; con la bandera celeste y blanca solo si el tema es la bandera."],
+ [/^(san martin|sanmartin|libertador)/,"José de San Martín, alrededor de 39 años: pelo negro corto, patillas largas, sin barba ni bigote, uniforme azul oscuro con charreteras doradas y sable corvo."],
+ [/^saavedra|^cornelio/,"Cornelio Saavedra, 50 años en 1810: pelo corto entrecano, cara afeitada, uniforme militar azul oscuro con charreteras doradas."],
+ [/^moreno|^mariano/,"Mariano Moreno, 31 años en 1810: joven, pelo oscuro corto, patillas, levita oscura, sentado y escribiendo con una pluma. Sin uniforme militar."],
+ [/^guemes|^martin miguel/,"Martín Miguel de Güemes, unos 35 años: pelo oscuro, barba tupida, poncho rojo con franjas negras sobre la ropa militar, botas, junto a su caballo. No hay retratos hechos en vida: es la forma en que se lo suele representar."],
+ [/^sarmiento|^domingo/,"Domingo Faustino Sarmiento, mayor: calvo, cejas gruesas, gesto serio, sin barba, saco oscuro, con un libro en la mano."],
+ [/^hernandez/,"José Hernández, el escritor: hombre robusto de barba larga y tupida, traje oscuro del siglo XIX, con una pluma y un libro. No es un gaucho."],
+ [/^(fierro|martin fierro|gaucho)/,"Gaucho del siglo XIX: sombrero de ala, pañuelo al cuello, poncho, chiripá, botas y facón en la cintura. Sin sombrero de vaquero ni ropa mexicana."],
+ [/^granadero/,"Granadero a Caballo: uniforme azul oscuro, gorro alto (morrión) con penacho rojo, botas negras y sable corvo."],
+ [/^patricio/,"Soldado del Regimiento de Patricios: galera negra alta con penacho, chaqueta azul corta y pantalón blanco."],
+ [/^aguatero/,"Hombre con sombrero y poncho junto a un carro de dos ruedas grandes que lleva un tonel de madera con agua, tirado por un buey, y un balde en la mano. No alcanza con una jarra."],
+ [/^mazamorrera/,"Mujer con falda larga y pañuelo en la cabeza que lleva una vasija de mazamorra y un cucharón de madera."],
+ [/^sereno/,"Hombre de capa y sombrero que camina de noche con un farol encendido en una mano y un palo largo en la otra."],
+ [/^velero|^vendedor/,"Si vende velas: hombre que lleva al hombro un palo del que cuelgan velas blancas."],
+ [/^lavandera/,"Mujer de falda larga y pañuelo en la cabeza que lava ropa blanca a la orilla del río, con una batea o un atado de ropa."],
+ [/^junta/,"La Primera Junta: nueve hombres de 1810 alrededor de una mesa con papeles, pluma y tintero; la mayoría con levita oscura, dos con uniforme militar y uno con sotana negra."],
+ [/^malvinas|^soledad|^archipielago/,"Mapa de las islas Malvinas visto desde arriba: dos islas grandes, una al lado de la otra, separadas por un canal angosto, y muchas islitas alrededor, en verde y marrón sobre mar azul. Sin palmeras, sin árboles y sin nombres."],
+ [/^(soldado|combatiente|conscripto)/,"Si es de Malvinas (1982): joven con casco y campera abrigada verde oliva, de pie, sereno, sin armas."],
+ [/^(veterano|excombatiente)/,"Hombre mayor de civil, de pelo canoso, con boina y una medalla en el pecho, de pie y sereno. Sin armas."],
+ [/^panuelo/,"Si es el 24 de marzo: pañuelo blanco de tela, atado con un nudo como para usarlo en la cabeza. Solo el pañuelo, sin una cara."],
+ [/^piramide/,"Pirámide de Mayo como se ve hoy: obelisco blanco angosto sobre una base cuadrada, con una figura de mujer con gorro frigio en la punta."],
+ [/^obligado|^cadena/,"Si es la Vuelta de Obligado: tres cadenas gruesas que cruzan un río ancho de orilla a orilla, sostenidas por una fila de botes de madera."],
+ [/^whipala|^wiphala/,"Bandera cuadrada de cuarenta y nueve cuadraditos de siete colores ordenados en diagonal."]
+];
+
+// =====================================================================
+// PASAPALABRA · CALIDAD DEL ROSCO
+// criterios didácticos, revisión de palabras y pistas, fichas visuales para los packs de imágenes
+// y correspondencia entre letra, modalidad, respuesta, pista, dibujo y archivo
+// campos por letra: sin (motivo de una letra que queda libre) · duda (dato a verificar) · dimg, dr, dno, tx (ficha visual)
+//                   dp (palabra para la que se escribió la ficha visual) · ip (palabra para la que se subió la imagen)
+// =====================================================================
+const pzEsCont=R=>R.clase==="cont";
+const pzTemaN=R=>pzN((R.tema||"")+" "+(R.titulo||""));
+function pzFicha(R){ if(pzEsCont(R)) return null; const t=pzN(R.tema||""), u=pzTemaN(R); return PZ_FICHAS.find(f=>f.k.test(t))||PZ_FICHAS.find(f=>f.k.test(u))||null; }
+function pzSobrio(R){ const f=pzFicha(R); return !!(f&&f.s)||/memoria|malvinas|dictadura|desaparecid|holocausto|genocidio|guerra|caidos/.test(pzTemaN(R)); }
+function pzIcono(it){ const p=pzN(it&&it.p); const x=p&&PZ_ICONOS.find(([re])=>re.test(p)); return x?x[1]:""; }
+function pzFichaTxt(R){ const f=pzFicha(R); let t=""; if(f) t+=`\nDATOS COMPROBADOS DE ESTA FECHA (usalos como base):\n${f.f.map(x=>"- "+x).join("\n")}\nERRORES QUE NO HAY QUE COMETER:\n${f.o.map(x=>"- "+x).join("\n")}\n`; if(R.texto) t+=`\nCONTENIDO DEL CUADERNILLO (usá sus mismas palabras y datos siempre que se pueda):\n"""${R.texto.slice(0,7000)}"""\n`;
+  if(pzSobrio(R)) t+=`\nTEMA SENSIBLE: tono sobrio y respetuoso. Nada festivo, sin humor, sin violencia ni detalles de sufrimiento.\n`; return t; }
+
+// ---------- criterios ----------
+const pzMaxDef=R=>R.ciclo==="pc"?14:20;
+const pzNivelTxt=R=>R.ciclo==="pc"?"PRIMER CICLO, 1.º a 3.º grado (6 a 8 años)":"SEGUNDO CICLO, 4.º a 6.º o 7.º grado (9 a 12 años)";
+function pzCritPal(R){ const c=pzEsCont(R), en=R.idioma==="en";
+  return `CÓMO ELEGIR LAS PALABRAS
+- Relación directa con el tema. Si alguien pregunta «¿por qué está esta palabra?», se contesta en una frase corta. Nunca elijas una palabra solo porque sirve para la letra.
+- ${c?`Es un CONTENIDO CURRICULAR de ${R.area||"primaria"}, no una efeméride. Orden de preferencia: 1) conceptos centrales del tema; 2) sus partes, tipos o ejemplos; 3) procesos; 4) objetos e instrumentos; 5) personas importantes del tema.`:"Orden de preferencia: 1) personajes históricos importantes; 2) lugares y acontecimientos; 3) objetos y elementos característicos; 4) conceptos históricos centrales; 5) instituciones y símbolos; 6) acciones y valores relacionados."}
+- Un chico de ${pzNivelTxt(R)} la conoce o la puede aprender. Nada rebuscado, demasiado técnico ni inventado.
+- Se puede dibujar. La gran mayoría tienen que ser personas, lugares, objetos, animales, símbolos o hechos que se ven. Como máximo 5 ideas abstractas (libertad, respeto…). Evitá meses, números y fechas como respuesta.
+- Una sola palabra, sin artículo y con sus tildes${en?", en INGLÉS (vocabulario básico de primaria); no hay Ñ":""}. A las personas se las nombra por el apellido con que se las conoce.
+- No repitas palabras ni pongas dos que quieran decir casi lo mismo (patria y nación, soldados y combatientes): una pista serviría para las dos.
+- MODALIDAD: "empieza" si la palabra empieza con esa letra${en?" (en inglés)":""}. Si no hay una buena, "contiene": una palabra del tema que tenga esa letra en el medio o al final (suele pasar con K, Ñ, Q, W, X, Y y Z).
+- Si para una letra no hay ninguna palabra buena, NO la fuerces ni la inventes: devolvé {"l":"K","sin":"motivo en pocas palabras"}. Es preferible que falte una letra a que haya una palabra mala.
+- Datos seguros: cada personaje participó de verdad, cada objeto es de esa época, cada lugar es el correcto. Ante la duda, elegí otra palabra.
+`; }
+function pzCritDef(R){ const pc=R.ciclo==="pc", m=pzMaxDef(R);
+  return `CÓMO ESCRIBIR LAS PISTAS (definiciones)
+- Es una pista para descubrir la palabra, no un texto de manual. Tiene que entenderse sola, sin que el docente la explique.
+- ${pc?`Hasta ${m} palabras. Una oración corta con una sola idea, concreta: qué es, para qué sirve, dónde está o qué hizo. Palabras de todos los días. Nada abstracto ni técnico.`:`Entre 8 y ${m} palabras. Una idea principal, con más precisión: puede sumar un dato, una época o una relación entre personas y hechos. El vocabulario de historia va solo si hace falta, y la pista lo explica.`}
+- Da lo necesario para una sola respuesta. Si la misma pista sirve para otra palabra del rosco u otra palabra común con esa letra, agregá el dato que la distingue.
+- No incluye la respuesta, ni una palabra de la misma familia, ni las letras que tiene.
+- Evitá palabras como «distintivo», «institución», «conmemorar», «emancipación», «comercializar» o «confeccionar»${pc?"":" cuando haya una más simple"}.
+- No empieces todas igual. Español rioplatense, trato neutro.${R.idioma==="en"?" Las palabras van en inglés y las pistas en ESPAÑOL simple.":""}
+Ejemplos:
+  CABILDO. Mal: «Institución político-administrativa de origen colonial que ejercía funciones gubernativas y judiciales.» Bien: «Edificio donde se reunían las autoridades de Buenos Aires en la época colonial.»
+  AGUATERO. Mal: «Trabajador que comercializaba agua potable mediante la distribución domiciliaria.» Bien: «Persona que llevaba y vendía agua por las calles en la época colonial.»
+  BELGRANO, ${pc?"primer ciclo: «Creó la bandera argentina.»":"segundo ciclo: «Abogado que formó parte de la Primera Junta y después creó la bandera.»"}
+`; }
+const PZ_DF=`- "df": la misma pista en LECTURA FÁCIL, para quien necesita más apoyo: hasta 10 palabras, frase simple, sin nombrar la respuesta.\n`;
+
+// ---------- pedidos a Claude ----------
+pzPedido=function(R,cant,extra){ return `Sos un equipo de especialistas en educación primaria de Argentina: didáctica, alfabetización inicial, educación especial e historia argentina. Van a crear un PASAPALABRA (rosco de letras) para usar tal cual en el aula y como base de otros juegos con imágenes.
+Tema: "${R.tema||R.titulo}".
+Nivel: ${pzNivelTxt(R)}.
+${pzFichaTxt(R)}
+${pzCritPal(R)}
+${pzCritDef(R)}
+Además:
+${PZ_DF}${extra||""}
+Letras, en este orden: ${pzLetras(R).join(" ")}.
+Antes de responder revisá cada letra: ¿la palabra es del tema?, ¿es correcta?, ¿cumple la modalidad?, ¿la pista se entiende, es breve, alcanza para adivinar y no dice la respuesta? Si algo falla, corregilo.
+Respondé SOLO un JSON: {"roscos":[${Array.from({length:cant},()=>`[{"l":"A","tipo":"empieza","p":"palabra","d":"pista","df":"pista en lectura fácil"}, … una por letra]`).join(", ")}]}${cant>1?" (dos roscos con palabras distintas, para dos equipos del mismo nivel de dificultad)":""}`; };
+
+// pide un JSON y, si Claude está ocupado o la respuesta vino cortada, prueba una vez más
+async function pzPideJson(sf,pr,tier){ try{ return await sf.json(pr,{modelTier:tier||"default",cache:false}); }catch(e){ if(!e||!/rate_limited|invalid_json/.test(e.code||"")) throw e; await new Promise(r=>setTimeout(r,e.code==="rate_limited"?6000:600)); return sf.json(pr,{modelTier:tier||"default",cache:false}); } }
+const pzMayIni=s=>{ s=String(s||"").trim(); return s?s.charAt(0).toLocaleUpperCase("es-AR")+s.slice(1):""; };
+// de lo que devuelve Claude a una letra del rosco
+function pzLetraDe(l,x){ x=x||{}; if(!pzN(x.p)) return {l,tipo:"empieza",p:"",d:"",...(x.sin?{sin:String(x.sin).trim().slice(0,160)}:{})}; const o=pzArreglar({l,tipo:x.tipo==="contiene"?"contiene":"empieza",p:pzMayIni(x.p),d:String(x.d||"")}); if(x.df) o.df=String(x.df).trim(); return o; }
+
+pzRehacer=async function(pos,sf,R0,motivo){ sf=sf||await getSample(); if(!sf) return; const R=R0||PZ.R; if(!pos.length) return;
+  const usadas=R.roscos.flat().map(x=>x.p).filter(Boolean).join(", "), pedir=pos.map(([ri,i])=>{ const it=R.roscos[ri][i], P=it.p?pzProblemas(it,R.roscos[ri]):[]; return `{"r":${ri},"l":"${it.l}"}${P.length?` (antes: «${it.p}», problema: ${P.join(", ")})`:""}`; }).join(", ");
+  const v=await pzPideJson(sf,`Pasapalabra sobre "${R.tema||R.titulo}" para ${pzNivelTxt(R)} de primaria en Argentina.
+${pzFichaTxt(R)}
+Necesito palabras NUEVAS para estas letras: [${pedir}]. No uses ninguna de estas: ${usadas||"ninguna"}.${motivo?` ${motivo}`:""}
+${pzCritPal(R)}
+${pzCritDef(R)}
+${PZ_DF}Respondé SOLO JSON: {"items":[{"r":0,"l":"A","tipo":"empieza","p":"...","d":"...","df":"..."}]}`,pos.length>4?"complex":"default");
+  ((v&&v.items)||[]).forEach(x=>{ const ri=+x.r||0, i=R.roscos[ri]?R.roscos[ri].findIndex(y=>pzN(y.l)===pzN(x.l)):-1; if(i<0||!pos.some(([a,b])=>a===ri&&b===i)) return; const n=pzLetraDe(R.roscos[ri][i].l,x); if(!n.p&&!n.sin) return; R.roscos[ri][i]=n; }); };
+
+// la revisión: otra lectura completa, con los mismos criterios
+async function pzRevisor(R,ri,sf){ const r=R.roscos[ri], L=r.filter(x=>pzN(x.p)); if(!L.length) return {cambios:[],dudas:[]};
+  const av=pzRevisar({...R,id:"",roscos:[r]},[]).filter(x=>x.g!=="info"&&r[x.i].p).map(x=>`${x.l}: ${x.t}`).concat(typeof revLista==="function"?revLista({...R,id:"",roscos:[r]}).map(x=>`${x.l}: ${x.M.join(", ")}`):[]);
+  const v=await pzPideJson(sf,`Sos el equipo que revisa materiales de primaria en Argentina antes de publicarlos. Este PASAPALABRA sobre "${R.tema||R.titulo}" es para ${pzNivelTxt(R)}. Leelo como lo leería un chico y también como lo leería un profesor de historia.
+${pzFichaTxt(R)}
+${pzCritPal(R)}
+${pzCritDef(R)}
+ROSCO: ${JSON.stringify(L.map(x=>({l:x.l,modalidad:x.tipo,palabra:x.p,pista:x.d})))}
+${r.some(x=>x.sin)?`Letras que quedaron libres: ${r.filter(x=>x.sin).map(x=>x.l).join(", ")}.\n`:""}${R.roscos.length>1?`El otro equipo ya usa estas palabras, no las repitas: ${R.roscos.filter((_,k)=>k!==ri).flat().map(x=>x.p).filter(Boolean).join(", ")}.\n`:""}${av.length?`El control automático marcó: ${av.join(" · ")}.\n`:""}
+Revisá letra por letra:
+1. ¿La palabra tiene relación directa con el tema o está forzada para completar la letra?
+2. ¿Es correcta? Personas, fechas, objetos de la época y lugares.
+3. ¿Cumple la modalidad?
+4. ¿La pista se entiende sin ayuda, es breve y usa palabras de la edad?
+5. ¿Alcanza para una sola respuesta? Fijate en las palabras parecidas de este rosco.
+6. ¿Dice la respuesta o una palabra de su familia?
+7. ¿La palabra se puede reconocer en un dibujo?
+Devolvé SOLO las letras que hay que cambiar; si está bien, no la toques. En cada cambio:
+- si alcanza con otra pista, dejá la misma palabra en "p" y poné la pista nueva en "d";
+- si la palabra no sirve, poné otra en "p" con su "tipo" y su "d", sin repetir ninguna del rosco;
+- si no hay ninguna palabra buena para esa letra, poné "sin" con el motivo.
+"motivo" es una frase corta para el docente. En "dudas" anotá solo datos que convenga confirmar en una fuente, con la letra y qué verificar.
+Respondé SOLO JSON: {"cambios":[{"l":"A","tipo":"empieza","p":"...","d":"...","df":"...","sin":"","motivo":"..."}],"dudas":[{"l":"B","dato":"..."}]}`,"complex");
+  return {cambios:Array.isArray(v&&v.cambios)?v.cambios:[],dudas:Array.isArray(v&&v.dudas)?v.dudas:[]}; }
+// arma el cambio y lo descarta si rompe una regla
+function pzCambio(R,ri,x){ const r=R.roscos[ri], i=r.findIndex(y=>pzN(y.l)===pzN(x&&x.l)); if(i<0) return null; const it=r[i], motivo=String(x.motivo||"").trim(), antes={p:it.p,d:it.d,tipo:it.tipo};
+  if(x.sin&&!pzN(x.p)) return it.p?{ri,i,l:it.l,antes,n:{l:it.l,tipo:"empieza",p:"",d:"",sin:String(x.sin).trim().slice(0,160)},motivo:motivo||String(x.sin)}:null;
+  const n=pzLetraDe(it.l,{tipo:x.tipo||it.tipo,p:x.p||it.p,d:x.d||it.d,df:x.df}); if(!n.p) return null; const igual=pzN(n.p)===pzN(it.p); if(igual) n.p=pzMayIni(x.p||it.p); if(igual&&n.p===it.p&&n.d===it.d&&n.tipo===it.tipo) return null;
+  if(!igual&&R.roscos.some((q,k)=>k!==ri&&q.some(y=>pzN(y.p)===pzN(n.p)))) return null;
+  if(pzProblemas(n,r.map((y,j)=>j===i?n:y)).length>(it.p?pzProblemas(it,r).length:1)) return null; return {ri,i,l:it.l,antes,n,motivo,igual}; }
+function pzPoneCambio(R,c){ const it=R.roscos[c.ri][c.i]; delete it.duda; if(c.igual){ Object.assign(it,{p:c.n.p,d:c.n.d,tipo:c.n.tipo}); if(c.n.df) it.df=c.n.df; return; } R.roscos[c.ri][c.i]=c.n; }
+function pzPoneDudas(R,ri,D){ R.roscos[ri].forEach(it=>delete it.duda); D.forEach(x=>{ const it=R.roscos[ri].find(y=>pzN(y.l)===pzN(x&&x.l)); if(it&&it.p&&x.dato) it.duda=String(x.dato).trim().slice(0,220); }); }
+
+// ---------- fichas visuales ----------
+const pzFaltaFicha=it=>!!pzN(it.p)&&(!String(it.dimg||"").trim()||it.dp!==pzN(it.p));
+function pzFichaAvisos(it){ const P=[], d=String(it.dimg||"").trim(); if(!pzN(it.p)) return P; if(!d) return ["falta la descripción"]; if(it.dp&&it.dp!==pzN(it.p)) return ["la descripción es de otra palabra"]; if(!it.dp) P.push("la descripción es anterior a esta mejora");
+  if(/(,? o (un|una|unos|unas|bien)\b|\bo bien\b)/i.test(d)) P.push("propone dos dibujos distintos"); if(/ausente|inexistente|que no (est|hay)/i.test(d)) P.push("nombra algo que no tiene que estar"); if(!it.tx&&/(que dig[ae]|que dice|con la palabra|con el texto|con letras|escrit[oa] en)/i.test(d)) P.push("pide un texto dentro del dibujo"); if(d.split(/\s+/).length<12) P.push("es muy corta"); return P; }
+async function pzFichasPedir(R,ri,idx,sf,arreglo){ const r=R.roscos[ri], todas=r.filter(x=>pzN(x.p)).map(x=>x.p).join(", "), sob=pzSobrio(R);
+  const v=await pzPideJson(sf,`Sos director/a de arte de los juegos de Cofre Didáctico, para primaria en Argentina. Escribí la FICHA VISUAL de cada palabra: con ella, una inteligencia artificial va a dibujar exactamente eso. Cada dibujo se usa suelto en memotest, adivinanzas, unir, clasificar y ruletas. La prueba es esta: un chico mira el dibujo, sin leer nada, y dice la palabra.
+Tema: "${R.tema||R.titulo}".
+${pzFichaTxt({...R,texto:""})}
+Todas las palabras del rosco (los dibujos no se tienen que confundir entre sí): ${todas}.
+Para cada palabra:
+- "dimg": qué se ve, en 30 a 60 palabras. Empezá por el protagonista: quién o qué es exactamente. Sumá los rasgos que lo identifican, los colores reales, la ropa de la época, el objeto que usa, la acción y si se ve de frente o de costado.
+- "dr": el detalle por el que se lo reconoce y que lo distingue de las otras palabras (hasta 12 palabras).
+- "dno": de 2 a 5 cosas que NO tienen que aparecer porque lo confundirían con otra palabra o serían un error histórico.
+- "tx": vacío. Solo si la palabra es un número o una fecha, el número exacto que tiene que verse.
+Reglas:
+- Dibujá la palabra, no algo relacionado. ESCARAPELA es una escarapela, no una bandera. CABILDO es el edificio, no una reunión. AGUATERO es el hombre con su carro y su tonel de agua, no un hombre con una jarra.
+- Un solo protagonista y un solo concepto. Un grupo, solo si la palabra es un grupo. Nada de adorno alrededor.
+- Personaje histórico: nombralo y describí edad en ese momento, pelo, barba o patillas, ropa y un objeto propio. Dos personajes no pueden tener la misma ropa, la misma pose y el mismo objeto.
+- Lugar o edificio: es el protagonista, entero y con su arquitectura reconocible.
+- Idea abstracta: una sola escena simple con una o dos personas haciendo algo que la muestre. Que no se confunda con otra palabra.
+- Describí UNA imagen: nunca ofrezcas dos opciones con «o». Lo que no va, escribilo en "dno" y no en "dimg".
+- Fiel a la época: sin objetos, ropa ni edificios de otro momento.
+- No describas el estilo del dibujo, el fondo ni la paleta: se agregan después.${sob?"\n- Tema sensible: gestos serenos, sin armas, combates, heridos, llanto ni festejos. Sin capas ni poses de superhéroe.":""}
+Palabras:
+${idx.map(i=>{ const it=r[i], ic=pzIcono(it); return `${it.l}. ${String(it.p).toUpperCase()}: ${it.d}${ic?` [Cómo se ve, comprobado: ${ic}]`:""}${arreglo&&arreglo[i]?` [Corregir la ficha anterior: ${arreglo[i]}]`:""}`; }).join("\n")}
+Antes de responder revisá cada ficha: ¿representa exactamente la palabra?, ¿se reconoce sin leer?, ¿se confunde con otra del rosco?, ¿es correcta para la época? Si algo falla, corregila.
+Respondé SOLO JSON: {"items":[{"l":"A","dimg":"...","dr":"...","dno":"...","tx":""}]}`,"default");
+  const lista=x=>Array.isArray(x)?x.join(", "):String(x||"").trim(); let n=0; ((v&&v.items)||[]).forEach(x=>{ const i=r.findIndex(y=>pzN(y.l)===pzN(x.l)); if(i<0||!idx.includes(i)||!String(x.dimg||"").trim()) return; const it=r[i]; it.dimg=String(x.dimg).trim().slice(0,700); it.dr=lista(x.dr).slice(0,160); it.dno=lista(x.dno).slice(0,260); it.tx=String(x.tx||"").trim().slice(0,12); if(!it.tx) delete it.tx; it.dp=pzN(it.p); n++; }); return n; }
+// de a nueve palabras por vez; las que no pasan el control se piden de nuevo
+async function pzFichasHacer(R,ri,idx,sf,av){ pzSigVisual(R); const T=[]; for(let k=0;k<idx.length;k+=9) T.push(idx.slice(k,k+9)); let n=0, falla=null, hechas=0;
+  const uno=async L=>{ try{ n+=await pzFichasPedir(R,ri,L,sf); }catch(e){ falla=e; } hechas++; if(av) av(hechas,T.length); }; const cola=T.slice(); await Promise.all([0,1].map(async()=>{ while(cola.length) await uno(cola.shift()); }));
+  const mal={}; idx.forEach(i=>{ const P=pzFichaAvisos(R.roscos[ri][i]); if(P.length) mal[i]=P.join(", "); }); const M=Object.keys(mal).map(Number); if(M.length&&M.length<=9&&!falla) try{ await pzFichasPedir(R,ri,M,sf,mal); }catch{}
+  if(!n&&falla) throw falla; return n; }
+// cambiar las descripciones no obliga a publicar de nuevo: en la web no se usan
+function pzSigVisual(R){ if(typeof rsFirma==="function"&&R.pubSig&&!R.pubSigV&&(R.pubSig===rsFirma(R)||R.pubSig===rsFirma(R,1))) R.pubSigV=rsFirma(R,0,1); }
+
+// ---------- el proceso completo: reglas, revisión y fichas visuales ----------
+function pzFase(n,t){ PZ.fase=n?{n,t}:null; if(n) pzMsg(""); const g=document.querySelector(".pzc-gen"); if(g) g.textContent=n?t:""; document.querySelectorAll(".pzc-pasos li").forEach((li,i)=>{ li.className=!n?"":i+1<n?"ok":i+1===n?"ya":""; }); }
+async function pzGuardarDe(R){ const act=PZ.R; if(act===R) return pzGuardar(true); PZ.R=R; let p; try{ p=pzGuardar(true); }finally{ PZ.R=act; } return p; }
+async function pzPulir(R,sf,ris){ const C=[]; let sinRev=null, sinFic=null;
+  const arreglar=async()=>{ const M=[]; ris.forEach(ri=>R.roscos[ri].forEach((it,i)=>{ if(it.sin&&!it.p) return; if(pzProblemas(it,R.roscos[ri]).length) M.push([ri,i]); })); if(M.length) try{ await pzRehacer(M,sf,R); }catch(e){ console.warn("rehacer",e); } };
+  await arreglar(); await pzGuardarDe(R); pzFase(2,"Revisando cada palabra y cada pista…");
+  await Promise.all(ris.map(async ri=>{ try{ const v=await pzRevisor(R,ri,sf); v.cambios.forEach(x=>{ const c=pzCambio(R,ri,x); if(!c) return; pzPoneCambio(R,c); C.push({ri,l:c.l,a:c.antes,p:c.n.p,d:c.n.d,m:c.motivo}); }); pzPoneDudas(R,ri,v.dudas); }catch(e){ sinRev=e; console.warn("revisión",e); } }));
+  await arreglar(); ris.forEach(ri=>R.roscos[ri].forEach(it=>{ if(it.p&&!it.d) it.p=""; })); await pzGuardarDe(R);
+  pzFase(3,"Describiendo la imagen de cada palabra…"); for(const ri of ris){ const L=R.roscos[ri].map((it,i)=>i).filter(i=>pzFaltaFicha(R.roscos[ri][i])); if(L.length) try{ await pzFichasHacer(R,ri,L,sf); }catch(e){ sinFic=e; console.warn("fichas",e); } }
+  pzFase(0); return {C,sinRev,sinFic}; }
+function pzResumenCrear(R,x,ris){ const it=ris.flatMap(ri=>R.roscos[ri]), n=it.filter(y=>y.p).length, sin=it.filter(y=>!y.p&&y.sin), du=it.filter(y=>y.duda).length, L=[`✅ Rosco listo: ${n} palabras${x.sinRev?"":" revisadas"}.`];
+  if(x.C.length) L.push(`La revisión corrigió ${x.C.length}.`); if(sin.length) L.push(`${sin.length===1?"La letra":"Las letras"} ${sin.map(y=>y.l).join(", ")} ${sin.length===1?"quedó libre":"quedaron libres"}: no había una palabra buena del tema.`); if(du) L.push(`Hay ${du} dato${du>1?"s":""} para verificar.`);
+  if(x.sinRev) L.push("⚠️ La revisión no se pudo hacer: tocá «Revisar con Claude» en Palabras."); if(x.sinFic) L.push("⚠️ Faltan descripciones de imágenes: completalas en Imágenes."); return L.join(" "); }
+function pzRevCambios(x){ if(!x||!x.C.length) return ""; return `<details class="pzq-ca" open><summary>Qué corrigió la revisión (${x.C.length})</summary><ul>${x.C.map(c=>`<li><b>${esc(c.l)}</b><span><s>${esc(c.a.p||"vacía")}: ${esc(c.a.d||"")}</s><em>${c.p?`${esc(c.p)}: ${esc(c.d)}`:"Queda libre"}</em>${c.m?`<small>${esc(c.m)}</small>`:""}</span></li>`).join("")}</ul></details>`; }
+
+// una imagen solo vale para la palabra con la que se subió: si la palabra cambió, se quita (queda en el banco)
+function pzImgSoltarViejas(R,ri,viejas){ if(!PZ.img||PZ.R!==R) return 0; let n=0; (R.roscos[ri]||[]).forEach((it,i)=>{ if(pzImgDe(ri,i)&&viejas[i]&&viejas[i]!==pzN(it.p)){ PZ.img.r[ri][i]=""; delete it.ip; if(PZ.canva) delete PZ.canva[ri+":"+i]; n++; } }); return n; }
+{ const _g=pzImgGuardar; pzImgGuardar=async function(){ const R=PZ.R; if(R&&PZ.img){ const V=PZ.img._v||{}; (R.roscos||[]).forEach((r,ri)=>r.forEach((it,i)=>{ const im=pzImgDe(ri,i), k=ri+":"+i; if(!im){ delete it.ip; delete V[k]; return; } if(V[k]!==im.length||!it.ip){ it.ip=pzN(it.p); V[k]=im.length; } })); PZ.img._v=V; } const r=await _g.apply(this,arguments); if(R&&R===PZ.R) pzGuardarPronto(); return r; }; }
+{ const _c=pzImgCargar; pzImgCargar=async function(){ const r=await _c.apply(this,arguments), R=PZ.R; if(R&&PZ.img){ const V={}; (R.roscos||[]).forEach((x,ri)=>x.forEach((it,i)=>{ const im=pzImgDe(ri,i); if(im){ V[ri+":"+i]=im.length; if(!it.ip) it.ip=pzN(it.p); } })); PZ.img._v=V; } return r; }; }
+const pzImgOtra=(it,ri,i)=>!!(pzImgDe(ri,i)&&it.ip&&pzN(it.p)&&it.ip!==pzN(it.p));
+
+// «otra palabra»: también renueva la ficha visual y suelta la imagen de la palabra anterior
+async function pzFichaUna(R,ri,i,sf){ try{ sf=sf||await getSample(); if(!sf||!pzFaltaFicha(R.roscos[ri][i])) return; const k="fv"+ri+":"+i; if(PZ.busy[k]) return; PZ.busy[k]=true; try{ await pzFichasHacer(R,ri,[i],sf); await pzGuardarDe(R); }finally{ PZ.busy[k]=false; } if(PZ.R===R){ pzRuedaPintar(); pzPackInfo(); pzGrillasPintar(); } }catch(e){ console.warn("ficha",e); } }
+{ const _u=pzUna; pzUna=async function(i){ const R=PZ.R, ri=PZ.sel, v=[]; v[i]=pzN(R.roscos[ri][i].p); const r=await _u.apply(this,arguments); if(PZ.R===R&&pzN(R.roscos[ri][i].p)!==v[i]){ if(pzImgSoltarViejas(R,ri,v)){ await pzImgGuardar(); pzTabla(); } if(typeof pzBancoCompletar==="function") await pzBancoCompletar(true); pzFichaUna(R,ri,i); } return r; }; }
+{ const _o=pzUsarOpcion; pzUsarOpcion=async function(){ const R=PZ.R, ri=PZ.sel, i=PZ.ed, a=pzN(R.roscos[ri][i].p); const r=await _o.apply(this,arguments); const it=R.roscos[ri][i]; if(pzN(it.p)!==a){ ["dr","dno","tx","dp","sin","duda","pic","alt","op"].forEach(k=>delete it[k]); it.dimg=""; pzGuardarPronto(); pzFichaUna(R,ri,i); } return r; }; }
+
+{ const _a=pzAbrir; pzAbrir=async function(){ PZ.prop=null; pzRevMsg(""); return _a.apply(this,arguments); }; }
+
+// ---------- controles automáticos que se suman a la revisión ----------
+function pzParecidas(a,b){ const v=new Set("para como este esta esto que con por los las del una uno unos unas donde cuando muy mas son fue era eran sus nos".split(" ")), t=s=>new Set(pzN(s).split(" ").filter(w=>w.length>3&&!v.has(w)).map(w=>w.slice(0,6))), A=t(a), B=t(b); if(A.size<2||B.size<2) return false; let n=0; A.forEach(x=>{ if(B.has(x)) n++; }); return n/Math.min(A.size,B.size)>=.75&&n>=2; }
+{ const _r=pzRevisar; pzRevisar=function(R,otros){ const out=_r.apply(this,arguments).filter(p=>{ const it=R.roscos[p.ri][p.i]; return !(p.t==="Letra vacía"&&it.sin); });
+  (R.roscos||[]).forEach((r,ri)=>r.forEach((it,i)=>{ const add=(t,g)=>out.push({ri,i,l:it.l,t,g}); if(!pzN(it.p)){ if(it.sin) add(`Quedó libre: ${it.sin}`,"info"); return; }
+    if(it.duda) add(`Para verificar: ${it.duda}`,"aviso");
+    if((String(it.d||"").match(/[.;](\s|$)/g)||[]).length>1) add("La pista tiene más de una idea","aviso");
+    const j=r.findIndex((y,k)=>k<i&&pzN(y.p)&&pzParecidas(y.d,it.d)); if(j>=0) add(`Pista muy parecida a la de la ${r[j].l} (${r[j].p}): puede servir para las dos`,"aviso");
+    if(PZ.R&&PZ.R.id===R.id&&pzImgOtra(it,ri,i)) add(`La imagen es de otra palabra («${it.ip}»)`,"mal"); }));
+  const O={mal:0,aviso:1,info:2}; return out.sort((a,b)=>O[a.g]-O[b.g]||a.ri-b.ri||a.i-b.i); }; }
+// una letra libre a propósito no cuenta como pendiente
+{ const _e=pzEstado; pzEstado=function(){ const E=_e.apply(this,arguments), R=PZ.R; if(!R||!E.tot) return E; const s=R.roscos.flat().filter(x=>x.sin&&!pzN(x.p)).length; if(s&&s<E.tot){ E.tot-=s; E.libres=s; E.pct=Math.round(((R.tema?1:0)+E.listas/E.tot*2+Math.min(1,E.img/E.tot)+(R.url?1:0))/5*100); } return E; }; }
+
+// ---------- «Revisar con Claude»: propone y vos elegís ----------
+pzRevClaude=async function(){ const R=PZ.R, ri=PZ.sel, sf=await getSample(); if(!sf) return pzRevMsg("La revisión con Claude funciona en el panel dentro de Claude."); const b=$("#pzRevC"); if(b) b.disabled=true; pzRevMsg("🔎 Claude está revisando palabras, datos y pistas…");
+  try{ const v=await pzRevisor(R,ri,sf), L=v.cambios.map(x=>pzCambio(R,ri,x)).filter(Boolean), otra=x=>L.find(c=>!c.igual&&pzN(c.l)===pzN(x&&x.l)); v.dudas.forEach(x=>{ const c=otra(x); if(c&&c.n.p&&x.dato) c.duda=String(x.dato).trim().slice(0,220); }); pzPoneDudas(R,ri,v.dudas.filter(x=>!otra(x))); await pzGuardarDe(R); PZ.prop={R,ri,L}; if(PZ.R===R) pzPropPintar(); pzRevPintar(); }
+  catch(e){ pzRevMsg("⚠️ "+esc(sampleErr(e)||e.message)); } finally{ if(b) b.disabled=false; } };
+function pzPropPintar(m){ const X=PZ.prop; if(!X||X.R!==PZ.R) return; const Q=X.L.filter(c=>!c.ok); pzRevMsg(!X.L.length?"✅ Claude revisó todas las letras y no encontró nada para cambiar.":!Q.length?"✅ Listo: usaste todas las propuestas.":`<div class="pzq-ph"><b>${Q.length} propuesta${Q.length>1?"s":""} de Claude</b>${Q.length>1?`<button type="button" class="btn small primary" data-pzprop="todas">Usar todas</button>`:""}</div>${m?`<p>${m}</p>`:""}<ul class="pzq-pr">${X.L.map((c,k)=>c.ok?"":`<li><b>${esc(c.l)}</b><div><s>${esc(c.antes.p||"vacía")}: ${esc(c.antes.d||"")}</s><p>${c.n.p?`<b>${esc(c.n.p)}</b> ${c.n.tipo==="contiene"?`<small>contiene la ${esc(c.l)}</small>`:""}<br>${esc(c.n.d)}`:"Dejar la letra libre"}</p>${c.motivo?`<small>${esc(c.motivo)}</small>`:""}${c.duda?`<small><b>Conviene verificar:</b> ${esc(c.duda)}</small>`:""}</div><button type="button" class="btn small" data-pzprop="${k}">Usar</button></li>`).join("")}</ul>`); }
+async function pzPropUsar(k){ const X=PZ.prop; if(!X||X.R!==PZ.R) return; const R=X.R, viejas=R.roscos[X.ri].map(it=>pzN(it.p)), L=k==="todas"?X.L.filter(c=>!c.ok):[X.L[+k]].filter(c=>c&&!c.ok); L.forEach(c=>{ pzHistPush(c.ri,c.i); pzPoneCambio(R,c); if(c.duda) R.roscos[c.ri][c.i].duda=c.duda; c.ok=true; });
+  const n=pzImgSoltarViejas(R,X.ri,viejas); if(n) await pzImgGuardar(); if(typeof pzBancoCompletar==="function") await pzBancoCompletar(true); await pzGuardar(true); pzTabla(); pzVista(); pzRevPintar(); pzPropPintar(n?`Quité ${n} ${n>1?"imágenes que eran":"imagen que era"} de otra palabra. ${n>1?"Siguen":"Sigue"} en tu banco.`:"");
+  const F=L.map(c=>c.i).filter(i=>pzFaltaFicha(R.roscos[X.ri][i])); if(F.length){ const sf=await getSample(); if(sf) try{ await pzFichasHacer(R,X.ri,F,sf); await pzGuardarDe(R); if(PZ.R===R){ pzRuedaPintar(); pzPackInfo(); pzGrillasPintar(); } }catch(e){ console.warn(e); } } }
+
+// ---------- pedidos para generar las imágenes ----------
+// el estilo guardado sirve para escenas: en estos dibujos sueltos no van sus fondos, y en un tema sensible tampoco las sonrisas
+function pzEstiloPack(R){ const E=pzEstiloTxt(R), sob=pzSobrio(R); return {...E,estilo:String(E.estilo).split(";").map(x=>x.trim()).filter(x=>x&&!/\bfondos?\b/i.test(x)).map(x=>/^chicos diversos/i.test(x)?"cuando la palabra lleve chicos, "+x.charAt(0).toLowerCase()+x.slice(1):sob?x.replace(/,?\s*(y|e)?\s*sonrisas amables/i,""):x).join("; ").replace(/\.*$/,""),extra:String(E.extra).replace(/\.*$/,""),paleta:String(E.paleta).replace(/\.*$/,"")}; }
+const pzArchivoN=(R,ri,i)=>{ const it=R.roscos[ri][i]; return `${R.roscos.length>1?(ri?"B":"A")+"-":""}${String(i+1).padStart(2,"0")}-${it.l}-${pzN(it.p).replace(/ /g,"-")}.png`; };
+pzNombreImg=function(it){ const R=PZ.R; for(let ri=0;ri<R.roscos.length;ri++){ const i=R.roscos[ri].indexOf(it); if(i>=0) return pzArchivoN(R,ri,i); } return `${it.l}-${pzN(it.p).replace(/ /g,"-")}.png`; };
+function pzQueSeVe(it){ const ok=!pzFaltaFicha(it), p=String(it.p).toUpperCase(); if(ok||(String(it.dimg||"").trim()&&!it.dp)) return {ve:it.dimg.trim().replace(/\.*$/,"."),rec:it.dr||"",no:it.dno||"",tx:it.tx||""}; const ic=pzIcono(it); return {ve:ic||`Una representación directa y literal de ${p}: ${String(it.d||"").replace(/\.*$/,"")}.`,rec:"",no:"",tx:""}; }
+const PZ_REG_IMG=`Personas con la cabeza proporcionada al cuerpo (nada cabezón) y gesto natural. Objetos, alimentos, edificios y animales sin caras ni ojos de dibujito. Colores vivos, contornos limpios y bien definidos. Los colores reales de banderas, escarapelas, uniformes y edificios se respetan siempre.`;
+pzPromptImg=function(R,it){ const E=pzEstiloPack(R), q=pzQueSeVe(it); return `Creá UNA ilustración cuadrada para juegos educativos de primaria en Argentina. Tema: ${R.tema||R.titulo||"la efeméride"}.
+PALABRA QUE TIENE QUE REPRESENTAR: ${String(it.p).toUpperCase()} (es solo una guía: no la escribas en el dibujo).
+Significa: ${it.d}
+QUÉ SE VE: ${q.ve}${q.rec?`\nSE RECONOCE POR: ${q.rec}`:""}${q.no?`\nNO TIENE QUE APARECER: ${q.no}`:""}
+COMPOSICIÓN: un solo concepto, con el protagonista entero, centrado y grande, y un margen alrededor. Fondo blanco liso, sin paisaje detrás ni objetos de adorno.
+ESTILO: ${E.estilo}. ${E.extra}. Paleta: ${E.paleta}. ${PZ_REG_IMG}
+${q.tx?`El único texto permitido es «${q.tx}».`:"Sin texto, letras, números ni carteles."} Sin marcas de agua.${pzSobrio(R)?" Tema sensible: tono sobrio y respetuoso, sin armas ni violencia.":""}`; };
+pzPromptGrilla=function(R,hoja,k,tot){ const [c,f]=PZ_GRILLAS[PZ.grilla], E=pzEstiloPack(R), n=c*f, con=[], tx=[];
+  const L=hoja.map((o,j)=>{ const q=pzQueSeVe(o.it); if(q.tx) tx.push(`en el recuadro ${j+1} sí va «${q.tx}»`); return `${j+1}. ${String(o.it.p).toUpperCase()}\n   Se ve: ${q.ve}${q.rec?`\n   Se reconoce por: ${q.rec}`:""}${q.no?`\n   No tiene que aparecer: ${q.no}`:""}`; });
+  return `Creá UNA sola imagen ${c===f?"cuadrada":"horizontal"} dividida en una cuadrícula de ${c} columnas por ${f} filas: ${n} recuadros del mismo tamaño, separados por un margen blanco ancho. En cada recuadro va una ilustración distinta.
+Es el pack ${k+1} de ${tot} de un Pasapalabra escolar sobre ${R.tema||R.titulo||"la efeméride"}. Después cada dibujo se recorta y se usa solo en juegos de memoria, adivinanzas y clasificación: un chico tiene que reconocer la palabra con solo mirar el dibujo.
+ORDEN: de izquierda a derecha y de arriba hacia abajo. La palabra en mayúsculas es solo una guía: no la escribas.
+
+${L.join("\n")}${hoja.length<n?`\n${hoja.length+1}${hoja.length+1<n?` a ${n}`:""}. Recuadro${hoja.length+1<n?"s":""} en blanco.`:""}
+
+COMPOSICIÓN DE CADA RECUADRO: un solo concepto, con el protagonista entero, centrado y grande, y margen blanco alrededor. Fondo blanco liso, sin bordes ni marcos, sin paisaje detrás ni objetos de adorno. Nada pasa de un recuadro a otro.
+ESTILO IGUAL PARA TODOS, como si los hubiera hecho la misma persona: ${E.estilo}. ${E.extra}. Paleta: ${E.paleta}. ${PZ_REG_IMG}
+Sin texto, letras, números ni carteles${tx.length?` (${tx.join("; ")})`:""}. Sin marcas de agua.${pzSobrio(R)?"\nTEMA SENSIBLE: tono sobrio y respetuoso, sin armas ni violencia.":""}`; };
+function pzPromptCanva(R,it){ const q=pzQueSeVe(it); return `One single clear illustration that represents exactly the word "${it.p}" for primary-school games about ${R.tema||R.titulo} (Argentina). What must be seen (in Spanish): ${q.ve}${q.rec?` Recognizable by: ${q.rec}.`:""}${q.no?` Must NOT appear: ${q.no}.`:""} One main subject, complete, centered and large, sticker style with a clean dark outline, isolated on a plain pure white background, no scenery. Realistic proportions: people have normal-sized heads, no chibi, objects and animals without cartoon faces. Vivid, saturated, very well defined colors. ${q.tx?`Only text allowed: ${q.tx}.`:"No text, no letters, no numbers."} No watermark.`; }
+pzPackTexto=function(){ const R=PZ.R, ri=PZ.sel, L=R.roscos[ri].map((it,i)=>({it,i})).filter(o=>pzN(o.it.p)); return `PACK DE IMÁGENES · PASAPALABRA ${String(R.titulo||R.tema||"").toUpperCase()}\nCofre Didáctico\n\nCómo usarlo: pedí cada imagen por separado (copiá un bloque por vez). Guardala con el nombre que figura en el bloque y, al final, soltá todas juntas en el panel: cada una va sola a su letra.\n\n`+
+  L.map(({it,i})=>`———————————————\n${it.l} · ${it.tipo==="contiene"?"CONTIENE":"EMPIEZA CON"} · ${String(it.p).toUpperCase()}\nArchivo: ${pzArchivoN(R,ri,i)}\n\n${pzPromptImg(R,it)}\n`).join("\n"); };
+pzPackGrillas=function(){ const R=PZ.R, H=pzHojas(); return `PACK DE IMÁGENES EN GRILLAS · PASAPALABRA ${String(R.titulo||R.tema||"").toUpperCase()}\nCofre Didáctico\n\nSon ${H.length} pedidos de hasta ${PZ.grilla} imágenes. Pegá cada pedido en ChatGPT, descargá la imagen y subila en el panel en su grilla: el panel la recorta y pone cada dibujo en su letra.\n\n`+
+  H.map((h,k)=>`═══════════════ GRILLA ${k+1} DE ${H.length} · letras ${h.map(o=>o.it.l).join(" ")} ═══════════════\n${pzPromptGrilla(R,h,k,H.length)}\n\nNombres de los archivos, en el mismo orden:\n${h.map((o,j)=>`${j+1}. ${pzArchivoN(R,PZ.sel,o.i)}`).join("\n")}\n`).join("\n"); };
+
+// ---------- descripciones: las que faltan o quedaron viejas ----------
+const pzPend=(R,ri)=>R.roscos[ri].map((it,i)=>i).filter(i=>pzFaltaFicha(R.roscos[ri][i]));
+pzDescribir=async function(soloFaltan,idx){ const R=PZ.R, ri=PZ.sel, r=R.roscos[ri]; let L=idx||pzPend(R,ri); if(!r.some(x=>pzN(x.p))) return pzMsg("Primero completá las palabras del rosco.","pzMsgI"); const sf=await getSample(); if(!sf) return pzMsg("Describir con Claude funciona en el panel dentro de Claude.","pzMsgI");
+  if(!L.length){ if(soloFaltan) return pzMsg("Todas las palabras ya tienen su descripción.","pzMsgI"); if(!await pcConfirm("Todas las palabras ya tienen su descripción. ¿Escribo de nuevo todas? Se reemplaza lo que hayas cambiado a mano.")) return; L=r.map((it,i)=>i).filter(i=>pzN(r[i].p)); }
+  if(PZ.busy.fichas) return; PZ.busy.fichas=true; pzPackInfo(); pzGrillasPintar(); pzMsg(`✨ Claude está describiendo ${L.length} ${L.length>1?"imágenes":"imagen"}…`,"pzMsgI");
+  try{ const n=await pzFichasHacer(R,ri,L,sf,(a,b)=>pzMsg(`✨ Describiendo las imágenes: ${a} de ${b} partes.`,"pzMsgI")); await pzGuardarDe(R); const f=pzPend(R,ri).length; pzMsg(`✅ ${n} ${n>1?"descripciones listas":"descripción lista"}.${f?` Faltan ${f}: tocá otra vez.`:" Ya podés copiar los pedidos para ChatGPT."}`,"pzMsgI"); }
+  catch(e){ pzMsg("⚠️ "+esc(sampleErr(e)||e.message),"pzMsgI"); } finally{ PZ.busy.fichas=false; if(PZ.R===R){ pzRuedaPintar(); pzPackInfo(); pzGrillasPintar(); } } };
+pzPackInfo=function(){ const el=$("#pzPackN"), R=PZ.R; if(!el||!R) return; const r=R.roscos[PZ.sel]||[], T=r.filter(x=>pzN(x.p)), f=pzPend(R,PZ.sel).length, b=$("#pzDescr"), z=$("#pzImgZip"), av=T.filter(x=>!pzFaltaFicha(x)&&pzFichaAvisos(x).length).length, nI=r.filter((x,i)=>pzImgDe(PZ.sel,i)&&pzN(x.p)).length;
+  el.innerHTML=T.length?(f?`<span class="pzv-c mal">${T.length-f} de ${T.length} con descripción precisa</span>`:`<span class="pzv-c ok">✓ ${T.length} descripciones listas</span>`)+(av?`<span class="pzv-c av">${av} para mirar</span>`:""):"";
+  if(b){ b.disabled=!!PZ.busy.fichas||!MODE.cloud||!T.length; b.textContent=PZ.busy.fichas?"⏳ Describiendo…":f?`✨ Describir ${f===T.length?"las imágenes":f===1?"la que falta":`las ${f} que faltan`}`:"✨ Describir todas de nuevo"; b.classList.toggle("primary",!!f); } if(z){ z.disabled=!nI; z.textContent=nI?`⬇ Descargar las ${nI} imágenes con su nombre (.zip)`:"⬇ Descargar las imágenes (.zip)"; } };
+{ const _g=pzGrillasPintar; pzGrillasPintar=function(){ _g.apply(this,arguments); const b=$("#pzGrillas"), R=PZ.R; if(!b||!R) return; pzHojas().forEach((h,k)=>{ const c=b.children[k]; if(!c||!c.classList.contains("pzgr")) return; const F=h.filter(o=>pzFaltaFicha(o.it)), a=c.querySelector(".pzgr-a"), otra=h.filter(o=>pzImgOtra(o.it,PZ.sel,o.i)); if(!a) return;
+    if(F.length) a.insertAdjacentHTML("beforebegin",`<div class="pzv-f"><span>Sin descripción precisa: <b>${F.map(o=>esc(o.it.l)).join(" ")}</b></span>${MODE.cloud?`<button type="button" class="btn small" data-pzfic="${F.map(o=>o.i).join(",")}"${PZ.busy.fichas?" disabled":""}>✨ Describir</button>`:""}</div>`);
+    if(otra.length) a.insertAdjacentHTML("beforebegin",`<div class="pzv-f mal"><span>Imagen de otra palabra: <b>${otra.map(o=>esc(o.it.l)).join(" ")}</b></span></div>`); }); }; }
+
+// imágenes con su nombre y una planilla con la correspondencia completa
+async function pzImgZip(){ const R=PZ.R, b=$("#pzImgZip"); if(!window.JSZip) return pzMsg("No se pudo cargar el compresor de archivos. Probá recargar el panel.","pzMsgI"); if(b){ b.disabled=true; b.textContent="⏳ Preparando…"; }
+  try{ const z=new JSZip(), q=s=>`"${String(s==null?"":s).replace(/"/g,'""').replace(/\s+/g," ").trim()}"`, F=[["Letra","Modalidad","Respuesta","Pista","Archivo de imagen","Qué muestra la imagen","Se reconoce por","No tiene que aparecer"].map(q).join(";")]; let n=0;
+    for(let ri=0;ri<R.roscos.length;ri++) for(let i=0;i<R.roscos[ri].length;i++){ const it=R.roscos[ri][i]; if(!pzN(it.p)) continue; const im=pzImgOtra(it,ri,i)?"":pzImgDe(ri,i), nm=pzArchivoN(R,ri,i); if(im){ const I=await pzCargaImg(im); if(I){ const c=document.createElement("canvas"); c.width=I.naturalWidth||I.width; c.height=I.naturalHeight||I.height; c.getContext("2d").drawImage(I,0,0); z.file(nm,await new Promise(ok=>c.toBlob(ok,"image/png"))); n++; } }
+      F.push([it.l,it.tipo==="contiene"?"Contiene":"Empieza con",String(it.p).toUpperCase(),it.d,im?nm:"Falta la imagen",it.dimg||"",it.dr||"",it.dno||""].map(q).join(";")); }
+    z.file("Correspondencia.csv","\ufeff"+F.join("\r\n")); await saveFile(`Imágenes - ${(R.titulo||R.tema||"Rosco").replace(/[^\p{L}\p{N} ._-]+/gu," ").replace(/\s+/g," ").trim()}.zip`,await z.generateAsync({type:"blob"}),"application/zip"); pzMsg(`✅ ${n} ${n===1?"imagen lista":"imágenes listas"}, con una planilla que une cada archivo con su letra y su respuesta.`,"pzMsgI"); }
+  catch(e){ pzMsg("⚠️ "+esc(e.message),"pzMsgI"); } finally{ pzPackInfo(); } }
+// al soltar archivos: primero por número y palabra, después por palabra y al final por letra
+pzImgSoltar=async function(files){ const R=PZ.R, ri=PZ.sel, L=[...files].filter(f=>/^image\//.test(f.type)); if(!L.length) return; const r=R.roscos[ri], asig=[], usado=new Set(), P=r.map(it=>pzN(it.p));
+  const nomb=L.map(f=>pzN(f.name.normalize("NFC").replace(/\.[a-z0-9]+$/i,""))), pon=(k,i)=>{ if(i>=0&&!usado.has(i)&&!asig.some(a=>a[1]===L[k])){ usado.add(i); asig.push([i,L[k]]); return true; } return false; };
+  L.forEach((f,k)=>{ const cv=Object.entries(PZ.canva||{}).find(([q,c])=>c&&((c.job&&f.name.includes(c.job))||(c.mid&&f.name.includes(c.mid)))); if(cv){ const [a,b]=cv[0].split(":").map(Number); if(a===ri) pon(k,b); } });
+  nomb.forEach((n,k)=>pon(k,P.findIndex(p=>p&&(n===p||(" "+n+" ").includes(" "+p+" "))))); nomb.forEach((n,k)=>pon(k,P.findIndex((p,i)=>p&&p.length>3&&!usado.has(i)&&n.includes(p))));
+  nomb.forEach((n,k)=>{ const m=n.match(/^(?:[ab] )?(?:\d{1,2} )?([a-zñ])(?: |$)/); if(m) pon(k,r.findIndex(it=>pzN(it.l)===m[1])); });
+  for(const [i,f] of asig) await pzImgPoner(ri,i,f);
+  pzTabla(); pzVista(); pzMsg(asig.length?`✅ Ubiqué ${asig.length} de ${L.length} imágenes por su nombre.${asig.length<L.length?" Las otras subilas en su fila (el nombre del archivo tiene que ser la palabra, por ejemplo «agua.png», o la letra, «A.png»).":""}`:"No reconocí las imágenes por el nombre. Nombralas con la palabra (agua.png) o la letra (A.png), o subilas en cada fila.","pzMsgI"); };
+
+// ---------- editor de cada letra ----------
+{ const _h=pzEdHtml; pzEdHtml=function(it,r){ let h=_h.apply(this,arguments), n=""; if(!pzN(it.p)&&it.sin) n=`<div class="pzv-n"><b>Esta letra quedó libre.</b> ${esc(it.sin)} El rosco funciona igual. Si querés, escribí una palabra o pedile opciones a Claude.</div>`; else if(it.duda) n=`<div class="pzv-n av"><b>Conviene verificar:</b> ${esc(it.duda)} <button type="button" class="btn small" data-pzdudaok>✓ Ya lo verifiqué</button></div>`; if(!pzN(it.p)&&it.sin) h=h.replace(/<div class="pze-st mal">[^<]*<\/div>/,'<div class="pze-st">Letra libre</div>').replace(/<div class="pze-ok mal" id="pzRegla">⚠️ /,'<div class="pze-ok" id="pzRegla">'); if(n) h=h.replace('<div class="pze-rg"',n+'<div class="pze-rg"'); return h; }; }
+{ const _r=pzRuedaPintar; pzRuedaPintar=function(){ _r.apply(this,arguments); const box=$("#pzRueda"), R=PZ.R; if(!box||!R) return; const it=(R.roscos[PZ.sel]||[])[PZ.ed], ta=box.querySelector('textarea[data-pze="dimg"]'); if(!it||!ta) return; ta.maxLength=700; ta.rows=5; ta.placeholder="Qué tiene que mostrar la imagen: el protagonista, sus rasgos, la ropa, el objeto y la acción.";
+    const av=pzN(it.p)?pzFichaAvisos(it):[], bz=PZ.busy["fv"+PZ.sel+":"+PZ.ed]||PZ.busy.fichas, lb=ta.closest("label"), w=document.createElement("div"); w.className="pzv-e"; w.innerHTML=`<label class="pzr-l">Se reconoce por<input data-pze="dr" maxlength="160" value="${esc(it.dr||"")}" placeholder="El detalle que no puede faltar"></label><label class="pzr-l">No tiene que aparecer<input data-pze="dno" maxlength="260" value="${esc(it.dno||"")}" placeholder="Lo que lo confundiría con otra palabra"></label><p class="pzv-a${av.length?"":" ok"}" id="pzvA">${!pzN(it.p)?"":av.length?"⚠️ "+esc(pzMayIni(av.join(" · "))):"✓ Descripción precisa para esta palabra"}</p>`; lb.after(w);
+    const ac=box.querySelector("[data-pzcopy]"); if(ac&&pzN(it.p)) ac.insertAdjacentHTML("beforebegin",`<button type="button" class="btn small" data-pzfic="${PZ.ed}"${bz||!MODE.cloud?" disabled":""}>${bz?"⏳ Describiendo…":"✨ Describir"}</button>`);
+    if(pzImgOtra(it,PZ.sel,PZ.ed)){ const im=box.querySelector(".pzr-img"); if(im) im.insertAdjacentHTML("beforebegin",`<div class="pzv-n mal"><b>La imagen es de otra palabra</b> («${esc(it.ip)}»). <button type="button" class="btn small" data-pzimgx="${PZ.ed}">Quitarla</button> <button type="button" class="btn small ghost" data-pzipok>Sirve igual</button></div>`); } }; }
+{ const _t=pzTabla; pzTabla=function(){ const r=_t.apply(this,arguments), R=PZ.R, x=R&&R.roscos[PZ.sel], e=$("#pzEstado"); if(e&&x){ const s=x.filter(y=>y.sin&&!pzN(y.p)); if(s.length) e.textContent=`· ${x.filter(y=>pzN(y.p)&&!pzProblemas(y,x).length).length} de ${x.length-s.length} letras listas · ${s.length} libre${s.length>1?"s":""}`; } if(x) document.querySelectorAll("#pzMapa .pz-mc").forEach((b,i)=>{ if(x[i]&&x[i].sin&&!pzN(x[i].p)){ b.classList.add("lib"); b.title=`${x[i].l}: quedó libre. ${x[i].sin}`; } }); return r; }; }
+
+// ---------- interfaz ----------
+{ const _i=pzInit; pzInit=async function(){ const r=await _i.apply(this,arguments); try{ pzCalUi(); }catch(e){ console.warn("calidad",e); } return r; }; }
+function pzCalUi(){ const v=$("#view-pasapalabra"); if(!v||v.dataset.cal) return; v.dataset.cal="1"; pzCalCss();
+  const acts=$("#pzPackUna")&&$("#pzPackUna").parentNode; if(acts&&!$("#pzImgZip")) acts.insertAdjacentHTML("beforeend",`<button type="button" class="btn small" id="pzImgZip" disabled>⬇ Descargar las imágenes (.zip)</button>`);
+  const pc=document.querySelector(".pz-pack > p.muted"); if(pc) pc.textContent="Cada palabra tiene su descripción: qué se ve, por qué se la reconoce y qué no tiene que aparecer. Con eso se arma el pedido para ChatGPT o Canva, con tu estilo.";
+  v.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return; const R=PZ.R; if(b.dataset.pzfic!=null){ e.stopImmediatePropagation(); const L=b.dataset.pzfic.split(",").map(Number); return pzDescribir(false,L); } if(b.dataset.pzprop!=null){ b.disabled=true; return pzPropUsar(b.dataset.pzprop); }
+    if(b.hasAttribute("data-pzdudaok")){ delete R.roscos[PZ.sel][PZ.ed].duda; pzTabla(); pzRevPintar(); pzGuardarPronto(); return; } if(b.hasAttribute("data-pzipok")){ const it=R.roscos[PZ.sel][PZ.ed]; it.ip=pzN(it.p); pzTabla(); pzRevPintar(); pzGuardarPronto(); return; } if(b.id==="pzImgZip") return pzImgZip(); },true);
+  v.addEventListener("input",e=>{ const t=e.target, R=PZ.R; if(!R||!t.dataset) return; const i=t.dataset.pze!=null?PZ.ed:t.dataset.pzp!=null?+t.dataset.pzp:t.dataset.pzd!=null?+t.dataset.pzd:null; if(i==null) return; const it=(R.roscos[PZ.sel]||[])[i]; if(!it) return; const k=t.dataset.pze||(t.dataset.pzp!=null?"p":"d");
+    if(/^(dimg|dr|dno)$/.test(k)){ it[k]=t.value; if(k==="dimg") it.dp=pzN(it.p); } if(k==="p"||k==="d"){ delete it.duda; if(k==="p"&&pzN(t.value)) delete it.sin; }
+    if(/^(dimg|dr|dno|p)$/.test(k)){ const a=$("#pzvA"), P=pzN(k==="p"?t.value:it.p)?pzFichaAvisos(k==="p"?{...it,p:t.value}:it):[]; if(a&&t.dataset.pze){ a.className="pzv-a"+(P.length?"":" ok"); a.textContent=P.length?"⚠️ "+pzMayIni(P.join(" · ")):"✓ Descripción precisa para esta palabra"; } if(t.dataset.pze==="dr"||t.dataset.pze==="dno"){ e.stopImmediatePropagation(); pzGuardarPronto(); } } },true); }
+function pzCalCss(){ if($("#pzCalCss")) return; const s=document.createElement("style"); s.id="pzCalCss"; s.textContent=`
+.pzv-c{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;margin-right:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink)}.pzv-c.ok{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}.pzv-c.mal,.pzv-c.av{border-color:color-mix(in srgb,var(--orange) 60%,var(--line))}
+.pzv-n{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.45;color:var(--ink);background:var(--surface)}.pzv-n.av,.pzv-n.mal{border-left-color:var(--orange)}.pzv-n .btn{margin:6px 6px 0 0}
+.pzv-e{display:grid;gap:8px}.pzv-e input{width:100%}.pzv-a{margin:0;font-size:12.5px;font-weight:700;color:var(--orange)}.pzv-a.ok{color:var(--muted)}
+.pzv-f{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:12.5px;color:var(--ink);border-left:3px solid var(--orange);padding:2px 0 2px 8px}
+.pzgr{align-content:start}.pz-mc.lib{background:transparent!important;border:1.5px dashed var(--line)!important;color:var(--muted)!important}
+.pzq-ph{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+.pzq-pr,.pzq-ca ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pzq-pr li,.pzq-ca li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}.pzq-pr li{grid-template-columns:auto minmax(0,1fr) auto}
+.pzq-pr li>b,.pzq-ca li>b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:var(--on-navy);font:700 15px var(--f-brand)}.pzq-pr s,.pzq-ca s{display:block;color:var(--muted);font-size:12.5px}.pzq-pr p{margin:4px 0;font-size:14px;line-height:1.4}.pzq-ca em{display:block;font-style:normal;font-size:14px;margin:3px 0}.pzq-pr li>div>small{display:block}.pzq-pr small,.pzq-ca small{color:var(--muted);font-size:12.5px}
+.pzq-ca summary{cursor:pointer;font-weight:800;margin-bottom:8px}
+.pzc-pasos{list-style:none;margin:0;padding:0;display:none;gap:6px;font-size:13.5px;font-weight:700;color:var(--muted)}.pzc-cta.gen .pzc-pasos{display:grid}.pzc-pasos li::before{content:"○";display:inline-block;width:22px}.pzc-pasos li.ya{color:var(--ink)}.pzc-pasos li.ya::before{content:"●";color:var(--blue)}.pzc-pasos li.ok::before{content:"✓";color:var(--ok)}
+@media(max-width:560px){.pzq-pr li{grid-template-columns:auto minmax(0,1fr)}.pzq-pr li .btn{grid-column:2;justify-self:start}}`; document.head.appendChild(s); }
 
 // generado por viaje/hace.sh a partir de viaje/nuevos.js: el panel arma los destinos igual que el viaje
 const NV=(()=>{
@@ -42030,7 +42366,7 @@ rsPublicar=async function(otra){ if(PUB.on) return; let plan=Array.isArray(otra)
         if(x.g){ PUB.fase="glob"; pubFase("glob"); try{ await jtGlobSube(PZ.R); r.g=1; if(!x.pp&&!x.jj.length){ r.ok.push(["juegos del tema",(PZ.R.juegosPub||{}).hub||""]); cierra("ok"); } }catch(e){ cierra("mal"); if(e.gh===401||PUB.parar||e.message==="DETENIDO") throw e; r.mal.push("No se subieron los personajes ni la imagen de la fecha. "+(e.message||"")); } }
         if(x.pp){ PUB.fase="pp"; RSX.subio=0; RSX.fallo=""; PUB.err=""; PUB.sub=[]; PUB.igu=0; pubFase("voz"); await pzPublicar(); r.sub=PUB.sub; r.igu=PUB.igu; r.nota=PUB.nota||""; if(RSX.subio){ r.ok.push(["Pasapalabra",PZ.R.url]); cierra("ok"); } else { cierra("mal"); const m=msg(RSX.fallo||PUB.err||"El Pasapalabra no se pudo publicar."); if(m) r.mal.push(m); } }
         if(x.jj.length&&!PUB.parar){ PUB.fase="jj"; if(!x.pp) await pubVozRefe(PZ.R); RSX.subio=0; RSX.fallo=""; PUB.err=""; PUB.sub=[]; PUB.igu=0; pubFase("arma"); await pjPublicar(x.jj); r.sub=(r.sub||[]).concat(PUB.sub); r.igu=(r.igu||0)+PUB.igu; if(typeof PZVW==="object") delete PZVW[PZ.R.id]; if(RSX.subio){ r.ok.push([x.jj.length===1?"juego":`${x.jj.length} juegos`,(PZ.R.juegosPub||{}).hub]); if(JT.prox){ JT.prox.ok=1; PZ.R.juegosPub.ck=JT.prox.ck; } cierra("ok"); } else { cierra("mal"); const m=msg(RSX.fallo||PUB.err||"Los juegos no se pudieron publicar."); if(m) r.mal.push(m); } }
-        PZ.voz=null; try{ await pzVozCargar(); }catch{} if(r.ok.length&&!r.mal.length&&!PUB.parar){ PZ.R.pubFecha=new Date().toISOString(); delete PZ.R.imgSin; if(x.pp){ delete PZ.R.vozSin; if(typeof PZVW==="object") delete PZVW[PZ.R.id]; } delete RSX.vers[PZ.R.id]; await pzGuardar(true); const y=(await pzBibDatos()).find(z=>z.id===x.R.id); if(y){ PZ.R.pubSig=rsFirma(y); await pzGuardar(true); } } }
+        PZ.voz=null; try{ await pzVozCargar(); }catch{} if(r.ok.length&&!r.mal.length&&!PUB.parar){ PZ.R.pubFecha=new Date().toISOString(); delete PZ.R.imgSin; if(x.pp){ delete PZ.R.vozSin; if(typeof PZVW==="object") delete PZVW[PZ.R.id]; } delete RSX.vers[PZ.R.id]; await pzGuardar(true); const y=(await pzBibDatos()).find(z=>z.id===x.R.id); if(y){ PZ.R.pubSig=rsFirma(y); PZ.R.pubSigV=rsFirma(y,0,1); await pzGuardar(true); } } }
       catch(e){ console.warn(e); cierra("mal"); const m=msg(e.message); if(m) r.mal.push(m); } }
     if(abierto&&abierto.id) try{ await pzAbrir(abierto.id); }catch{} }
   catch(e){ console.warn(e); res.push({nom:"Publicación",ok:[],mal:[e.message||"Se cortó antes de terminar."],nota:""}); }
@@ -42407,7 +42743,7 @@ const camPrevia=camHace(()=>camPrevia0().catch(e=>console.warn("previa",e)),260)
 // ---------- «Vista previa de mi web» habla el mismo idioma ----------
 // mira, de a uno, qué cambió en cada tema publicado
 async function camTodos(){ if(!MODE.supa||RSX.modo==="importar"||PUB.on) return; if(CAM.todos) return CAM.todos; return CAM.todos=(async()=>{ await pubEsp(0); let nue=0; try{ if(MW.tab!=="ros"||!RSX.L) RSX.L=(await pzBibDatos()).filter(R=>Array.isArray(R.roscos)); const L=RSX.L.filter(R=>camPub(R)&&rsLetras(R)[0]>=5); for(const R of L){ if(currentView!=="web"||PUB.on) break; const v=CAM.n[R.id]; if(v&&v.upd===camSg(R)) continue; try{ const x=await rsCon(R,async Q=>{ const E=await jtLee(Q); if(!E||E.err) throw new Error("web"); const C=jtCambios(Q,E), o={upd:camSg(R),n:C.length,C:C.map(c=>({k:c.k,t:c.t,d:c.d,ic:c.ic,art:c.art,cl:c.cl,tapa:c.tapa,tab:c.tab,th:(c.th||[]).slice(0,2)})),nom:Q.titulo||Q.tema}; if(C.some(c=>/^(tapa|color|tit)$/.test(c.k))) o.tp=await camTapa(Q); return o; }); CAM.n[R.id]=x; nue++; camWeb(); }catch(e){ console.warn("cambios",R.titulo,e); } } }finally{ CAM.todos=null; CAM.listo=1; camWeb(); } if(nue&&MW.tab==="pag"&&currentView==="web"&&MW.pag==="interactivos.html"&&!MW.url){ MW.cat=null; mwPrev(); } })(); }
-const camSgM=new WeakMap(), camSg=R=>{ let h=camSgM.get(R); if(!h){ const y=Object.assign({},R); ["upd","pubFecha","pubSig","cfgUpd","reel","reelx","fab","pdfT","tapaMod"].concat(PJ_ARTE).forEach(k=>delete y[k]); camSgM.set(R,h=jtH(y)); } return h; };
+const camSgM=new WeakMap(), camSg=R=>{ let h=camSgM.get(R); if(!h){ const y=Object.assign({},R); ["upd","pubFecha","pubSig","pubSigV","calidad","cfgUpd","reel","reelx","fab","pdfT","tapaMod"].concat(PJ_ARTE).forEach(k=>delete y[k]); camSgM.set(R,h=jtH(y)); } return h; };
 { const _x=rxCambio; rxCambio=function(R){ camSgM.delete(R); const r=_x.apply(this,arguments); setTimeout(()=>camTodos(),1600); return r; }; }
 const camPend=()=>Object.keys(CAM.n).filter(id=>CAM.n[id].n);
 { const _e=rsEstado; rsEstado=function(R){ const e=_e.apply(this,arguments); if(!MODE.supa||RSX.modo==="importar") return e; const x=CAM.n[R.id]; if(!x||x.upd!==camSg(R)||!/^(ok|cambio)$/.test(e[0])||/días gratis: publicalo/.test(e[1])) return e; return x.n?["cambio",`${jtN(x.n,"cambio","cambios")} para subir`]:e[0]==="ok"&&!/^Imágenes/.test(e[1])?e:["ok","En tu web, al día"]; }; }
@@ -42689,7 +43025,7 @@ function prdCss(){ if(document.getElementById("prd-css")) return; modCss(); cons
 @media(max-width:900px){.prd-t{border:0;overflow:visible;display:grid;gap:12px}.prd-c{display:none}.prd-r{border:1px solid var(--line)!important;border-radius:18px;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);padding:14px}.prd-n{grid-column:2/-1}.prd-i{grid-column:auto}.prd-r>.prd-i:nth-of-type(2){grid-column:1/3}.prd-i>span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}.prd-g{grid-column:1/-1}.prd-em{grid-column:1/-1}.prd-em:empty,.prd-g+span{display:none}.prd-em:not(:empty)::before{content:"En Empretienda: ";color:var(--muted)}.prd-sw{grid-column:1/3}.prd-sw span{display:inline}.prd-r>.btn{justify-self:end;min-height:44px;padding:0 18px}.prd-d{grid-template-columns:minmax(0,1fr);padding:12px 0 0}.prd-pie{bottom:calc(80px + env(safe-area-inset-bottom,0px));margin-right:74px;padding:10px 10px 10px 18px;border-radius:24px}.prd-pie.so{margin-right:0}.prd-pie>div{margin-left:0;flex:1 1 100%}.prd-pie>div .btn{flex:1 1 auto;padding:0 12px;font-size:14px}.prd-e .btn,.prd-b .btn,.prd-b select{flex:1 1 150px}.prd-f{flex-wrap:nowrap;overflow-x:auto;margin-inline:-4px;padding:4px}.prd-f button{flex:none}}`; document.head.appendChild(s); }
 
 // ===================== El panel siempre en su última versión: una pestaña vieja no publica con reglas viejas =====================
-const VER={v:"9aafc6c2e76b",nueva:"",t:0}, verOn=()=>MODE.supa&&/^[0-9a-f]{6,}$/.test(VER.v);
+const VER={v:"c03bb24c0506",nueva:"",t:0}, verOn=()=>MODE.supa&&/^[0-9a-f]{6,}$/.test(VER.v);
 async function verVieja(fz){ if(!verOn()) return false; if(!fz&&Date.now()-VER.t<20000) return !!VER.nueva; const c=new AbortController(), t=setTimeout(()=>c.abort(),6000); try{ const r=await fetch(new URL("version.json",location.href.split("#")[0])+"?t="+Date.now(),{cache:"no-store",signal:c.signal}); if(!r.ok) return false; const v=(await r.json()).v; VER.t=Date.now(); VER.nueva=v&&v!==VER.v?v:""; }catch{ return !!VER.nueva; } finally{ clearTimeout(t); } return !!VER.nueva; }
 function verBarra(){ let b=document.getElementById("verB"); if(!VER.nueva||PUB.on){ if(b) b.remove(); return; } if(b) return; if(!document.getElementById("verCss")){ const s=document.createElement("style"); s.id="verCss"; s.textContent=`#verB{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:400;display:flex;align-items:center;gap:14px;max-width:min(560px,calc(100vw - 24px));padding:12px 12px 12px 18px;border-radius:18px;background:#12305E;color:#fff;box-shadow:0 14px 40px rgba(8,20,45,.35);font:600 14.5px/1.35 var(--f-body)}#verB b{display:block;font:700 15.5px/1.25 var(--f-brand)}#verB .btn{background:#FFC93C;color:#2B1C00;border:0;flex:none}@media(max-width:560px){#verB{left:12px;right:12px;transform:none;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}`; document.head.appendChild(s); }
   b=document.createElement("div"); b.id="verB"; b.setAttribute("role","status"); b.innerHTML=`<span><b>Hay una versión nueva del panel</b>Tarda unos segundos y no perdés nada.</span><button type="button" class="btn" data-ver>Actualizar</button>`; document.body.appendChild(b); }
