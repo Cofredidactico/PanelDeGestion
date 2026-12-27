@@ -14221,7 +14221,7 @@ ${paginas}
 PÁGINAS ELEGIDAS PARA EL CARRUSEL, EN ORDEN:
 ${carr}
 
-REGLAS: nombrá solo actividades que estén en el PDF, con nombres atractivos y concretos del tema (como "Laberinto: ¡Ayudá a San Martín a cruzar los Andes!"); usá exactamente esos precios, esa palabra clave y ese enlace; no inventes fechas límite, urgencias falsas ni políticas que no estén indicadas; la PRIMERA LÍNEA de cada posteo engancha y dice qué es (Instagram muestra solo unos 125 caracteres antes de "más…"); cada posteo tiene menos de 2.000 caracteres y entre 4 y 8 hashtags; el mensaje directo tiene menos de 900 caracteres; las respuestas a comentarios son cortas y distintas entre sí; las historias tienen como máximo 3 líneas; el reel dura 15 a 20 segundos; los textos alternativos describen lo que se ve para una persona que no puede ver la imagen (máximo 200 caracteres cada uno).
+REGLAS: nombrá solo actividades que estén en el PDF, con nombres atractivos y concretos del tema (como "Laberinto: ¡Ayudá a San Martín a cruzar los Andes!"); usá exactamente esos precios, esa palabra clave y ese enlace; no inventes fechas límite, urgencias falsas ni políticas que no estén indicadas; la PRIMERA LÍNEA de cada posteo engancha y dice qué es (Instagram muestra solo unos 125 caracteres antes de "más…"); cada posteo tiene menos de 2.000 caracteres y entre 3 y 5 hashtags (Instagram no acepta más de 5); el mensaje directo tiene menos de 900 caracteres; las respuestas a comentarios son cortas y distintas entre sí; las historias tienen como máximo 3 líneas; el reel dura 15 a 20 segundos; los textos alternativos describen lo que se ve para una persona que no puede ver la imagen (máximo 200 caracteres cada uno).
 
 Respondé SOLO con JSON con esta forma:
 {"posts":{"emotiva":"posteo que apela al valor de la fecha y a los chicos","directa":"posteo breve y al grano","educativa":"posteo que destaca propósitos y contenidos para la planificación"},"incluye":["8 a 12 actividades cortas con su emoji, de 40 caracteres como máximo, para una placa"],"respuestas":["3 respuestas distintas al comentario"],"dm":"mensaje directo para InstantDM","faq":[{"pregunta":"pregunta frecuente","palabras":["2 o 3 palabras clave en mayúscula que la disparan"],"respuesta":"respuesta para mandar por mensaje directo"}],"historias":["4 textos de historia: anuncio, qué incluye, mirá por dentro, cómo pedirlo"],"reel":{"gancho":"primera frase en pantalla","guion":"escenas numeradas con segundos","caption":"texto corto del reel con la palabra clave"},"tienda":{"titulo":"título para Empretienda","descripcion":"descripción para la tienda"},"whatsapp":"mensaje corto para estado o difusión de WhatsApp","alts":["un texto alternativo por cada página del carrusel, en el mismo orden"]}
@@ -14271,7 +14271,7 @@ function lzRevisar(){ const box=$("#lzRev"); if(!box) return; const d=lzDatos(),
   add(l1.length<=125?"ok":"warn","Primera línea",l1.length<=125?`Se ve completa antes de "más…": «${l1.trim()}»`:`Es larga (${l1.length} caracteres) y se corta antes de "más…". Lo que se ve: «${vis}…»`);
   add(cnt<=2200?"ok":"err","Largo del posteo",`${cnt} de 2.200 caracteres permitidos por Instagram.`);
   const tags=post.match(/#[\wÁÉÍÓÚÑáéíóúñü]+/g)||[], rep=tags.filter((t,i)=>tags.findIndex(u=>fold(u)===fold(t))!==i);
-  add(tags.length>30?"err":tags.length>=3&&tags.length<=10&&!rep.length?"ok":"warn","Hashtags",`${tags.length} hashtags${rep.length?` (repetidos: ${rep.join(" ")})`:""}. Lo ideal son entre 3 y 10.`);
+  add(tags.length>5?"err":tags.length>=3&&!rep.length?"ok":"warn","Hashtags",`${tags.length} hashtags${rep.length?` (repetidos: ${rep.join(" ")})`:""}. Instagram acepta hasta 5 por publicación.`);
   const tiene=s=>fold(s).includes(fold(kw));
   add(tiene(post)?"ok":"err","Palabra clave en el posteo",tiene(post)?`Aparece "${kw}".`:`No aparece "${kw}": las docentes no van a saber qué comentar.`);
   const fal=[["el texto del reel",lzVal("lzoRcap")],["la historia 4",lzVal("lzoH3")]].filter(([,v])=>v&&!tiene(v)).map(a=>a[0]); add(fal.length?"warn":"ok","Palabra clave en reel e historias",fal.length?`Falta en ${fal.join(" y ")}.`:"Coincide en todos lados.");
@@ -17793,7 +17793,7 @@ function rcMusica(ac,dest,dur,estilo){ if(estilo==="no") return; const t0=ac.cur
       const len=ac.sampleRate*.05, bf=ac.createBuffer(1,len,ac.sampleRate), d=bf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len); const ns=ac.createBufferSource(), hp=ac.createBiquadFilter(), hg=ac.createGain(); ns.buffer=bf; hp.type="highpass"; hp.frequency.value=7000; hg.gain.value=.12; ns.connect(hp); hp.connect(hg); hg.connect(M); ns.start(kt+b/2); }
     t+=b*4; } }
 function rcCaption(D){ const m=D.meta, J=new Set(mpJuegosDe(D).flatMap(s=>s.J.map(j=>j.id))).size, caps=(D.capitulos||[]).length, url=D.pub&&D.pub.url;
-  return `${m.titulo||m.nombreCompleto} ${m.icono||"✨"}\n\n${RC.hook}\nTe presento la plataforma interactiva de ${m.nombreCompleto||m.nombreCorto} 👇\n\n🎮 ${J} juegos para 1.º a 6.º grado\n📖 Modo Historia con ${caps} misiones\n📒 Álbum de figuritas, medallas y diploma\n♿ Lectura en voz alta y apoyo visual para el aula inclusiva\n📲 Celular, compu, pizarra digital… ¡y sin internet!\n${RC.oferta?`\n🏷️ ${RC.oferta}\n`:""}\n👉 Probá la demo gratis: ${url?url+"conocela/":"link en la bio"}\n\n#efemérides #recursosdocentes #docentesargentinos #maestrasargentinas #primaria #aprenderjugando #${pkNorm(m.nombreCorto||m.nombreCompleto).replace(/\s+/g,"")} #cofredidactico`; }
+  return `${m.titulo||m.nombreCompleto} ${m.icono||"✨"}\n\n${RC.hook}\nTe presento la plataforma interactiva de ${m.nombreCompleto||m.nombreCorto} 👇\n\n🎮 ${J} juegos para 1.º a 6.º grado\n📖 Modo Historia con ${caps} misiones\n📒 Álbum de figuritas, medallas y diploma\n♿ Lectura en voz alta y apoyo visual para el aula inclusiva\n📲 Celular, compu, pizarra digital… ¡y sin internet!\n${RC.oferta?`\n🏷️ ${RC.oferta}\n`:""}\n👉 Probá la demo gratis: ${url?url+"conocela/":"link en la bio"}\n\n#efemérides #docentesargentinos #primaria #${pkNorm(m.nombreCorto||m.nombreCompleto).replace(/\s+/g,"")} #cofredidactico`; }
 async function mpReel(){ const D=MP.D, m=$("#mpMsg"); if(!D) return; rcCargar(D);
   let o=document.getElementById("mpReelDlg"); if(o) o.remove(); o=document.createElement("div"); o.id="mpReelDlg"; o.className="cq-ver";
   o.innerHTML=`<div class="rs-in"><div class="cq-vh"><b>🎬 Estudio de reels</b><span class="muted" id="rlEst">Elegí el estilo y grabá</span><button type="button" class="cq-vx" id="rlX" aria-label="Cerrar">✕</button></div>
@@ -17827,7 +17827,7 @@ async function mpReel(){ const D=MP.D, m=$("#mpMsg"); if(!D) return; rcCargar(D)
     if(b.id==="rsRec") return grabar();
     if(b.id==="rsShots"){ await rcCapturarShots(D,b); RC.esc.pantallas=1; const cb=o.querySelector('[data-esc="pantallas"]'); if(cb){ cb.checked=true; cb.parentElement.classList.add("on"); } return rehacer(); }
     if(b.id==="rsCopy"){ try{ await navigator.clipboard.writeText($("#rsCap").value); toast("Texto copiado ✓","ok"); }catch{} return; }
-    if(b.id==="rsCapIA"){ const sf=await getSample(); if(!sf){ toast("Funciona en el panel dentro de Claude","err"); return; } b.disabled=true; b.textContent="✨ Escribiendo…"; try{ const r=await sf(`Sos community manager de Cofre Didáctico (materiales didácticos argentinos para docentes de primaria). Mejorá este texto para un reel de Instagram: gancho fuerte en la primera línea, tono cálido y cercano con voseo, emojis con medida, beneficios concretos para la docente, llamado a la acción claro y 8 a 12 hashtags relevantes al final. No inventes datos ni precios. Devolvé SOLO el texto final.\n\n${$("#rsCap").value}`,{modelTier:"default",cache:false}); if(r&&r.text) $("#rsCap").value=r.text.trim(); }catch(er){ toast(pkErrTxt(er),"err"); } finally{ b.disabled=false; b.textContent="✨ Mejorarlo con Claude"; } return; }
+    if(b.id==="rsCapIA"){ const sf=await getSample(); if(!sf){ toast("Funciona en el panel dentro de Claude","err"); return; } b.disabled=true; b.textContent="✨ Escribiendo…"; try{ const r=await sf(`Sos community manager de Cofre Didáctico (materiales didácticos argentinos para docentes de primaria). Mejorá este texto para un reel de Instagram: gancho fuerte en la primera línea, tono cálido y cercano con voseo, emojis con medida, beneficios concretos para la docente, llamado a la acción claro y hasta 5 hashtags relevantes al final (Instagram no acepta más). No inventes datos ni precios. Devolvé SOLO el texto final.\n\n${$("#rsCap").value}`,{modelTier:"default",cache:false}); if(r&&r.text) $("#rsCap").value=r.text.trim(); }catch(er){ toast(pkErrTxt(er),"err"); } finally{ b.disabled=false; b.textContent="✨ Mejorarlo con Claude"; } return; }
     if(b.id==="rsPortadaPng"){ const [W,H]=RF[RC.fmt]; const cc=document.createElement("canvas"); cc.width=W; cc.height=H; const L=rcEscenas(), sp=L.find(x=>x.k==="portada")||L[0]; rcFrame(cc.getContext("2d"),sp.t0+sp.d*.95,D,R,W,H); cc.toBlob(bl=>saveFile(`portada-reel-${mpSlug(D.meta.nombreCompleto)}.png`,bl,"image/png"),"image/png"); return; } });
   o.addEventListener("change",e=>{ const t=e.target; if(t.dataset.esc){ RC.esc[t.dataset.esc]=t.checked?1:0; t.parentElement.classList.toggle("on",t.checked); if(!rcEscenas().length){ RC.esc.portada=1; } return rehacer(); }
     if(t.id==="rsBarra"){ RC.barra=t.checked?1:0; return rehacer(); } if(t.id==="rsCam"){ RC.camara=t.checked?1:0; return rehacer(); } if(t.id==="rsSfx"){ RC.sfx=t.checked?1:0; rcGuardar(); return; } if(t.id==="rsDm"){ RC.dm=t.checked?1:0; return rehacer(); } if(t.id==="rsMarca"){ RC.marca=t.checked?1:0; return rehacer(); } });
@@ -17996,7 +17996,7 @@ function lzPlantillas(D){ const d=mpLzDatos(D), L=d.links, pr=d.precio?`$${d.pre
     faq:`¿Cómo la recibo?\nDespués de la compra la abrís ${d.acceso}.\n\n¿Necesito instalar algo?\nNo. Se abre en el navegador. Si querés, la instalás como una app y funciona sin internet.\n\n¿Sirve para proyectar en el aula?\nSí: tiene ruleta por equipos, temporizador y marcador para la pizarra digital.\n\n¿Sirve para chicos con distintas necesidades?\nSí: lectura en voz alta, texto grande, alto contraste, modo calmo y la sección "Aula para todos".`,
     entrega:`¡Hola! 😊 Muchas gracias por tu compra en Cofre Didáctico.\n\nTu plataforma interactiva "${d.titulo||d.tema}" ya está lista 🎉\n\n👉 Cómo abrirla: ${d.acceso==="con el link"?L.completa:d.acceso}\n${D.acceso&&D.acceso.modo==="biblioteca"?`Entrá a ${L.biblio} con el mismo correo de la compra y tocá la plataforma.\n`:""}\n💡 Tips para el aula:\n• Proyectala y jugá la Ruleta por equipos.\n• Usá el botón 🧑‍🏫 Docente para el temporizador y el marcador.\n• Cada chico completa su álbum de figuritas jugando.\n\nCualquier duda escribime. ¡Que la disfruten! 💛`,
     entrega_wa:`¡Hola! 😊 Gracias por tu compra 💛 Tu plataforma "${d.titulo||d.tema}" ya está lista: ${d.acceso==="con el link"?L.completa:"abrila "+d.acceso}${D.acceso&&D.acceso.modo==="biblioteca"?` 👉 ${L.biblio}`:""}. ¡Cualquier duda me escribís!`,
-    ig_post:`${d.titulo||d.tema} ${D.meta.icono||"✨"}\n\n¿Buscás algo distinto para ${d.fecha?"el "+d.fecha:d.tema}? Te presento la plataforma interactiva 👇\n\n${incluye}\n${pr?`\n💲 ${pr}${d.oferta?" · "+d.oferta:""}\n`:""}\n▶ Probá la demo gratis: link en la bio\n💬 Escribime "${d.palabra}" y te paso el link\n\n#efemérides #recursosdocentes #docentesargentinos #maestrasargentinas #primaria #aprenderjugando #cofredidactico`,
+    ig_post:`${d.titulo||d.tema} ${D.meta.icono||"✨"}\n\n¿Buscás algo distinto para ${d.fecha?"el "+d.fecha:d.tema}? Te presento la plataforma interactiva 👇\n\n${incluye}\n${pr?`\n💲 ${pr}${d.oferta?" · "+d.oferta:""}\n`:""}\n▶ Probá la demo gratis: link en la bio\n💬 Escribime "${d.palabra}" y te paso el link\n\n#efemérides #recursosdocentes #docentesargentinos #primaria #cofredidactico`,
     ig_reel:`${d.nJ} juegos, Modo Historia y álbum de figuritas para ${d.fecha?"el "+d.fecha:d.tema} ${D.meta.icono||"✨"}\n\nUna plataforma para proyectar en el aula o jugar en casa 📲\n\n💬 Comentá "${d.palabra}" y te mando la demo gratis\n\n#recursosdocentes #efemérides #docentesargentinos #aprenderjugando #cofredidactico`,
     ig_historias:`1️⃣ ¿Ya tenés algo para ${d.fecha?"el "+d.fecha:d.tema}? 👀\n2️⃣ ${d.nJ} juegos + Modo Historia + álbum de figuritas 🎮📒 (sumá un video del reel)\n3️⃣ Probá la demo gratis 👉 sticker de enlace: ${L.venta||L.demo||"(link)"}`,
     dm_auto:`Palabra clave: ${d.palabra}\n\nRespuesta:\n¡Hola! 😊 Acá tenés la demo gratis de la plataforma "${d.titulo||d.tema}": ${L.demo||"(link de la demo)"}\nSi te gusta, la conseguís completa acá 👉 ${L.tienda||L.venta||"(link de compra)"} 💛`,
@@ -18348,7 +18348,7 @@ function lzPlantillas(D,estilo){ estilo=estilo||(D.lanz&&D.lanz.estilo)||"benefi
   const precio=d.pr?`💲 ${d.pr}${d.oferta?` · 🔥 ${d.oferta}`:""}`:(d.oferta?`🔥 ${d.oferta}`:"");
   const prueba=`🎁 Probala GRATIS antes de comprar 👉 ${d.demo||"(link de la demo)"}`;
   const cta={beneficio:`👉 Escribime “${d.palabra}” y te paso todo.`,emocion:`💛 Si querés que tu grupo viva ${d.elT} de otra manera, escribime “${d.palabra}”.`,urgencia:`⏳ Dejala lista hoy: escribime “${d.palabra}” y en minutos la tenés.`}[estilo];
-  const tags=`#recursosdocentes #docentesargentinos #maestrasargentinas #efemérides #primaria #aprenderjugando #juegoseducativos #pizarradigital ${d.tag} #cofredidactico`;
+  const tags=`${d.tag} #efemérides #primaria #docentesargentinos #cofredidactico`;
   const asunto={beneficio:`${d.ic} ${d.nJ} juegos para ${cuando} (probalos gratis)`,emocion:`${d.ic} La clase ${d.delT} que tus alumnos van a recordar`,urgencia:falta?`⏰ Faltan ${d.dias} días: tu clase ${d.delT} lista hoy`:`🔥 Tu clase ${d.delT}, lista en 1 minuto`}[estilo];
   return {
     emp_titulo:`Plataforma Interactiva ${d.tema} ${d.ic} | ${d.nJ} Juegos + Modo Historia | Primaria`,
@@ -18382,7 +18382,7 @@ function lzPuntaje(k,t){ t=String(t||""); const tips=[]; let n=0; const lin=(t.s
   if(/gratis|jueg|aprend|listo|lista|sin preparar|divert|particip|aula/i.test(t)) n+=15; else tips.push("Contá un beneficio concreto para la docente o los chicos");
   if(len>=lim[0]&&len<=lim[1]) n+=15; else tips.push(len>lim[1]?`Muy largo para este canal (ideal hasta ${lim[1]})`:`Un poco corto: desarrollá un beneficio más`);
   const dens=emo/Math.max(1,len/300); if(emo>=2&&dens<=8) n+=10; else tips.push(emo<2?"Unos emojis ayudan a leer rápido":"Hay demasiados emojis: dejá los que suman");
-  if(k.startsWith("ig_")&&k!=="ig_historias"){ const h=(t.match(/#\w+/g)||[]).length; if(h<3||h>15) { n-=5; tips.push(h<3?"Sumá entre 5 y 15 hashtags":"Muchos hashtags: dejá hasta 15"); } }
+  if(k.startsWith("ig_")&&k!=="ig_historias"){ const h=(t.match(/#\w+/g)||[]).length; if(h<3||h>5) { n-=5; tips.push(h<3?"Sumá entre 3 y 5 hashtags":"Instagram acepta hasta 5 hashtags: dejá los más importantes"); } }
   return {n:Math.max(0,Math.min(100,n)),tips}; }
 // ---- vistas previas realistas ----
 function lzFmt(t){ return esc(t).replace(/\*([^*\n]+)\*/g,"<b>$1</b>").replace(/(https?:\/\/[^\s<]+)/g,'<u>$1</u>').replace(/\n/g,"<br>"); }
@@ -20020,7 +20020,7 @@ async function cpTextos(){ const sf=await getSample(); if(!sf) throw new Error("
   const r=await sf.json(`Sos la community manager de Cofre Didáctico (materiales didácticos y plataformas interactivas para docentes de primaria, Argentina). Voseo rioplatense, tono cálido, emojis con medida, sin inventar precios ni datos.
 Producto: plataforma interactiva "${m.nombreCompleto||m.nombreCorto}"${m.efemeride?` (efeméride ${m.efemeride})`:""}. ${J.length} juegos: ${J.slice(0,12).join(", ")}. ${(D.capitulos||[]).length?`Modo Historia con ${D.capitulos.length} misiones. `:""}Funciona en celu, compu y pizarra digital, también sin internet. Demo y compra: ${url}. Palabra para comentar: ${((D.lanz&&D.lanz.palabra)||"PLATAFORMA").toUpperCase()}.
 Escribí los textos de una campaña en varias redes:
-- reel: texto para un Reel de Instagram (gancho en la primera línea, beneficios, "Comentá ${((D.lanz&&D.lanz.palabra)||"PLATAFORMA").toUpperCase()}", 5 a 8 hashtags). 700 a 1200 caracteres.
+- reel: texto para un Reel de Instagram (gancho en la primera línea, beneficios, "Comentá ${((D.lanz&&D.lanz.palabra)||"PLATAFORMA").toUpperCase()}", hasta 5 hashtags). 700 a 1200 caracteres.
 - carrusel: texto para un carrusel de Instagram que invite a deslizar para ver la plataforma por dentro. 600 a 1000 caracteres.
 - short: {"titulo": máx. 60 caracteres con palabra clave al principio, "descripcion": 350 a 600 caracteres con el enlace ${url} y #Shorts, "etiquetas": 12 etiquetas}.
 - pines: ${CP.nPins} variantes con ángulos distintos: {"badge":"2-3 palabras","titulo":"máx 7 palabras","sub":"máx 8 palabras","beneficios":["4 frases cortas"],"pinTitle":"máx 95 caracteres con palabras clave","descripcion":"250-450 caracteres con 3-5 hashtags","alt":"máx 150"}.
@@ -24590,7 +24590,7 @@ function lkPlantillas() { const I = LK.in, ef = lkEfe(), fecha = ef ? `${ef[0].s
     web_larga: `${I.nombre} es un material pensado para que ${ef ? `${tema} se trabaje` : "tus clases se armen"} con actividades claras, lindas y graduadas para ${niv}.\n\n${L.length ? `Incluye:\n${li("•")}\n\n` : ""}Imprimís solo las hojas que necesitás, las veces que quieras, para tu grupo.`,
     web_tags: [tema, niv, "cuadernillo", "PDF imprimible", "efemérides", "primaria", "actividades"].filter(Boolean).join(", "),
     ig_caption: `${ef ? `📅 Se viene el ${fecha}: ${tema}.` : "✨ ¡Material nuevo!"}\n\n${I.nombre} ya está disponible 💛\n\n${L.length ? `${li("✅")}\n\n` : ""}📄 PDF listo para imprimir · ${niv}${pr ? `\n💰 ${pr}` : ""}\n\n👉 Comentá “INFO” y te mando el link, o entrá al enlace del perfil.\n\n¿Con qué grado lo vas a usar? Te leo 👇`,
-    ig_hashtags: ["#CofreDidactico", "#MaterialDidactico", "#Docentes", "#DocentesArgentinos", "#Primaria", "#RecursosEducativos", "#Efemerides", "#Cuadernillo", tagT ? "#" + tagT : "", "#SeñoDePrimaria"].filter(Boolean).join(" "),
+    ig_hashtags: [tagT ? "#" + tagT : "", "#Efemerides", "#NivelPrimario", "#Docentes", "#CofreDidactico", "#MaterialDidactico"].filter(Boolean).slice(0, 5).join(" "),
     ig_historias: `1) “${ef ? `¿Ya tenés listo el ${fecha}?` : "¿Buscás material nuevo?"}” + encuesta SÍ / TODAVÍA NO\n2) Mostrá 3 hojas por dentro: “${I.nombre}: mirá lo que trae 👀”\n3) “Ya disponible${pr ? ` · ${pr}` : ""} · Tocá el link 👉” + sticker de enlace`,
     pin_titulo: `${I.nombre} | ${tema} para ${niv}`.slice(0, 100), pin_desc: `Actividades de ${tema} para ${niv}, en PDF listo para imprimir.${L.length ? ` Incluye ${L.slice(0, 4).join(", ").toLowerCase()}.` : ""} Material de Cofre Didáctico para docentes de primaria. #${tagT || "Efemerides"} #MaterialDidactico #Primaria`,
     mail_asunto: ef ? `${tema}: ya está el material nuevo 📚` : `Nuevo en Cofre Didáctico: ${I.nombre}`,
@@ -24599,7 +24599,7 @@ function lkPlantillas() { const I = LK.in, ef = lkEfe(), fecha = ef ? `${ef[0].s
     dm: `¡Hola! 😊 Gracias por escribir 💛\n\n${I.nombre}${pr ? ` sale ${pr}` : ""}. Es un PDF listo para imprimir, para ${niv}.${L.length ? `\n\nIncluye:\n${li("✅")}` : ""}\n\nLo comprás acá y te llega al correo en el momento:\n👉 ${I.link || STORE_URL}\n\nSi preferís transferencia, avisame y te paso los datos.` }; }
 function lkPedido() { const I = LK.in, ef = lkEfe(); return `Sos el redactor de Cofre Didáctico, una marca argentina de materiales didácticos para docentes de primaria (autor: Miguel Alejandro Rojo). Escribí TODOS los textos de lanzamiento de este material, en español rioplatense (voseo), tono cálido, claro y profesional, sin exagerar ni inventar nada que no esté en los datos.
 Material: ${I.nombre}${ef ? `\nEfeméride: ${ef[1]} (${ef[0].split("-").reverse().join("/")})` : ""}\nNivel: ${I.nivel || "primaria"}${I.precio ? `\nPrecio: $${I.precio}` : ""}\nQué incluye:\n${I.incluye || "(sin detalle)"}\nLink de compra: ${I.link || STORE_URL}\nFormato: PDF digital para imprimir; se entrega por correo al acreditarse el pago.
-Devolvé SOLO un JSON con estas claves (todas texto): tienda_titulo (máx. 80 caracteres), tienda_desc (descripción completa para la tienda, con qué incluye y cómo se recibe), web_titulo, web_corta (máx. 160 caracteres), web_larga (2 o 3 párrafos), web_tags (8 etiquetas separadas por coma), ig_caption (gancho en la primera línea, beneficios, llamado a comentar INFO; con emojis medidos), ig_hashtags (10 hashtags), ig_historias (3 placas numeradas), pin_titulo (máx. 100), pin_desc (máx. 400, con palabras clave de búsqueda), mail_asunto (máx. 50), mail_cuerpo (empieza con "¡Hola {nombre}!"), wa (mensaje corto de difusión), dm (respuesta a quien pregunta el precio).`; }
+Devolvé SOLO un JSON con estas claves (todas texto): tienda_titulo (máx. 80 caracteres), tienda_desc (descripción completa para la tienda, con qué incluye y cómo se recibe), web_titulo, web_corta (máx. 160 caracteres), web_larga (2 o 3 párrafos), web_tags (8 etiquetas separadas por coma), ig_caption (gancho en la primera línea, beneficios, llamado a comentar INFO; con emojis medidos), ig_hashtags (5 hashtags), ig_historias (3 placas numeradas), pin_titulo (máx. 100), pin_desc (máx. 400, con palabras clave de búsqueda), mail_asunto (máx. 50), mail_cuerpo (empieza con "¡Hola {nombre}!"), wa (mensaje corto de difusión), dm (respuesta a quien pregunta el precio).`; }
 async function lkGenerar(conIA) { const I = LK.in; if (!I.nombre.trim()) { LK.err = "Escribí el nombre del material."; lkPintar(); return; } LK.err = ""; const base = lkPlantillas();
   if (!conIA) { LK.out = base; lkGuardar(); lkPintar(); return; }
   const sf = await getSample(); if (!sf) { LK.out = base; lkGuardar(); lkPintar(); toast("Textos armados con plantillas. La redacción con Claude funciona en el panel de Claude."); return; }
@@ -33935,7 +33935,7 @@ Datos del material:
 - Enlace de la tienda: ${d.link}
 - Para destacar: ${d.extra||"nada en particular"}
 
-Reglas: usá exactamente esos precios y ese enlace; no inventes contenidos del material que no estén indicados; no uses urgencias con fecha ("solo por hoy", "hasta las 00 hs"); el mensaje directo debe tener menos de 900 caracteres y no cortar frases; el posteo de Instagram termina invitando a comentar INFO y con 5 a 8 hashtags; el mail es para el newsletter de docentes y menciona el cupón COFRE (10% de descuento).
+Reglas: usá exactamente esos precios y ese enlace; no inventes contenidos del material que no estén indicados; no uses urgencias con fecha ("solo por hoy", "hasta las 00 hs"); el mensaje directo debe tener menos de 900 caracteres y no cortar frases; el posteo de Instagram termina invitando a comentar INFO y con 5 hashtags como máximo; el mail es para el newsletter de docentes y menciona el cupón COFRE (10% de descuento).
 
 Respondé solo con JSON: {"dm": "...", "post": "...", "asunto": "...", "mail": "..."}`;
     const r=await sampleFn.json(prompt,{cache:false});
@@ -36988,9 +36988,8 @@ async function pzKitTexto(){ const R=PZ.R; if(!pzRoscosListos(R).length) return 
 Producto: Pasapalabra imprimible sobre "${R.tema||R.titulo}"${R.titulo&&R.titulo!==R.tema?` («${R.titulo}»)`:""}, para ${R.ciclo==="pc"?"1.º ciclo (1.º a 3.º grado)":"2.º ciclo (4.º a 6.º grado)"}. PDF A4 de ${pages.length} páginas${R.roscos.length>1?", con dos roscos para jugar por equipos":""}.
 Incluye: ${inc.join("; ")}.${R.qr!==false?" La portada tiene un QR que abre el juego interactivo online (con reloj, pistas e imágenes).":""}
 Reglas: español rioplatense, tono cálido y profesional de docente a docente, concreto, sin exagerar ni prometer resultados, sin precios, sin inventar contenidos que no están en la lista.
-Respondé SOLO JSON: {"titulo":"título del producto para la tienda (máx. 70 caracteres)","descripcion":"descripción para la tienda: un párrafo de 2 o 3 oraciones + una lista con viñetas «•» de lo que incluye + una línea de para qué sirve en el aula (120 a 180 palabras)","caption":"texto para Instagram: gancho en la primera línea, 60 a 120 palabras, 3 o 4 emojis como mucho, termina invitando a conseguirlo en cofredidactico.com.ar","hashtags":["12 a 16 hashtags en español, sin espacios"]}`,{modelTier:"default",cache:false});
-    const H=(v&&v.hashtags||[]).map(h=>"#"+String(h).replace(/^#/,"").replace(/\s+/g,"")).join(" ");
-    const campos=[["Título",v.titulo||""],["Descripción para la tienda",v.descripcion||""],["Texto para Instagram",(v.caption||"")+(H?"\n\n"+H:"")]];
+Respondé SOLO JSON: {"titulo":"título del producto para la tienda (máx. 70 caracteres)","descripcion":"descripción para la tienda: un párrafo de 2 o 3 oraciones + una lista con viñetas «•» de lo que incluye + una línea de para qué sirve en el aula (120 a 180 palabras)"}`,{modelTier:"default",cache:false});
+    const campos=[["Título",v.titulo||""],["Descripción para la tienda",v.descripcion||""]];
     $("#pzKitOut").innerHTML=`<div class="pz-kit-txt">${campos.map(([n,t],i)=>`<div class="pz-kt"><div class="pz-kt-h"><b>${n}</b><button type="button" class="btn small" data-pzcopy="${i}">Copiar</button></div><textarea rows="${i?8:2}" id="pzKt${i}">${esc(t)}</textarea></div>`).join("")}</div>`;
     pzKitMsg("✅ Textos listos. Revisalos y ajustalos antes de publicar."); }
   catch(e){ pzKitMsg("⚠️ "+esc(sampleErr(e)||e.message)); } finally{ b.disabled=false; } }
@@ -37061,7 +37060,7 @@ function pz6QRInfo(){ const el=$("#pzQRInfo"), R=PZ.R; if(!el||!R) return; el.te
         <button type="button" class="pz-kb" id="pzMock"><i aria-hidden="true">🖼️</i><b>Mockup de la portada</b><small>Imagen cuadrada de 2160 px</small></button>
         <button type="button" class="pz-kb" id="pzCarr"><i aria-hidden="true">🎠</i><b>Carrusel de muestra</b><small>Hasta 6 imágenes 1080 × 1350, con marca de agua</small></button>
         <button type="button" class="pz-kb" id="pzReel"><i aria-hidden="true">🎬</i><b>Video reel</b><small>Vertical, 16 s, con música</small></button>
-        <button type="button" class="pz-kb" id="pzDesc"${MODE.cloud?"":" disabled"}><i aria-hidden="true">✍️</i><b>Textos de venta</b><small>Tienda, Instagram y hashtags</small></button>
+        <button type="button" class="pz-kb" id="pzDesc"${MODE.cloud?"":" disabled"}><i aria-hidden="true">✍️</i><b>Textos para la tienda</b><small>Título y descripción del producto</small></button>
       </div><div class="pz-msg" id="pzMsgK" aria-live="polite"></div><div id="pzKitOut"></div></section>`);
     $("#view-pasapalabra").addEventListener("click",pz6Click); pzDfInfo(); pz6QRInfo(); }; }
 { const _p=pzPintar; pzPintar=function(){ _p(); pzDfInfo(); pz6QRInfo(); const q=$("#pzQR"); if(q&&PZ.R) q.checked=PZ.R.qr!==false; }; }
@@ -38170,7 +38169,7 @@ const PZ_PASOS=[
   {k:"probar",n:"Probar",ic:"▶️",t:"Jugalo antes de compartirlo",s:"Así lo ven tus alumnos. Probalo también en celular, tablet y proyector."},
   {k:"imprimir",n:"Imprimir",ic:"📄",t:"El cuadernillo en PDF",s:"Elegí las versiones según el nivel de apoyo de cada estudiante y armá el PDF."},
   {k:"publicar",n:"Publicar",ic:"🌐",t:"Publicalo en tu web",s:"Voz natural para las definiciones y el juego publicado en cofredidactico.com.ar, con QR en el PDF."},
-  {k:"vender",n:"Vender",ic:"🛍️",t:"Todo lo que necesitás para venderlo",s:"Mockup, carrusel, reel, muestra gratis, niveles de producto y pines, hechos con las hojas reales."},
+  {k:"vender",n:"Vender",ic:"🛍️",t:"Todo lo que necesitás para venderlo",s:"Descripción para Instagram, mockup, carrusel, reel, muestra gratis, niveles de producto y pines, hechos con las hojas reales."},
   {k:"resultados",n:"Resultados",ic:"📊",t:"Del juego a la venta",s:"Cuántos lo juegan, cuántos se interesan por el cuadernillo y cuántos lo compran."},
   {k:"fabrica",n:"Fábrica",ic:"🏭",t:"Fábrica de roscos",s:"Varias efemérides de una vez. Después los revisás y aprobás de a uno.",aparte:true}];
 PZ.paso=(()=>{ try{ return localStorage.getItem("pz-paso")||"crear"; }catch{ return "crear"; } })();
@@ -40901,7 +40900,7 @@ function rsCon(R,fn){ const imp=RSX.modo==="importar"?RSX.imp:null; const p=rsCo
 const rsLetras=R=>{ const r=(R.roscos||[])[0]||[]; return [r.filter(x=>pzN(x.p)&&String(x.d||"").trim()).length,r.length||27]; };
 const rsLista=()=>RSX.modo==="importar"?RSX.imp.roscos:(RSX.L||[]);
 const rsSlug=R=>mpSlug(R.titulo||R.tema);
-function rsFirma(R,antes,sinVis){ const nk=new Set(["dp","ip","duda"].concat(sinVis?["dimg","dr","dno","tx","sin"]:[])); const no=new Set(["id","upd","url","pubFecha","pubSig","juegosPub","juegosVoz","juegosFest","reel","reelx","fab","vozGrab","vozK","portadaCfg","qr","texto","nroscos","fuera","oculto","pubCat","pubPromo","cfgUpd","imgSin","pdfT","tapaMod","vozSin","revOk","pubSigV","calidad"].concat(PJ_ARTE||[])); const o=v=>Array.isArray(v)?v.map(o):v&&typeof v==="object"?Object.keys(v).sort().reduce((a,k)=>{ if(!nk.has(k)&&v[k]!==""&&v[k]!=null&&v[k]!==false) a[k]=o(v[k]); return a; },{}):v; const x={}; Object.keys(R).sort().forEach(k=>{ if(!no.has(k)&&!/version/i.test(k)&&R[k]!==""&&R[k]!=null&&R[k]!==false) x[k]=o(R[k]); }); if(!antes){ ["protegido","clave","libres","correos","sinProbar","muestraGratis","gratisDe","gratisA"].forEach(k=>delete x[k]); if(accProt(R)) x.acceso=[R.clave,accLibres(R,pjSel(R)).slice().sort(),(R.correos||[]).slice().sort(),accProbar(R)?1:0,R.gratisDe||"",R.gratisA||""]; } return pzHash(JSON.stringify(x)); }
+function rsFirma(R,antes,sinVis){ const nk=new Set(["dp","ip","duda"].concat(sinVis?["dimg","dr","dno","tx","sin"]:[])); const no=new Set(["id","upd","url","pubFecha","pubSig","juegosPub","juegosVoz","juegosFest","reel","reelx","fab","vozGrab","vozK","portadaCfg","qr","texto","nroscos","fuera","oculto","pubCat","pubPromo","cfgUpd","imgSin","pdfT","tapaMod","vozSin","revOk","pubSigV","calidad","ig"].concat(PJ_ARTE||[])); const o=v=>Array.isArray(v)?v.map(o):v&&typeof v==="object"?Object.keys(v).sort().reduce((a,k)=>{ if(!nk.has(k)&&v[k]!==""&&v[k]!=null&&v[k]!==false) a[k]=o(v[k]); return a; },{}):v; const x={}; Object.keys(R).sort().forEach(k=>{ if(!no.has(k)&&!/version/i.test(k)&&R[k]!==""&&R[k]!=null&&R[k]!==false) x[k]=o(R[k]); }); if(!antes){ ["protegido","clave","libres","correos","sinProbar","muestraGratis","gratisDe","gratisA"].forEach(k=>delete x[k]); if(accProt(R)) x.acceso=[R.clave,accLibres(R,pjSel(R)).slice().sort(),(R.correos||[]).slice().sort(),accProbar(R)?1:0,R.gratisDe||"",R.gratisA||""]; } return pzHash(JSON.stringify(x)); }
 function rsEstado(R){ const [a,b]=rsLetras(R); if(RSX.modo==="importar"){ const o=(RSX.L||[]).find(x=>x.id===R.id); if(!o) return ["nuevo","Nuevo en este panel"]; if(rsFirma(o)===rsFirma(R)) return ["igual","Ya lo tenés igual"]; return String(o.upd||"")>String(R.upd||"")?["ojo","Acá tenés una versión más nueva"]:["cambio","Actualiza el que tenés"]; }
   if(a<b) return ["falta",`Incompleto: ${a} de ${b} letras`]; const pub=!!R.url||!!(R.juegosPub&&R.juegosPub.hub); if(!pub) return ["no","Sin publicar"]; if(R.fuera) return ["falta","Fuera de la web"]; if(R.pubPromo&&R.pubPromo<accHoy()) return ["cambio","Terminaron los días gratis: publicalo para cerrarlo"]; if(R.pubSig&&R.pubSig!==rsFirma(R)&&R.pubSig!==rsFirma(R,1)&&!(R.pubSigV&&R.pubSigV===rsFirma(R,0,1))) return ["cambio","Cambios sin publicar"]; if(accDesde(R)) return ["nuevo",`Se abre el ${accFecha(R.desde)}`]; if(R.oculto) return ["ojo","En tu web, oculto"]; const p=accPromo(R); return ["ok",p&&(!p.d||p.d<=accHoy())?`En tu web, gratis hasta el ${accFecha(p.h)}`:"En tu web"]; }
 // las imágenes viven aparte: si este rosco no es el que está abierto, no se reclama una imagen que sí tiene
@@ -41826,6 +41825,201 @@ function pzCalCss(){ if($("#pzCalCss")) return; const s=document.createElement("
 .pzc-pasos{list-style:none;margin:0;padding:0;display:none;gap:6px;font-size:13.5px;font-weight:700;color:var(--muted)}.pzc-cta.gen .pzc-pasos{display:grid}.pzc-pasos li::before{content:"○";display:inline-block;width:22px}.pzc-pasos li.ya{color:var(--ink)}.pzc-pasos li.ya::before{content:"●";color:var(--blue)}.pzc-pasos li.ok::before{content:"✓";color:var(--ok)}
 @media(max-width:560px){.pzq-pr li{grid-template-columns:auto minmax(0,1fr)}.pzq-pr li .btn{grid-column:2;justify-self:start}}`; document.head.appendChild(s); }
 
+// =====================================================================
+// PASAPALABRA · descripción para la publicación de Instagram del PDF
+// Nombra solo lo que trae el PDF de este rosco, con la estructura de los posteos de la marca.
+// =====================================================================
+const PZIG_VER=[["cercana","Cercana","Como tus posteos de siempre"],["corta","Corta","Para leer de un vistazo"],["didactica","Didáctica","Con los propósitos para planificar"]];
+const PZIG_RE=[["corto","Más corta","Hacela más corta, alrededor de la mitad, sin perder qué trae, para quién es ni la invitación final."],["calida","Más cálida","Hacela más cálida y cercana, de docente a docente, sin exagerar ni sumar emojis de más."],["pro","Más profesional","Hacela más profesional y prolija, con menos emojis, sin perder la calidez."]];
+const PZIG_TAGS=5, PZIG_MAX=2200;
+Object.assign(PZ,{ig:{on:false,undo:{}}});
+const pzIgSaca=s=>String(s||"").normalize("NFD").replace(/[\u0300\u0301\u0302\u0308]/g,"").normalize("NFC").replace(/n\u0303/g,"ñ");
+
+// ---------- qué trae el PDF ----------
+// clave · cómo se llama la página en el PDF · cómo se cuenta en el posteo · versión corta · si es una versión para el estudiante
+const PZIG_PAG=[
+  ["img",/^Definiciones con imágenes/i,"🖼️ Definiciones con imágenes, para quienes necesitan apoyo visual.","definiciones con imágenes",1],
+  ["texto",/^Definiciones sin imágenes/i,"✍️ Definiciones sin imágenes, para el desafío completo.","definiciones para escribir",1],
+  ["facil",/^Lectura fácil/i,"📖 Lectura fácil, con letra grande y apoyo visual.","lectura fácil",1],
+  ["pegar",/recuadro para pegar/i,"✂️ Definiciones para recortar y pegar la respuesta.","versión para recortar y pegar",1],
+  ["fichas",/^Fichas/i,"🃏 Fichas de cada palabra para recortar.","fichas para recortar"],
+  ["hoja",/^Hoja de respuestas/i,"📝 Hoja de respuestas con el rosco para completar.","hoja de respuestas"],
+  ["banco",/^Banco de palabras/i,"🔤 Banco de palabras para quienes necesitan una ayuda.","banco de palabras"],
+  ["sopa",/^Sopa de letras/i,"🔎 Sopa de letras.","sopa de letras"],
+  ["cruci",/^Crucigrama/i,"🧩 Crucigrama.","crucigrama"],
+  ["silabas",/^Sílabas/i,"🔠 Sílabas para ordenar.","sílabas para ordenar"],
+  ["oraciones",/^Oraciones/i,"✏️ Oraciones para completar, en dos niveles.","oraciones para completar"],
+  ["diploma",/^Diplomas/i,"🏅 Diplomas para entregar al terminar.","diplomas"],
+  ["guia",/^Cómo usar/i,"👩‍🏫 Una página para el docente, con ideas para la clase.","guía para la clase"],
+  ["resp",/respuestas e imágenes/i,"✅ Definiciones con las respuestas, para corregir o leer en voz alta.","versión docente con respuestas"],
+  ["sol",/^Solucionario/i,"🗝️ Solucionario completo.","solucionario"]];
+// palabras que delatan que el texto nombra algo que el PDF no trae
+const PZIG_NOM=[["sopa",/sopas? de letras/i,"sopa de letras"],["cruci",/crucigramas?/i,"crucigrama"],["diploma",/diplomas?/i,"diplomas"],["silabas",/s[ií]labas/i,"sílabas para ordenar"],["oraciones",/oraciones para completar|completar (?:las )?oraciones/i,"oraciones para completar"],["banco",/banco de palabras/i,"banco de palabras"],["facil",/lectura f[aá]cil/i,"lectura fácil"],["pegar",/recort\w+ y pegar|para pegar/i,"actividades para pegar"],["sol",/solucionario/i,"solucionario"],["hoja",/hoja de respuestas/i,"hoja de respuestas"],
+  ["qr",/\bQR\b|juego (interactivo|online)|versi[oó]n (interactiva|digital)|plataforma interactiva/i,"el juego interactivo"],["foto",/im[aá]genes|ilustrad|pictogramas/i,"imágenes"],["_",/secuencia did[aá]ctica/i,"secuencia didáctica"],["_",/\bPNG\b/,"imágenes sueltas en PNG"],["_",/editable/i,"archivo editable"],["_",/laberinto|infograf[ií]a|verdadero o falso|memotest|\bbingo\b|l[ií]nea de tiempo/i,"*"]];
+const PZIG_PATRIA=/mayo|independencia|malvinas|guemes|san martin|belgrano|bandera|sarmiento|soberania|tradicion|patria|patri|constitucion|escarapela|himno|memoria|argentin|cabildo|veterano|obligado/;
+
+const pzIgSel=()=>PZ_VERS.map(([k])=>k).filter(k=>{ const c=$("#pzV_"+k); return c?c.checked:true; }).join(",");
+function pzIgTagTema(R){ const t=pzIgSaca(R.titulo||R.tema||"").replace(/[^\p{L}\p{N} ]+/gu," ").trim(); let w=t.split(/\s+/).map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(""); if(w.length>24){ const c=pzIgClave(R).toLowerCase(); w=c.split(" ").map(x=>x.charAt(0).toUpperCase()+x.slice(1)).join(""); } return w; }
+function pzIgClave(R){ const n=pzN(`${R.titulo||""} ${R.tema||""}`), F=[[/san martin/,"SAN MARTIN"],[/independencia/,"INDEPENDENCIA"],[/malvinas/,"MALVINAS"],[/memoria/,"MEMORIA"],[/guemes/,"GUEMES"],[/revolucion de mayo|25 de mayo/,"MAYO"],[/bandera/,"BANDERA"],[/belgrano/,"BELGRANO"],[/sarmiento/,"SARMIENTO"],[/tradicion/,"TRADICION"],[/soberania/,"SOBERANIA"],[/diversidad/,"DIVERSIDAD"]]; const f=F.find(([re])=>re.test(n)); if(f) return f[1];
+  try{ return pzIgSaca(lzClave(R.titulo||R.tema||"")).toUpperCase(); }catch{ return "PASAPALABRA"; } }
+// ¿otra respuesta automática guardada en el panel ya usa esa palabra?
+function pzIgChoca(kw){ const k=fold(kw).trim(); if(!k||typeof autodm==="undefined"||!Array.isArray(autodm)) return null; return autodm.find(a=>a&&(a.palabras||[]).some(p=>fold(p).trim()===k)&&!/pasapalabra|rosco/.test(fold(a.titulo||"")))||null; }
+function pzIgDias(R){ const M="enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(" "), m=fold(R.fecha||"").match(/(\d{1,2}) de ([a-z]+)/); if(!m) return null; const k=M.indexOf(m[2].replace("setiembre","septiembre")); if(k<0) return null; const h=new Date(), hoy=new Date(h.getFullYear(),h.getMonth(),h.getDate()); let f=new Date(h.getFullYear(),k,+m[1]); if(f<hoy) f=new Date(h.getFullYear()+1,k,+m[1]); return Math.round((f-hoy)/864e5); }
+function pzIgDatos(R,pages){ const labs=pzKitLabs(pages).map(([l])=>l), RS=pzRoscosListos(R), fotos=RS.reduce((a,r)=>a+r.filter(x=>x.img).length,0), let_=RS[0]?RS[0].length:0, tot=RS.reduce((a,r)=>a+r.length,0);
+  const pg=PZIG_PAG.filter(([,re])=>labs.some(l=>re.test(l))), k=new Set(pg.map(p=>p[0])), port=labs.some(l=>/^Portada/i.test(l)), qrPag=port&&R.qr!==false, qr=qrPag&&!!R.url; if(qr) k.add("qr"); if(fotos) k.add("foto");
+  let it=pg.map(([q,,l,c,v])=>({k:q,l,c,v:!!v}));
+  if(!fotos) it=it.filter(x=>x.k!=="img").map(x=>x.k==="resp"?{...x}:x.k==="facil"?{...x,l:"📖 Lectura fácil, con letra grande y frases cortas."}:x);
+  if(k.has("pegar")&&k.has("fichas")){ it=it.filter(x=>x.k!=="fichas").map(x=>x.k==="pegar"?{...x,l:"✂️ Definiciones para recortar y pegar, con sus fichas."}:x); }
+  if(!fotos) k.delete("img");
+  return {tema:String(R.titulo||R.tema||"").trim(),fecha:String(R.fecha||"").trim(),cont:R.clase==="cont",pc:R.ciclo==="pc",nivel:R.ciclo==="pc"?"Primer Ciclo de Nivel Primario (1.º, 2.º y 3.º grado)":"Segundo Ciclo de Nivel Primario (4.º, 5.º y 6.º grado)",n:pages.length,letras:let_,palabras:tot,nr:RS.length,it,k,qr,qrPag,fotos,vers:it.filter(x=>x.v).length,papel:PZ.pdfOp&&/carta|oficio/.test(PZ.pdfOp.papel)?`tamaño ${PZ.pdfOp.papel}`:"A4",sob:pzSobrio(R),dias:pzIgDias(R),sel:pzIgSel()}; }
+
+// ---------- la descripción, sin Claude ----------
+function pzIgTags(R,D){ const L=[pzIgTagTema(R),D.fecha&&!D.cont?pzIgSaca(D.fecha).replace(/[^\p{L}\p{N}]+/gu,""):"","Pasapalabra",D.pc?"PrimerCiclo":"SegundoCiclo","NivelPrimario","Docentes","CofreDidactico"], v=new Set(), o=[]; L.forEach(t=>{ const f=fold(t); if(t&&!v.has(f)&&o.length<PZIG_TAGS){ v.add(f); o.push("#"+t); } }); return o.join(" "); }
+function pzIgBase(R,D,kw){ const T=D.tema.toUpperCase(), pat=PZIG_PATRIA.test(pzN(`${R.titulo||""} ${R.tema||""}`)), e=D.sob?["🇦🇷","🇦🇷"]:pat?["🇦🇷✨","✨🇦🇷"]:["📚✨","✨📚"], cab=`${e[0]} PASAPALABRA | ${T} ${e[1]}`;
+  const cerca=D.dias!=null&&D.dias<=45, fe=D.fecha.toLowerCase(), ros=D.nr>1?`${D.nr} roscos con ${D.palabras} palabras en total`:`un rosco de ${D.letras} letras`, delT=/^d[ií]a\b/i.test(D.tema)?`el ${D.tema}`:D.tema;
+  const intro=D.sob?`Una propuesta para conversar en el aula sobre ${delT} con respeto y palabras claras. Es ${ros}, cada una con su definición.`
+    :D.cont||!fe?`Un pasapalabra para repasar ${delT} leyendo, pensando y jugando. Es ${ros}, cada una con su definición. ✨`
+    :cerca?`Se acerca el ${fe} y preparamos un pasapalabra para trabajar la fecha leyendo, pensando y jugando. Es ${ros}, cada una con su definición. ✨`
+    :`Un pasapalabra para trabajar el ${fe} leyendo, pensando y jugando. Es ${ros}, cada una con su definición. ✨`;
+  const Q=D.qr?["📱 Un QR en la portada que abre el juego interactivo para jugarlo online."]:[], ideal=`🎯 Ideal para ${D.nivel}.`, dif=D.vers>=2?` Trae ${D.vers} versiones del mismo rosco, para que cada estudiante trabaje con el apoyo que necesita.`:"";
+  const mat=`💻 Material de ${D.n} páginas ${D.papel} en formato PDF, listo para descargar e imprimir.`, inv=`📩 Si te interesa el material, comentá "${kw}" o enviame un mensaje privado y te envío toda la información.${D.sob?"":" ✨"}`, gr=D.sob?"Muchas gracias por acompañarnos siempre 💙":"Muchas gracias por elegir nuestras propuestas y acompañarnos siempre ✨💖", H=pzIgTags(R,D), J=(...p)=>p.filter(Boolean).join("\n\n");
+  const corta=D.it.filter(x=>!/^(guia|hoja|banco|fichas)$/.test(x.k)).map(x=>x.c), lista=corta.length>1?corta.slice(0,-1).join(", ")+" y "+corta[corta.length-1]:corta[0]||"";
+  const P=["🎯 Ampliar el vocabulario propio "+(D.cont||!fe?"del tema":"de la fecha")+".","📖 Leer y comprender definiciones.",...(D.k.has("texto")||D.k.has("img")||D.k.has("facil")||D.k.has("hoja")?["✍️ Escribir palabras y revisar cómo se escriben."]:[]),"🗣️ Conversar y argumentar por qué una respuesta es correcta."];
+  return {cercana:J(cab,intro,"📦 ¿Qué vas a encontrar?",[...D.it.map(x=>x.l),...Q].join("\n"),ideal+dif,mat,inv,gr,H),
+    corta:J(cab,`${D.sob?"Para trabajar en el aula con respeto y claridad.":cerca&&!D.cont?`Se acerca el ${fe} y ya podés tener tu clase lista.`:"Leer, pensar y jugar con las palabras del tema."} 📄 ${D.n} páginas ${D.papel} en PDF para imprimir.`,lista?`Trae ${lista}${D.qr?", más un QR para jugarlo online":""}.`:"",ideal,`📩 Comentá "${kw}" y te envío toda la información.`,H),
+    didactica:J(cab,D.sob?`Una propuesta para trabajar ${delT} desde el vocabulario, la lectura y la conversación.`:`Un recurso para trabajar ${D.cont||!fe?delT:"el "+fe} con propósitos claros y una dinámica que los chicos conocen: la del pasapalabra.`,"📚 ¿Qué se trabaja?",P.join("\n"),"📦 ¿Qué incluye?",[...D.it.map(x=>x.l),...Q].join("\n"),ideal+dif,mat,inv,H)}; }
+
+// ---------- control: que el texto coincida con el PDF ----------
+function pzIgRevisa(t,D,kw){ const M=[], add=(e,x)=>M.push({e,x}), s=String(t||""), l1=(s.split("\n").find(l=>l.trim())||"").trim(), n=[...s].length, tags=s.match(/#[\p{L}\p{N}_]+/gu)||[], rep=tags.filter((h,i)=>tags.findIndex(u=>fold(u)===fold(h))!==i), cuerpo=s.replace(/#[\p{L}\p{N}_]+/gu," ");
+  if(n>PZIG_MAX) add("err",`Tiene ${n} caracteres y Instagram acepta hasta ${PZIG_MAX.toLocaleString("es-AR")}.`);
+  if([...l1].length>125) add("warn","La primera línea es larga: Instagram la corta antes de «más». Dejala en menos de 125 caracteres.");
+  if(tags.length>PZIG_TAGS) add("err",`Tiene ${tags.length} hashtags. Instagram acepta hasta ${PZIG_TAGS} por publicación.`); else if(!tags.length) add("warn","No tiene hashtags: podés sumar hasta 5."); if(rep.length) add("warn",`Hashtag repetido: ${rep.join(" ")}.`);
+  if(kw&&!fold(s).includes(fold(kw))) add("err",`Falta la palabra para comentar: «${kw}».`);
+  const pg=[...cuerpo.matchAll(/(\d+)\s*(?:hojas|p[aá]ginas)/gi)].map(m=>+m[1]).filter(x=>x!==D.n); if(pg.length) add("err",`Dice ${pg[0]} páginas y el PDF tiene ${D.n}.`);
+  const le=[...cuerpo.matchAll(/(\d+)\s*letras/gi)].map(m=>+m[1]).filter(x=>x!==D.letras); if(le.length) add("err",`Dice ${le[0]} letras y el rosco tiene ${D.letras}.`);
+  const no=PZIG_NOM.filter(([k,re])=>re.test(k==="foto"?cuerpo.replace(/sin im[aá]genes/gi,""):k==="pegar"&&D.k.has("fichas")?"":cuerpo)&&!D.k.has(k)).map(x=>x[0]==="_"&&x[2]==="*"?cuerpo.match(x[1])[0].toLowerCase():x[2]); if(no.length) add("err",`Nombra algo que este PDF no trae: ${no.join(", ")}.`);
+  if(/\$\s?\d/.test(cuerpo)) add("warn","Menciona un precio: fijate que sea el actual, porque el posteo queda publicado.");
+  if(D.sob&&/divert|festej|celebr|fiesta|campe[oó]n|🎉|🥳|🎊/i.test(cuerpo)) add("warn","Es una fecha sensible: evitá el tono de festejo.");
+  if(/ {2,}\S/.test(cuerpo.replace(/\n/g,"¶"))&&/\S {2,}\S/.test(s)) add("warn","Hay espacios dobles.");
+  return M; }
+
+// ---------- con Claude: mismo formato que los posteos reales ----------
+const pzIgLimpia=(t,D)=>{ let s=String(t||"").replace(/\r/g,"").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim(), n=0; const v=new Set(); s=s.replace(/#[\p{L}\p{N}_]+/gu,h=>{ const f=fold(h); if(v.has(f)||n>=PZIG_TAGS) return ""; v.add(f); n++; return h; }); return s.replace(/[ \t]{2,}/g," ").replace(/[ \t]+$/gm,"").trim(); };
+function pzIgPedido(R,D,kw){ const ej=typeof LZ_EJEMPLOS!=="undefined"?LZ_EJEMPLOS:[], pal=(pzRoscosListos(R)[0]||[]).map(x=>x.p).slice(0,27).join(", ");
+  return `Sos quien escribe las publicaciones de Instagram de "Cofre Didáctico", marca argentina de materiales para imprimir creada por el docente Alejandro. Escribí en español rioplatense (vos), cálido, cercano y profesional, de docente a docente.
+
+PUBLICACIONES REALES DE LA MARCA (seguí este estilo y esta estructura: título en mayúsculas con emojis, una frase de presentación, "¿Qué vas a encontrar?" con un renglón por contenido y su emoji, "Ideal para", qué recibe, invitación a comentar la palabra entre comillas, agradecimiento y hashtags):
+${ej.map((e,i)=>`Ejemplo ${i+1}:\n"""${e}"""`).join("\n\n")}
+
+EL MATERIAL DE ESTA PUBLICACIÓN: el PDF imprimible de un PASAPALABRA (rosco de letras: cada letra tiene una definición y hay que descubrir la palabra).
+- Tema: ${D.tema}${D.fecha&&!D.cont?` (${D.fecha})`:""}
+- Para: ${D.nivel}
+- ${D.nr>1?`${D.nr} roscos, ${D.palabras} palabras en total`:`Un rosco de ${D.letras} letras`}. Palabras del rosco: ${pal}
+- ${D.n} páginas ${D.papel} en PDF
+- Qué trae, y NADA MÁS que esto:
+${D.it.map(x=>"  "+x.l).join("\n")}${D.qr?"\n  📱 Un QR en la portada que abre el juego interactivo para jugarlo online.":""}
+- Palabra para comentar: "${kw}"
+${D.dias!=null&&!D.cont?`- Faltan ${D.dias} días para la fecha${D.dias>45?': no escribas "se acerca"':""}.\n`:""}
+REGLAS
+- Nombrá solo lo que está en la lista. No inventes actividades, premios, precios, descuentos, regalos, plazos, opiniones de docentes ni resultados.${D.qr?"":" No menciones juegos online ni QR."}${D.fotos?"":" No digas que trae imágenes."}
+- No des por cierto ningún dato histórico que no esté en las palabras del rosco. No reveles más de tres palabras.
+- La primera línea dice qué es, con el tema, en menos de 125 caracteres.
+- Cada texto termina con 5 hashtags como máximo (Instagram no acepta más).
+- La invitación dice comentá "${kw}", con esa palabra exacta entre comillas.
+- Párrafos cortos separados por un renglón en blanco. Sin asteriscos, sin guiones largos, sin enlaces.${D.sob?"\n- FECHA SENSIBLE: tono sobrio y respetuoso. Sin festejo, sin «divertido», sin emojis de fiesta, sin épica ni golpes bajos.":""}
+
+Escribí tres versiones distintas:
+1. "cercana": como los ejemplos, de 900 a 1500 caracteres.
+2. "corta": de 350 a 600 caracteres, directa.
+3. "didactica": destaca qué se trabaja en el aula (vocabulario, lectura, escritura, oralidad) para quien planifica, de 900 a 1500 caracteres.
+Respondé SOLO JSON: {"cercana":"...","corta":"...","didactica":"..."}`; }
+const pzIgGraves=(t,D,kw)=>pzIgRevisa(t,D,kw).filter(m=>m.e==="err").map(m=>m.x);
+async function pzIgClaude(sf,R,D,kw,base){ const pr=pzIgPedido(R,D,kw), ks=PZIG_VER.map(v=>v[0]), lee=v=>{ const o={}; ks.forEach(k=>{ const t=pzIgLimpia(v&&v[k],D); if(t.length>120) o[k]=t; }); return o; }; let o=lee(await pzPideJson(sf,pr,"default"));
+  const mal=()=>ks.map(k=>[k,o[k]?pzIgGraves(o[k],D,kw):["Falta este texto."]]).filter(x=>x[1].length); let F=mal();
+  if(F.length) try{ const c=lee(await pzPideJson(sf,`${pr}\n\nYa escribiste estas versiones y hay que corregirlas:\n${F.map(([k,m])=>`"${k}": ${m.join(" ")}\n"""${o[k]||""}"""`).join("\n\n")}\n\nRespondé el mismo JSON con las tres versiones; las que no están en esta lista, iguales.`,"default")); F.forEach(([k])=>{ if(c[k]&&!pzIgGraves(c[k],D,kw).length) o[k]=c[k]; }); }catch(e){ console.warn("ig",e); }
+  const cae=mal().map(x=>x[0]); cae.forEach(k=>o[k]=base[k]); return {t:o,cae}; }
+
+// ---------- escribir, cambiar la palabra, reescribir ----------
+async function pzIgPaginas(){ const p=await pzConstruir(); if(!p.length) throw new Error("Elegí al menos una versión del PDF en «Imprimir»."); return p; }
+async function pzIgEscribir(){ const R=PZ.R; if(PZ.ig.on) return; if(!pzRoscosListos(R).length||!pzRoscosListos(R)[0].length) return pzMsg("Primero completá las palabras y las definiciones del rosco.","pzMsgIg");
+  if(R.ig&&R.ig.ed&&!await pcConfirm("Cambiaste el texto a mano. Si la escribo de nuevo, se reemplaza.",{titulo:"¿Escribirla de nuevo?",ok:"Sí, escribirla"})) return;
+  PZ.ig.on=true; pzIgPintar(); pzMsg("⏳ Mirando qué trae tu PDF…","pzMsgIg");
+  try{ const D=pzIgDatos(R,await pzIgPaginas()); let kw=((R.ig&&R.ig.kw)||"").trim(); if(!kw){ kw=pzIgClave(R); if(pzIgChoca(kw)&&!pzIgChoca("PASAPALABRA")) kw="PASAPALABRA"; } const inp=$("#pzIgKw"); if(inp&&inp.value.trim()&&R.ig) kw=inp.value.trim().toUpperCase();
+    const base=pzIgBase(R,D,kw); let t=base, by="base", nota="";
+    const sf=MODE.cloud?await getSample():null;
+    if(sf){ pzMsg("✍️ Claude está escribiendo tres versiones con el estilo de tus posteos…","pzMsgIg"); try{ const r=await pzIgClaude(sf,R,D,kw,base); t=r.t; by="claude"; if(r.cae.length===3) by="base"; if(r.cae.length===3) nota=" Las tres quedaron armadas con los datos del rosco, porque lo que escribió Claude no coincidía con el PDF."; else if(r.cae.length) nota=` En ${r.cae.map(k=>"«"+PZIG_VER.find(v=>v[0]===k)[1]+"»").join(" y ")} dejé el texto armado con los datos del rosco, porque lo que escribió Claude no coincidía con el PDF.`; }catch(e){ nota=" Claude no respondió, así que la armé con los datos de tu rosco. Podés pedirla de nuevo más tarde."; console.warn("ig",sampleErr(e)); } }
+    const D2={n:D.n,letras:D.letras,k:[...D.k],sel:D.sel,sob:D.sob,qrPag:D.qrPag,fotos:D.fotos,pal:D.palabras};
+    R.ig={v:(R.ig&&R.ig.v)||"cercana",t,kw,by,d:D2,f:new Date().toISOString()}; PZ.ig.undo={}; await pzGuardarDe(R); pzMsg(`✅ Lista. Elegí una versión, revisala y copiala.${nota}`,"pzMsgIg"); }
+  catch(e){ pzMsg("⚠️ "+esc(e.message||sampleErr(e)),"pzMsgIg"); }
+  finally{ PZ.ig.on=false; if(PZ.R===R) pzIgPintar(); } }
+const pzIgD=g=>({...g.d,k:new Set(g.d.k)});
+let pzIgT=null; const pzIgGuarda=()=>{ const R=PZ.R; clearTimeout(pzIgT); pzIgT=setTimeout(()=>pzGuardarDe(R),900); };
+function pzIgCambiaKw(nv){ const g=PZ.R.ig; nv=String(nv||"").replace(/["«»“”]/g,"").replace(/\s+/g," ").trim().toUpperCase(); if(!g||!nv||nv===g.kw) return; const re=new RegExp('(["«“])'+g.kw.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+'(["»”])',"gi"); Object.keys(g.t).forEach(k=>{ g.t[k]=g.t[k].replace(re,(m,a,b)=>a+nv+b); }); g.kw=nv; PZ.ig.undo={}; pzIgGuarda(); pzIgPintar(); }
+async function pzIgReescribir(modo,btn){ const R=PZ.R, g=R.ig, X=PZIG_RE.find(x=>x[0]===modo); if(!g||!X||PZ.ig.on) return; const sf=await getSample(); if(!sf) return pzMsg("Reescribir funciona en el panel dentro de Claude.","pzMsgIg"); const k=g.v, D=pzIgD(g), prev=g.t[k]; PZ.ig.on=true; pzIgPintar(); pzMsg("✍️ Claude está reescribiendo el texto…","pzMsgIg");
+  try{ const v=await pzPideJson(sf,`Reescribí esta publicación de Instagram de la marca Cofre Didáctico (español rioplatense, de vos). ${X[2]}
+No agregues contenidos, precios, regalos ni datos que no estén en el texto. Conservá las cantidades, comentá "${g.kw}" con esa palabra exacta entre comillas y 5 hashtags como máximo.${D.sob?" Es una fecha sensible: tono sobrio, sin festejo.":""}
+Respondé SOLO JSON: {"texto":"..."}
+
+"""${prev}"""`,"default"); const t=pzIgLimpia(v&&v.texto,D); if(t.length<80) throw new Error("La respuesta llegó vacía. Probá de nuevo."); const M=pzIgGraves(t,D,g.kw); if(M.length) pzMsg("⚠️ Dejé tu texto como estaba: el nuevo no coincidía con el PDF. Probá otra vez.","pzMsgIg"); else { PZ.ig.undo[k]=prev; g.t[k]=t; await pzGuardarDe(R); pzMsg("✅ Texto nuevo. Si te gustaba más el anterior, tocá «Volver al anterior».","pzMsgIg"); } }
+  catch(e){ pzMsg("⚠️ "+esc(e.message||sampleErr(e)),"pzMsgIg"); } finally{ PZ.ig.on=false; if(PZ.R===R) pzIgPintar(); } }
+
+// ---------- interfaz ----------
+function pzIgControl(){ const box=$("#pzIgC"), g=PZ.R&&PZ.R.ig, ta=$("#pzIgTa"); if(!box||!g||!ta) return; const D=pzIgD(g), t=ta.value, M=pzIgRevisa(t,D,g.kw), n=[...t].length, h=(t.match(/#[\p{L}\p{N}_]+/gu)||[]).length, ch=pzIgChoca(g.kw);
+  if(g.d.sel!==pzIgSel()) M.push({e:"warn",x:"Cambiaste las versiones del PDF después de escribirla. Tocá «Escribir de nuevo» para que coincida."});
+  if(g.d.qrPag&&!g.d.k.includes("qr")) M.push({e:"warn",x:PZ.R.url?"Ya publicaste el juego: escribila de nuevo para nombrar el QR de la portada.":"La portada lleva un QR, pero el juego todavía no está publicado. Por eso la descripción no lo nombra."});
+  if(g.d.fotos<g.d.pal&&/(^|,)(img|resp|facil|pegar)(,|$)/.test(g.d.sel)) M.push({e:"warn",x:g.d.fotos?`En tu PDF hay ${g.d.pal-g.d.fotos} palabras sin imagen. Completalas en «Imágenes» antes de venderlo.`:"Tu PDF salió sin imágenes, por eso la descripción no las nombra. Cargalas en «Imágenes» y escribila de nuevo."});
+  if(ch) M.push({e:"warn",x:`«${g.kw}» ya es la palabra de otra respuesta automática guardada en tu panel (${ch.titulo||"sin título"}). Usá otra para no cruzar los mensajes.`});
+  $("#pzIgN").textContent=`${n.toLocaleString("es-AR")} de ${PZIG_MAX.toLocaleString("es-AR")} caracteres · ${h} de ${PZIG_TAGS} hashtags`;
+  box.innerHTML=M.length?M.map(m=>`<li class="${m.e}">${esc(m.x)}</li>`).join(""):`<li class="ok">Coincide con tu PDF: ${g.d.n} páginas, ${g.d.letras} letras y solo lo que trae.</li>`; }
+function pzIgPintar(){ const b=$("#pzIgB"), R=PZ.R; if(!b||!R) return; const g=R.ig, on=PZ.ig.on, go=$("#pzIgGo"), ir=$("#pzIgIr"); if(ir) ir.innerHTML=g?"📸 Ver la descripción para Instagram":"📸 Descripción para Instagram";
+  if(go){ go.disabled=on; go.textContent=on?"⏳ Escribiendo…":g?"Escribir de nuevo":"✍️ Escribir la descripción"; go.classList.toggle("primary",!g); }
+  if(!g){ b.innerHTML=""; return; }
+  const V=PZIG_VER.filter(([k])=>g.t[k]); if(!g.t[g.v]) g.v=V[0][0];
+  b.innerHTML=`<div class="pzig-t"><div class="pzig-v" role="radiogroup" aria-label="Versión del texto">${V.map(([k,n,s])=>`<button type="button" role="radio" aria-checked="${k===g.v}" data-pzig="${k}"><b>${n}</b><small>${s}</small></button>`).join("")}</div>
+    <label class="pzig-k">Palabra para comentar<input id="pzIgKw" maxlength="30" value="${esc(g.kw)}" autocomplete="off"${on?" disabled":""}></label></div>
+    <textarea id="pzIgTa" aria-label="Descripción para Instagram" spellcheck="true" lang="es-AR"${on?" disabled":""}>${esc(g.t[g.v])}</textarea>
+    <p class="pzig-n" id="pzIgN"></p><ul class="pzig-c" id="pzIgC" aria-live="polite"></ul>
+    <div class="pzig-a"><button type="button" class="btn primary" id="pzIgCopy"${on?" disabled":""}>Copiar la descripción</button>${MODE.cloud?PZIG_RE.map(([k,n])=>`<button type="button" class="btn small" data-pzigre="${k}"${on?" disabled":""}>${n}</button>`).join(""):""}${PZ.ig.undo[g.v]?`<button type="button" class="btn small" data-pzigun>↩ Volver al anterior</button>`:""}</div>`;
+  const ta=$("#pzIgTa"); ta.style.height="auto"; if(ta.scrollHeight) ta.style.height=Math.min(960,ta.scrollHeight+4)+"px"; pzIgControl(); }
+function pzIgAbrir(){ pzIrPaso("vender"); const c=$("#pzIg"); if(c) setTimeout(()=>{ c.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); if(!PZ.R.ig&&!PZ.ig.on) pzIgEscribir(); else pzIgPintar(); },60); }
+{ const _i=pzInit; pzInit=async function(){ const r=await _i.apply(this,arguments); try{ pzIgUi(); }catch(e){ console.warn("ig",e); } return r; }; }
+function pzIgUi(){ const ven=document.querySelector("#pzPanel-vender .pzs-pb"); if(!ven||$("#pzIg")) return; pzIgCss();
+  const c=document.createElement("section"); c.className="card pz-sec"; c.id="pzIg"; c.innerHTML=`<div class="pzig-h"><div><h3>Descripción para Instagram</h3><p class="muted">El texto para publicar el PDF de este rosco, con la estructura de tus posteos. Nombra solo lo que trae el PDF.</p></div><button type="button" class="btn primary" id="pzIgGo">✍️ Escribir la descripción</button></div><div class="pz-msg" id="pzMsgIg" aria-live="polite"></div><div id="pzIgB"></div>`; ven.prepend(c);
+  const bn=$("#pzPdfBN"); if(bn) bn.insertAdjacentHTML("afterend",`<button type="button" class="btn" id="pzIgIr">📸 Descripción para Instagram</button>`);
+  const v=$("#view-pasapalabra"); v.addEventListener("click",async e=>{ const t=e.target.closest("button"); if(!t) return; if(t.id==="pzIgGo") return pzIgEscribir(); if(t.id==="pzIgIr") return pzIgAbrir();
+    if(t.id==="pzIgCopy"){ const x=$("#pzIgTa").value; await pzCopiar(x,"Descripción copiada. Pegala en Instagram."); return; }
+    const g=PZ.R&&PZ.R.ig; if(!g) return; if(t.dataset.pzig){ g.v=t.dataset.pzig; pzIgGuarda(); pzIgPintar(); const f=$(`[data-pzig="${g.v}"]`); if(f) f.focus(); return; } if(t.dataset.pzigre) return pzIgReescribir(t.dataset.pzigre,t); if("pzigun" in t.dataset){ g.t[g.v]=PZ.ig.undo[g.v]; delete PZ.ig.undo[g.v]; pzIgGuarda(); pzIgPintar(); } });
+  v.addEventListener("keydown",e=>{ const b=e.target.closest&&e.target.closest("[data-pzig]"); if(!b||!/^Arrow/.test(e.key)) return; const L=[...document.querySelectorAll("[data-pzig]")], i=L.indexOf(b), j=(i+(/Right|Down/.test(e.key)?1:-1)+L.length)%L.length; e.preventDefault(); L[j].click(); });
+  v.addEventListener("input",e=>{ if(e.target.id!=="pzIgTa") return; const g=PZ.R.ig; g.t[g.v]=e.target.value; g.ed=true; pzIgControl(); pzIgGuarda(); });
+  v.addEventListener("change",e=>{ if(e.target.id==="pzIgKw") pzIgCambiaKw(e.target.value); });
+  pzIgPintar(); }
+{ const _p=pzPintar; let id=null; pzPintar=function(){ _p.apply(this,arguments); const R=PZ.R; if(R&&R.id!==id){ id=R.id; PZ.ig.undo={}; if(!PZ.ig.on) pzMsg("","pzMsgIg"); } pzIgPintar(); }; }
+{ const _r=pzIrPaso; pzIrPaso=function(k){ const r=_r.apply(this,arguments); if(k==="vender") pzIgPintar(); return r; }; }
+function pzIgCss(){ if($("#pzIgCss")) return; const s=document.createElement("style"); s.id="pzIgCss"; s.textContent=`
+#pzIg{scroll-margin-top:140px}
+#pzIg .pzig-h{display:flex;gap:14px 24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+#pzIg .pzig-h>div{flex:1 1 320px;min-width:0}#pzIg .pzig-h h3{margin:0 0 4px}#pzIg .pzig-h p{margin:0;max-width:62ch}
+#pzIg .pzig-t{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin:14px 0 12px}
+#pzIg .pzig-v{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 440px}
+#pzIg .pzig-v button{flex:1 1 130px;display:grid;gap:2px;text-align:left;padding:10px 13px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+#pzIg .pzig-v b{font-size:14px}#pzIg .pzig-v small{font-size:12px;color:var(--muted);line-height:1.3}
+#pzIg .pzig-v button:hover{border-color:var(--blue)}
+#pzIg .pzig-v button[aria-checked=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--surface))}
+#pzIg .pzig-v button[aria-checked=true] small{color:var(--ink)}
+#pzIg button:focus-visible,#pzIg textarea:focus-visible,#pzIg input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#pzIg .pzig-k{display:grid;gap:5px;font-size:12.5px;font-weight:700;flex:0 1 210px}
+#pzIg .pzig-k input{width:100%;box-sizing:border-box;min-height:44px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-transform:uppercase}
+#pzIg textarea{display:block;width:100%;box-sizing:border-box;min-height:300px;padding:16px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;line-height:1.55;resize:vertical}
+#pzIg .pzig-n{margin:8px 0 0;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+#pzIg .pzig-c{list-style:none;margin:8px 0 14px;padding:0;display:grid;gap:6px}
+#pzIg .pzig-c li{padding:9px 12px;border-radius:10px;font-size:13.5px;line-height:1.45;border:1px solid var(--line);background:var(--surface)}
+#pzIg .pzig-c .ok{border-color:rgba(46,158,87,.5);background:color-mix(in srgb,#2E9E57 10%,var(--surface))}
+#pzIg .pzig-c .warn{border-color:rgba(214,150,20,.6);background:color-mix(in srgb,#E3A21A 12%,var(--surface))}
+#pzIg .pzig-c .err{border-color:rgba(215,38,61,.6);background:color-mix(in srgb,#D7263D 11%,var(--surface))}
+#pzIg .pzig-a{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#pzIg .pzig-a .btn{min-height:42px}
+@media(max-width:560px){#pzIg .pzig-h .btn,#pzIgCopy{width:100%}#pzIg .pzig-k{flex:1 1 100%}#pzIg .pzig-v{flex:1 1 100%}#pzIg .pzig-v button{flex:1 1 100%;grid-template-columns:auto 1fr;align-items:baseline;column-gap:8px}#pzIg textarea{padding:14px;font-size:16px}#pzIg .pzig-a [data-pzigre]{flex:1 1 auto;padding-inline:8px}}
+`; document.head.appendChild(s); }
+
 // generado por viaje/hace.sh a partir de viaje/nuevos.js: el panel arma los destinos igual que el viaje
 const NV=(()=>{
 // ===== lo que el viaje sabe armar solo con un tema publicado (se usa igual en el viaje y en el panel) =====
@@ -42743,7 +42937,7 @@ const camPrevia=camHace(()=>camPrevia0().catch(e=>console.warn("previa",e)),260)
 // ---------- «Vista previa de mi web» habla el mismo idioma ----------
 // mira, de a uno, qué cambió en cada tema publicado
 async function camTodos(){ if(!MODE.supa||RSX.modo==="importar"||PUB.on) return; if(CAM.todos) return CAM.todos; return CAM.todos=(async()=>{ await pubEsp(0); let nue=0; try{ if(MW.tab!=="ros"||!RSX.L) RSX.L=(await pzBibDatos()).filter(R=>Array.isArray(R.roscos)); const L=RSX.L.filter(R=>camPub(R)&&rsLetras(R)[0]>=5); for(const R of L){ if(currentView!=="web"||PUB.on) break; const v=CAM.n[R.id]; if(v&&v.upd===camSg(R)) continue; try{ const x=await rsCon(R,async Q=>{ const E=await jtLee(Q); if(!E||E.err) throw new Error("web"); const C=jtCambios(Q,E), o={upd:camSg(R),n:C.length,C:C.map(c=>({k:c.k,t:c.t,d:c.d,ic:c.ic,art:c.art,cl:c.cl,tapa:c.tapa,tab:c.tab,th:(c.th||[]).slice(0,2)})),nom:Q.titulo||Q.tema}; if(C.some(c=>/^(tapa|color|tit)$/.test(c.k))) o.tp=await camTapa(Q); return o; }); CAM.n[R.id]=x; nue++; camWeb(); }catch(e){ console.warn("cambios",R.titulo,e); } } }finally{ CAM.todos=null; CAM.listo=1; camWeb(); } if(nue&&MW.tab==="pag"&&currentView==="web"&&MW.pag==="interactivos.html"&&!MW.url){ MW.cat=null; mwPrev(); } })(); }
-const camSgM=new WeakMap(), camSg=R=>{ let h=camSgM.get(R); if(!h){ const y=Object.assign({},R); ["upd","pubFecha","pubSig","pubSigV","calidad","cfgUpd","reel","reelx","fab","pdfT","tapaMod"].concat(PJ_ARTE).forEach(k=>delete y[k]); camSgM.set(R,h=jtH(y)); } return h; };
+const camSgM=new WeakMap(), camSg=R=>{ let h=camSgM.get(R); if(!h){ const y=Object.assign({},R); ["upd","pubFecha","pubSig","pubSigV","calidad","ig","cfgUpd","reel","reelx","fab","pdfT","tapaMod"].concat(PJ_ARTE).forEach(k=>delete y[k]); camSgM.set(R,h=jtH(y)); } return h; };
 { const _x=rxCambio; rxCambio=function(R){ camSgM.delete(R); const r=_x.apply(this,arguments); setTimeout(()=>camTodos(),1600); return r; }; }
 const camPend=()=>Object.keys(CAM.n).filter(id=>CAM.n[id].n);
 { const _e=rsEstado; rsEstado=function(R){ const e=_e.apply(this,arguments); if(!MODE.supa||RSX.modo==="importar") return e; const x=CAM.n[R.id]; if(!x||x.upd!==camSg(R)||!/^(ok|cambio)$/.test(e[0])||/días gratis: publicalo/.test(e[1])) return e; return x.n?["cambio",`${jtN(x.n,"cambio","cambios")} para subir`]:e[0]==="ok"&&!/^Imágenes/.test(e[1])?e:["ok","En tu web, al día"]; }; }
@@ -43025,7 +43219,7 @@ function prdCss(){ if(document.getElementById("prd-css")) return; modCss(); cons
 @media(max-width:900px){.prd-t{border:0;overflow:visible;display:grid;gap:12px}.prd-c{display:none}.prd-r{border:1px solid var(--line)!important;border-radius:18px;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);padding:14px}.prd-n{grid-column:2/-1}.prd-i{grid-column:auto}.prd-r>.prd-i:nth-of-type(2){grid-column:1/3}.prd-i>span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}.prd-g{grid-column:1/-1}.prd-em{grid-column:1/-1}.prd-em:empty,.prd-g+span{display:none}.prd-em:not(:empty)::before{content:"En Empretienda: ";color:var(--muted)}.prd-sw{grid-column:1/3}.prd-sw span{display:inline}.prd-r>.btn{justify-self:end;min-height:44px;padding:0 18px}.prd-d{grid-template-columns:minmax(0,1fr);padding:12px 0 0}.prd-pie{bottom:calc(80px + env(safe-area-inset-bottom,0px));margin-right:74px;padding:10px 10px 10px 18px;border-radius:24px}.prd-pie.so{margin-right:0}.prd-pie>div{margin-left:0;flex:1 1 100%}.prd-pie>div .btn{flex:1 1 auto;padding:0 12px;font-size:14px}.prd-e .btn,.prd-b .btn,.prd-b select{flex:1 1 150px}.prd-f{flex-wrap:nowrap;overflow-x:auto;margin-inline:-4px;padding:4px}.prd-f button{flex:none}}`; document.head.appendChild(s); }
 
 // ===================== El panel siempre en su última versión: una pestaña vieja no publica con reglas viejas =====================
-const VER={v:"c03bb24c0506",nueva:"",t:0}, verOn=()=>MODE.supa&&/^[0-9a-f]{6,}$/.test(VER.v);
+const VER={v:"260bbc4e710e",nueva:"",t:0}, verOn=()=>MODE.supa&&/^[0-9a-f]{6,}$/.test(VER.v);
 async function verVieja(fz){ if(!verOn()) return false; if(!fz&&Date.now()-VER.t<20000) return !!VER.nueva; const c=new AbortController(), t=setTimeout(()=>c.abort(),6000); try{ const r=await fetch(new URL("version.json",location.href.split("#")[0])+"?t="+Date.now(),{cache:"no-store",signal:c.signal}); if(!r.ok) return false; const v=(await r.json()).v; VER.t=Date.now(); VER.nueva=v&&v!==VER.v?v:""; }catch{ return !!VER.nueva; } finally{ clearTimeout(t); } return !!VER.nueva; }
 function verBarra(){ let b=document.getElementById("verB"); if(!VER.nueva||PUB.on){ if(b) b.remove(); return; } if(b) return; if(!document.getElementById("verCss")){ const s=document.createElement("style"); s.id="verCss"; s.textContent=`#verB{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:400;display:flex;align-items:center;gap:14px;max-width:min(560px,calc(100vw - 24px));padding:12px 12px 12px 18px;border-radius:18px;background:#12305E;color:#fff;box-shadow:0 14px 40px rgba(8,20,45,.35);font:600 14.5px/1.35 var(--f-body)}#verB b{display:block;font:700 15.5px/1.25 var(--f-brand)}#verB .btn{background:#FFC93C;color:#2B1C00;border:0;flex:none}@media(max-width:560px){#verB{left:12px;right:12px;transform:none;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}`; document.head.appendChild(s); }
   b=document.createElement("div"); b.id="verB"; b.setAttribute("role","status"); b.innerHTML=`<span><b>Hay una versión nueva del panel</b>Tarda unos segundos y no perdés nada.</span><button type="button" class="btn" data-ver>Actualizar</button>`; document.body.appendChild(b); }
