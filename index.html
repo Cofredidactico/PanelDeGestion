@@ -5082,7 +5082,7 @@ button.mx-b-i{cursor:pointer}button.mx-b-i:hover{border-color:color-mix(in srgb,
     <aside class="side">
       <div class="card">
         <h3>Anotador</h3>
-        <p class="sub">Ideas, pendientes y lanzamientos. Se guarda solo.</p>
+        <p class="sub">Ideas y pendientes. Se guarda solo.</p>
         <textarea class="notes" id="notes" aria-label="Anotador" placeholder="Ej.: preparar cuadernillo del Día de la Tradición…"></textarea>
         <div class="save-state" id="noteState"></div>
       </div>
@@ -5487,7 +5487,7 @@ button.mx-b-i{cursor:pointer}button.mx-b-i:hover{border-color:color-mix(in srgb,
     <button class="btn primary" type="button" id="newPost">+ Nueva publicación</button></div>
   <section class="card" aria-labelledby="ylTitle">
     <div class="sec-h" style="margin-bottom:8px"><h2 id="ylTitle">Año escolar de un vistazo</h2>
-      <div class="legend"><span><i style="--pc:var(--ok)"></i>Material con contraseña</span><span><i style="--pc:var(--star)"></i>Material sin contraseña</span><span><i style="--pc:var(--blue)"></i>En lanzamientos</span><span><i style="--pc:var(--danger)"></i>Sin material</span></div></div>
+      <div class="legend"><span><i style="--pc:var(--ok)"></i>Material con contraseña</span><span><i style="--pc:var(--star)"></i>Material sin contraseña</span><span><i style="--pc:var(--danger)"></i>Sin material</span></div></div>
     <div class="cal-wrap"><div class="yline" id="yline"></div></div>
     <p class="muted" style="margin-top:8px">Barras: materiales vendidos en cada mes. Tocá una fecha para ver su detalle.</p>
   </section>
@@ -7053,7 +7053,7 @@ function s2Err(e){ const c=e&&e.code;
 // ---------- vista ----------
 async function s2Init(){ const v=$("#view-segundo"); if(!v) return;
   if(!S2st.on){ S2st.on=true; s2Css();
-    v.innerHTML=`<div class="view-h"><div><h1>Segundo ciclo 2027</h1><p class="lead">Las 21 propuestas de efemérides para 4.º a 6.º grado. Elegí una, generá sus ilustraciones con tu Canva y armá el cuadernillo listo para descargar en PDF.</p></div>
+    v.innerHTML=`<div class="view-h"><div><h1>Cuadernillos 2027</h1><p class="lead">Las 21 propuestas de efemérides para 4.º a 6.º grado. Elegí una, generá sus ilustraciones con tu Canva y armá el cuadernillo listo para descargar en PDF.</p></div>
       <div class="actions"><a class="btn small" href="https://www.canva.com/projects" target="_blank" rel="noopener">Abrir Canva</a></div></div>
       <div class="s2-kpis" id="s2Kpis"></div>
       <div class="s2-fil" id="s2Fil" role="tablist"></div>
@@ -7259,7 +7259,7 @@ function s2Css(){ if(document.getElementById("s2Css")) return; const st=document
 `; document.head.appendChild(st); }
 
 function showView(v){
-  const all=["inicio","ventas","stats","instagram","clientes","materiales","calendario","motor","cuentos","llaves","lanzamientos","mensajes","igbot","redstats","pinterest","youtube","campana","anuncios","reciclar","embudo","mapa","video","pdf","fichas","plataformas","correos","datos","segundo","pasapalabra","juegos","web","crear","opiniones","productos"];
+  const all=["inicio","ventas","stats","instagram","clientes","materiales","calendario","motor","cuentos","llaves","mensajes","igbot","redstats","pinterest","youtube","campana","anuncios","reciclar","embudo","mapa","video","pdf","fichas","plataformas","correos","datos","segundo","pasapalabra","juegos","web","crear","opiniones","productos"];
   if(!all.includes(v)) v="inicio";
   currentView=v;
   document.querySelectorAll(".view").forEach(m=>m.hidden=m.id!=="view-"+v);
@@ -8141,7 +8141,7 @@ function mxIdeas() {
 function mxIdeasRender() {
   const box = $("#mxIdeas"); if (!box) return; const L = mxIdeas();
   $("#mxIdeasM").textContent = L.length ? `${L.length} ideas` : "";
-  box.innerHTML = L.length ? `<div class="mx-ideas">${L.slice(0, 12).map((x, i) => `<div class="mx-idea"><span class="mx-it">${x.ic} ${esc(x.tipo)}</span><b>${esc(x.t)}</b><p>${esc(x.s)}</p><div class="actions">${x.efe || x.otra ? `<button class="btn small" type="button" data-mxmotor="${i}">Crear con el motor</button>` : ""}<button class="linkish" type="button" data-mxlanz="${i}">Agregar a Lanzamientos</button></div></div>`).join("")}</div>` : `<p class="muted">Cargá ventas para ver ideas.</p>`;
+  box.innerHTML = L.length ? `<div class="mx-ideas">${L.slice(0, 12).map((x, i) => `<div class="mx-idea"><span class="mx-it">${x.ic} ${esc(x.tipo)}</span><b>${esc(x.t)}</b><p>${esc(x.s)}</p><div class="actions">${x.efe || x.otra ? `<button class="btn small" type="button" data-mxmotor="${i}">Crear con el motor</button>` : ""}</div></div>`).join("")}</div>` : `<p class="muted">Cargá ventas para ver ideas.</p>`;
   box._L = L;
 }
 document.addEventListener("click", async (e) => {
@@ -13761,10 +13761,9 @@ function renderYear(){
     EFEMERIDES.filter(e=>+e[0].slice(0,2)===mo).forEach(e=>{
       const inf=efeInfo(e); let pc="--danger", st="Sin material";
       if(inf.rel.length){ if(inf.rel.some(m=>m.pass)){ pc="--ok"; st=`${inf.rel.length} material${inf.rel.length>1?"es":""}`; } else { pc="--star"; st="Sin contraseña"; } }
-      else if(lanzE.has(e[0])){ pc="--blue"; st="En lanzamientos"; }
       const b=document.createElement("button"); b.type="button"; b.className="ev2"; b.style.setProperty("--pc",`var(${pc})`);
       b.innerHTML=`<i></i><span>${esc(e[0].slice(3))} · ${esc(e[1])}<small>${esc(st)}${inf.units?` · ${nf(inf.units)} vendidos`:""}</small></span>`;
-      b.addEventListener("click",()=>{ if(inf.rel.length){ showView("materiales"); setMView("mat"); $("#mq").value=inf.rel[0].group||e[1]; renderMats(); } else if(lanzE.has(e[0])) showView("lanzamientos"); else openLanz(null,e); });
+      b.addEventListener("click",()=>{ if(inf.rel.length){ showView("materiales"); setMView("mat"); $("#mq").value=inf.rel[0].group||e[1]; renderMats(); } else limCrear(e); });
       col.appendChild(b);
     });
     if(now.getMonth()+1===mo){ const dim=new Date(now.getFullYear(),mo,0).getDate(); const mk=document.createElement("span"); mk.className="today-mark"; mk.style.left=`calc(${(now.getDate()/dim*100).toFixed(1)}% - 1px)`; mk.title="Hoy"; col.appendChild(mk); }
@@ -14263,7 +14262,7 @@ function lzMostrar(r){ lzRes=r; const d=lzDatos(), H=(r.historias||[]).slice(0,4
     <div class="card tpl"><h3>🖼️ Portada del reel</h3><p class="sub" style="margin:0 0 8px">La imagen que se ve en la grilla de tu perfil. El título y la tapa quedan dentro de la parte que muestra la grilla.</p><div class="actions"><button class="btn primary" type="button" data-lzact="portada">🖼️ Crear la portada</button><button class="btn" type="button" data-lzact="portadadl" disabled>⬇ Portada (PNG)</button></div><div class="lz-portada" id="lzPortada"></div></div></div></div>
   <div data-lzpane="vista" hidden><div class="actions"><button class="btn primary" type="button" data-lzact="vista">👀 Armar la vista previa</button><span class="muted" id="lzVisMsg">Así lo van a ver las docentes en el celular.</span></div><div class="lz-phones" id="lzPhones"></div></div>
   <div data-lzpane="revision" hidden><div class="lz-rev" id="lzRev"></div>${MODE.cloud?`<div class="actions"><button class="btn" type="button" data-lzact="orto">🔤 Revisar ortografía con Claude</button><span class="muted" id="lzOrtoMsg"></span></div><div id="lzOrto"></div>`:""}</div>
-  <div class="actions" style="margin-top:12px"><button class="btn primary" type="button" data-lzact="todo">💾 Guardar todo en Lanzamientos</button><span class="muted" id="lzSaveMsg"></span></div>`;
+  <div class="actions" style="margin-top:12px"><button class="btn primary" type="button" data-lzact="todo">💾 Guardar estos textos</button><span class="muted" id="lzSaveMsg"></span></div>`;
   $("#lzOut").hidden=false; $("#lzOut").querySelectorAll("[data-copyfrom]").forEach(b=>b.addEventListener("click",()=>copyText(b,lzVal(b.dataset.copyfrom)))); lzRevisar(); }
 // ---- revisión de calidad ----
 function lzRevisar(){ const box=$("#lzRev"); if(!box) return; const d=lzDatos(), post=lzVal("lzoPost"), dm=lzVal("lzoDm"), kw=(lzVal("lzoKw")||d.kw).trim(), R=[], add=(e,t,x)=>R.push([e,t,x]);
@@ -14341,7 +14340,7 @@ async function lzAccion(a,btn){ const d=lzDatos();
   if(a==="ad"){ try{ await db.collection("autodm").add({titulo:d.name,material:$("#lzMat").value||"",palabras:[lzVal("lzoKw")||d.kw,"Info","Quiero"],respuestas:[0,1,2].map(i=>lzVal("lzoR"+i)).filter(Boolean),dm:lzVal("lzoDm"),activa:false,orden:Date.now(),actualizado:new Date().toISOString(),fuente:"Lanzamiento desde el PDF"}); btn.textContent="Guardada ✓"; }catch{ btn.textContent="No se pudo guardar"; } return; }
   if(a==="faq"){ try{ const F=(lzRes.faq||[]).map((q,i)=>({...q,respuesta:lzVal("lzoF"+i)})); let k=0; for(const q of F){ await db.collection("autodm").add({titulo:`${d.name} · ${q.pregunta}`,material:$("#lzMat").value||"",palabras:q.palabras||[],respuestas:["¡Hola! Te respondí por mensaje directo 💙"],dm:q.respuesta,activa:false,orden:Date.now()+(k++),actualizado:new Date().toISOString(),fuente:"Preguntas frecuentes del lanzamiento"}); } btn.textContent=`Guardadas ${F.length} ✓`; }catch{ btn.textContent="No se pudo guardar"; } return; }
   if(a==="todo"){ const s=$("#lzSaveMsg"); try{ const nota=[`POSTEO:\n${lzVal("lzoPost")}`,`PALABRA CLAVE: ${lzVal("lzoKw")}\nRESPUESTAS:\n${[0,1,2].map(i=>lzVal("lzoR"+i)).filter(Boolean).join("\n")}`,`MENSAJE DIRECTO:\n${lzVal("lzoDm")}`,`PREGUNTAS FRECUENTES:\n${(lzRes.faq||[]).map((q,i)=>`${q.pregunta} [${(q.palabras||[]).join(", ")}]\n${lzVal("lzoF"+i)}`).join("\n\n")}`,`HISTORIAS:\n${[0,1,2,3].map(i=>lzVal("lzoH"+i)).filter(Boolean).join("\n---\n")}`,`REEL:\n${lzVal("lzoGancho")}\n${lzVal("lzoGuion")}\n${lzVal("lzoRcap")}`,`TIENDA:\n${lzVal("lzoTt")}\n${lzVal("lzoTd")}`,`WHATSAPP:\n${lzVal("lzoWa")}`].join("\n\n");
-      await db.collection("lanzamientos").add({titulo:d.name,efe:"",estado:"Listo",due:"",nivel:d.nivel,nota,updated:new Date().toISOString()}); s.textContent="Guardado en Lanzamientos ✓"; }catch{ s.textContent="No se pudo guardar."; } } }
+      await db.collection("lanzamientos").add({titulo:d.name,efe:"",estado:"Listo",due:"",nivel:d.nivel,nota,updated:new Date().toISOString()}); s.textContent="Guardado ✓. Quedó más abajo, en Textos de venta."; setTimeout(limTextos,900); }catch{ s.textContent="No se pudo guardar."; } } }
 (function lzInit(){ const drop=$("#lzDrop"), fi=$("#lzFile"); if(!drop) return;
   fi.addEventListener("change",()=>{ if(fi.files[0]) lzAbrir(fi.files[0]); });
   ["dragover","dragenter"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add("over"); }));
@@ -21340,7 +21339,7 @@ const LLV={probando:false,msg:"",info:null};
 const LLV_EXP="cofre-gh-exp", LLV_CHK="cofre-gh-chk";
 const llvGet=k=>{ try{ return localStorage.getItem(k)||""; }catch{ return ""; } };
 const llvSet=(k,v)=>{ try{ v?localStorage.setItem(k,v):localStorage.removeItem(k); }catch{} };
-const LLV_USOS=[["🚀","Plataformas","Publicar una plataforma en cofredidactico.com.ar"],["🔄","Plataformas","Actualizar todas las plataformas ya publicadas"],["📅","Plataformas","Ver cuándo se publicó cada una"],["🚀","Lanzamientos","Botón “Actualizar plataformas publicadas”"]];
+const LLV_USOS=[["🚀","Plataformas","Publicar una plataforma en cofredidactico.com.ar"],["🔄","Plataformas","Actualizar todas las plataformas ya publicadas"],["📅","Plataformas","Ver cuándo se publicó cada una"]];
 function llvDias(iso){ if(!iso) return null; const d=new Date(iso.replace(" UTC","Z").replace(" ","T")); if(isNaN(d)) return null; return Math.ceil((d-Date.now())/864e5); }
 function llvFecha(iso){ const d=new Date(String(iso).replace(" UTC","Z").replace(" ","T")); return isNaN(d)?"":d.toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"}); }
 async function llvProbar(tok){ const H={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json","Content-Type":"application/json"};
@@ -21379,7 +21378,7 @@ function llvPintar(){ const b=$("#llvBody"); if(!b) return; const E=llvEstado(),
 const tcEscL=s=>esc(String(s==null?"":s));
 async function llvGuardar(tok,soloProbar){ LLV.probando=true; LLV.msg="Probando la llave con GitHub…"; LLV.msgK=""; llvPintar();
   try{ const r=await llvProbar(tok); llvSet(MP_GHK,tok); llvSet(LLV_EXP,r.exp||""); llvSet(LLV_CHK,new Date().toISOString());
-    LLV.msg=soloProbar?"✓ La llave funciona: puede leer y escribir en PaginaWeb.":"✓ Llave guardada y probada. Ya la usan todas las secciones (Plataformas y Lanzamientos)."; LLV.msgK="ok";
+    LLV.msg=soloProbar?"✓ La llave funciona: puede leer y escribir en PaginaWeb.":"✓ Llave guardada y probada. Ya la usan todas las secciones."; LLV.msgK="ok";
     if(typeof mpPubPintar==="function"){ try{ mpPubPintar(); }catch{} } toast(soloProbar?"La llave funciona ✓":"Llave de GitHub actualizada ✓"); }
   catch(e){ LLV.msg=(soloProbar?"":"No la guardé: ")+(e.message||"No se pudo probar la llave. Revisá tu conexión."); LLV.msgK="err"; }
   finally{ LLV.probando=false; llvPintar(); llvBadge(); } }
@@ -25411,7 +25410,6 @@ function inEfe() { const box = document.getElementById("inEfe"); if (!box) retur
     <div class="in-efh"><div class="in-cd"><b>${u.diff}</b><small>${u.diff === 1 ? "día" : "días"}</small></div><div><h3>${esc(u.e[1])}</h3><p>${esc(u.d.toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }))}</p><span class="in-pill ${ya ? "go" : ""}">${!inf.rel.length ? "Sin material para esta fecha" : ya ? "🔥 Ventana de compra abierta" : `Promocionar desde el ${esc(promo.toLocaleDateString("es-AR", { day: "numeric", month: "short" }))}`}</span></div></div>
     <div class="in-prog" title="Avance de la ventana de compra"><i style="width:${(ya ? pct : 3).toFixed(0)}%"></i></div>
     <ul class="in-ck">${ck(inf.rel.length, inf.rel.length ? `${inf.rel.length} ${inf.rel.length === 1 ? "material listo" : "materiales listos"}` : "Sin material cargado", inf.rel.length ? `${nf(vend)} vendidos en total` : "Creá uno con el motor de cuadernillos", inf.rel.length ? "materiales" : "motor")}
-      ${ck(lz.some((l) => l.estado === "Publicado"), lz.length ? `Lanzamiento: ${esc(lz[0].estado || "Idea")}` : "Sin lanzamiento planificado", lz.length ? esc(lz[0].titulo || "") : "Armá textos para tienda, redes y correo", "lanzamientos")}
       ${ck(pubs.length > 0, pubs.length ? `${pubs.length} ${pubs.length === 1 ? "publicación planificada" : "publicaciones planificadas"}` : "Sin publicaciones planificadas", inf.med != null ? `La mitad compra ${Math.round(inf.med)} días antes` : "Planificá al menos 2 antes de la fecha", "calendario")}</ul>
     ${up.length > 1 ? `<div class="in-next">${up.slice(1, 4).map((x) => `<span><b>${x.diff}d</b>${esc(x.e[1])}</span>`).join("")}</div>` : ""}`; }
 
@@ -25425,7 +25423,6 @@ function inTodo() { const box = document.getElementById("inTodo"); if (!box) ret
     try { if (typeof auditIssues === "function") { const hi = auditIssues().filter((i) => i.sev === "high").length; if (hi) T.push({ p: 3, ic: "🏷️", t: `${hi} ${hi === 1 ? "problema" : "problemas"} de precios o mensajes`, s: "Revisalos en Materiales", go: "materiales", lvl: "warn" }); } } catch {}
     try { (alertas() || []).filter((a) => a.lvl === "crit" || a.lvl === "warn").slice(0, 2).forEach((a) => T.push({ p: a.lvl === "crit" ? 0 : 4, ic: a.lvl === "crit" ? "📉" : "⚠️", t: a.t, s: a.x, go: "ventas", lvl: a.lvl === "crit" ? "crit" : "warn" })); } catch {} }
   const ls = (typeof lanz !== "undefined" ? lanz : []).filter((l) => l.estado !== "Publicado" && l.due && (new Date(l.due + "T00:00") - t0) / DAY <= 21);
-  if (ls.length) T.push({ p: 3, ic: "🚀", t: `${ls.length} ${ls.length === 1 ? "lanzamiento" : "lanzamientos"} en menos de 3 semanas`, s: ls.slice(0, 2).map((l) => l.titulo).join(" · "), go: "lanzamientos" });
   const wk = new Date(+t0 + 7 * DAY), pw = (typeof posts !== "undefined" ? posts : []).filter((p) => p.fecha && new Date(p.fecha + "T00:00") >= t0 && new Date(p.fecha + "T00:00") < wk && p.estado !== "Publicada");
   if (!pw.length) T.push({ p: 5, ic: "📅", t: "No hay publicaciones planificadas esta semana", s: (() => { try { const b = bestSlots()[0]; return b ? `Tu mejor horario: ${DOW[b.dow]} ${b.h} h` : "Planificá al menos dos"; } catch { return "Planificá al menos dos"; } })(), go: "calendario" });
   const kp = typeof kpis !== "undefined" && kpis && kpis.updated ? new Date(kpis.updated) : null; if (!kp || now - kp > 8 * DAY) T.push({ p: 6, ic: "📊", t: "Actualizá los números de redes", s: kp ? `Última vez ${inHace(kp)}` : "Seguidores, suscriptores y alcance", act: "kpi" });
@@ -33997,7 +33994,7 @@ $("#mqIn").addEventListener("input",renderMQ);
 $("#fab").addEventListener("click",()=>{ showView("inicio"); setTimeout(()=>{ $("#mqIn").focus(); $("#mQuick").scrollIntoView({block:"start"}); },60); });
 (function(){ // deslizar entre secciones
   const area=document.querySelector(".main-area"); if(!area) return; let x0=null,y0=0,t0=0,ok=true;
-  const ORDER=["inicio","ventas","stats","instagram","clientes","materiales","calendario","motor","lanzamientos","mensajes","correos","datos"];
+  const ORDER=["inicio","ventas","stats","instagram","clientes","materiales","calendario","motor","mensajes","correos","datos"];
   area.addEventListener("touchstart",e=>{ if(e.touches.length!==1){ x0=null; return; } const t=e.target; ok=!t.closest("input,textarea,select,.tbl-wrap,.cal-wrap,.board,.chart,dialog"); x0=e.touches[0].clientX; y0=e.touches[0].clientY; t0=Date.now(); },{passive:true});
   area.addEventListener("touchend",e=>{ if(x0===null||!ok) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null;
     if(Math.abs(dx)<80||Math.abs(dy)>45||Date.now()-t0>600) return; const i=ORDER.indexOf(currentView); const n=ORDER[i+(dx<0?1:-1)]; if(n){ showView(n); const tb=document.querySelector(`.tab[data-view="${n}"]`); if(tb) tb.scrollIntoView({inline:"center",block:"nearest"}); } },{passive:true});
@@ -36012,7 +36009,7 @@ setStatus("Cargando…");
   db.collection("posts").onSnapshot(snap=>{ posts=snap.docs.map(d=>({id:d.id,...d.data()})); if(currentView==="calendario") renderCal(); if(currentView==="inicio") renderHoy(); },()=>{});
   db.collection("gastos").onSnapshot(snap=>{ gastos=snap.docs.map(d=>({id:d.id,...d.data()})); if(currentView==="ventas") renderFin(); },()=>{});
   db.doc("panel/finanzas").onSnapshot(s=>{ finCfg=s.exists?s.data():{}; if(currentView==="ventas") renderFin(); },()=>{});
-  db.collection("lanzamientos").onSnapshot(snap=>{ lanz=snap.docs.map(d=>({id:d.id,...d.data()})); $("#nLanz").textContent=lanz.filter(l=>l.estado!=="Publicado").length||"—"; if(currentView==="lanzamientos") renderLanz(); if(currentView==="inicio") renderHoy(); },()=>{});
+  db.collection("lanzamientos").onSnapshot(snap=>{ lanz=snap.docs.map(d=>({id:d.id,...d.data()})); $("#nLanz").textContent=lanz.filter(l=>l.estado!=="Publicado").length||"—"; if(currentView==="mensajes") limTextos(); if(currentView==="inicio") renderHoy(); },()=>{});
   db.collection("motor").onSnapshot(snap=>{ motorHist=snap.docs.map(d=>({id:d.id,...d.data()})); if(currentView==="motor") renderMotorHist(); },()=>{});
   db.doc("panel/geo").onSnapshot(s=>{ geo=s.exists?s.data():null; if(currentView==="ventas") renderGeo(); if(currentView==="stats") renderStats(); if(currentView==="inicio") renderAlertas(); },()=>{});
   db.doc("panel/igposts").onSnapshot(s=>{ igposts=s.exists?s.data():null; if(currentView==="instagram") renderIgPosts(); },()=>{});
@@ -41412,12 +41409,12 @@ function mwCss(){ if(document.getElementById("mw-css")) return; const s=document
 
 // ===================== Crear materiales: todas las herramientas de creación en un solo lugar =====================
 const CR_ET=[
- ["idear","💡","Idear","Qué hacer y para cuándo","#FFC24A",[["ideas2","Ideas 2.º ciclo","Actividades para 2.º ciclo con su consigna y su versión adaptada"],["lanzamientos","Lanzamientos","Tus próximos materiales, de la idea a la tienda"]]],
- ["cuad","📘","Cuadernillos","Hojas para imprimir","#4CB4F2",[["motor","Motor creador","Planifica la secuencia y arma el cuadernillo hoja por hoja"],["segundo","Segundo ciclo 2027","Propuestas listas para 4.º a 6.º, con ilustraciones de Canva"],["cuentos","Taller del cuento","De un cuento a sus actividades de lectura y escritura"],["fichas","Fichas en blanco y negro","Un cuadernillo para fotocopiar, de cualquier tema"]]],
+ ["cuad","📘","Cuadernillos","Hojas para imprimir","#4CB4F2",[["motor","Motor creador","Planifica la secuencia y arma el cuadernillo hoja por hoja"],["ideas2","Segundo ciclo","Banco de actividades y cuadernillos 2027 para 4.º a 6.º"],["cuentos","Taller del cuento","De un cuento a sus actividades de lectura y escritura"],["fichas","Fichas en blanco y negro","Un cuadernillo para fotocopiar, de cualquier tema"]]],
  ["juegos","🎲","Juegos","Para jugar en pantalla","#5AD19A",[["pasapalabra","Pasapalabra","El rosco, en papel y para jugar"],["juegos","Juegos del tema","Trivia, sopa, bingo y más con las palabras del rosco"],["plataformas","Plataformas por efeméride","Portada, modo historia y juegos a partir de un cuadernillo"]]],
  ["media","🎬","Audio y video","Para el aula y las redes","#C39BFF",[["voces","Voces y relatos","Audiolibros y personajes que cuentan su historia"],["video","Estudio de video","Tus hojas o fotos convertidas en video, con música"]]],
- ["salir","🚀","Terminar y publicar","Lo último antes de venderlo","#FF8F5A",[["planif","Planificaciones","La secuencia didáctica para acompañar el cuadernillo"],["pdf","Optimizar PDF","Menos peso, misma calidad"],["web","Vista previa de mi web","Mirá cómo queda y publicalo"]]]];
-const CR_SUB=CR_ET.flatMap(e=>e[5].map(t=>t[0])).filter(v=>v!=="web"), crEt=v=>CR_ET.find(e=>e[5].some(t=>t[0]===v)), crT=v=>CR_ET.flatMap(e=>e[5]).find(t=>t[0]===v);
+ ["salir","🚀","Terminar y publicar","Lo último antes de venderlo","#FF8F5A",[["pdf","Optimizar PDF","Menos peso, misma calidad"],["web","Vista previa de mi web","Mirá cómo queda y publicalo"]]]];
+// «segundo» es la segunda pestaña de la herramienta «Segundo ciclo»
+const crDe=v=>v==="segundo"?"ideas2":v, CR_SUB=CR_ET.flatMap(e=>e[5].map(t=>t[0])).filter(v=>v!=="web").concat("segundo"), crEt=v=>CR_ET.find(e=>e[5].some(t=>t[0]===crDe(v))), crT=v=>CR_ET.flatMap(e=>e[5]).find(t=>t[0]===crDe(v));
 const CR_IC={plataformas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="13" rx="2.500"/><path d="M8.500 21h7M12 17.500V21M10.500 8.500v5l4-2.500z"/></svg>',pasapalabra:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4" stroke-dasharray="1 4.28"/><path d="m9.5 15 2.5-6.5L14.500 15M10.400 13h3.200"/></svg>'};
 const CRX={todo:false,F:null};
 // menú: las herramientas dejan de ser entradas sueltas y pasan a «Crear materiales»
@@ -41440,7 +41437,7 @@ async function crDatos(){ const lee=async c=>{ try{ if(!db) return []; const q=a
     const esP=n=>/plataforma/i.test(n), esR=n=>/pasapalabra|rosco/i.test(n), es2=n=>/segundo ciclo|2\.?\s?[º°o]?\s?ciclo/i.test(n), cu=rel.filter(n=>!esP(n)&&!esR(n)), a1=cu.filter(n=>!es2(n)), a2=cu.filter(es2), m2=mo.filter(q=>/segundo/i.test(q.nivel||"")), m1=mo.filter(q=>!/segundo/i.test(q.nivel||"")), est=x.s?((S2st.recs[x.s.id]||{}).est||"Idea"):"", r0=ros.slice().sort((a,b)=>rsLetras(b)[0]-rsLetras(a)[0])[0], [la,lb]=r0?rsLetras(r0):[0,27], rv=rel.find(esR); let nj=0; if(r0&&la===lb){ try{ nj=rsJuegos(r0).length; }catch{} } const pub=r0&&!r0.fuera&&(r0.url||(r0.juegosPub||{}).hub);
     return Object.assign(x,{f,dias:Math.round((f-hoy)/DAY),r:r0,C:{c1:a1.length?["ok",a1[0]]:m1.length?["med","Planificado en el Motor creador"]:["no","Sin cuadernillo"], c2:a2.length||est==="Publicado"?["ok",a2[0]||"Publicado"]:m2.length?["med","Planificado en el Motor creador"]:est&&est!=="Idea"?["med",est]:["no",x.s?"Hay una propuesta para empezar":"Sin cuadernillo"], pp:r0&&la===lb?["ok",`${lb} letras listas`]:r0?["med",`${la} de ${lb} letras`]:rv?["med","A la venta, sin versión para jugar"]:["no","Sin rosco"], jj:nj?["ok",`${nj} juegos listos`]:r0?["med","Hay que completarlos"]:["na","Primero hace falta el rosco"], pl:rel.some(esP)||pl.length?["ok",rel.find(esP)||"En tu panel"]:["no","Sin plataforma"], we:pub?["ok",(r0.juegosPub||{}).hub?"Rosco y juegos publicados":"Rosco publicado, los juegos todavía no"]:r0?["med","Sin publicar"]:["na","Primero hace falta el rosco"]}}); }).sort((a,b)=>a.f-b.f);
   const U=R.map(r=>({t:r.upd,n:r.titulo||r.tema||"Rosco",d:"Pasapalabra",ir:"r:"+r.id})).concat(M.map(q=>({t:q.creado,n:String(q.titulo||q.efe||"Material").replace(/^Cofre Didáctico · /,""),d:"Motor creador",ir:"motor"})),P.map(q=>({t:q.actualizado,n:((q.D||{}).meta||{}).nombreCorto||q.id,d:"Plataforma",ir:"plataformas"}))).filter(x=>x.t).sort((a,b)=>String(b.t).localeCompare(String(a.t))).slice(0,4);
-  return {L,U,n:{pasapalabra:R.length?`${R.length} rosco${R.length>1?"s":""}`:"",motor:M.length?`${M.length} planificado${M.length>1?"s":""}`:"",plataformas:P.length?`${P.length} en el panel`:"",segundo:`${S2.length} propuestas`,web:(n=>n?`${n} publicado${n>1?"s":""}`:"Nada publicado")(R.filter(r=>!r.fuera&&(r.url||(r.juegosPub||{}).hub)).length)}}; }
+  return {L,U,n:{pasapalabra:R.length?`${R.length} rosco${R.length>1?"s":""}`:"",motor:M.length?`${M.length} planificado${M.length>1?"s":""}`:"",plataformas:P.length?`${P.length} en el panel`:"",ideas2:`${ideas2.ALL.length} actividades, ${S2.length} cuadernillos`,web:(n=>n?`${n} publicado${n>1?"s":""}`:"Nada publicado")(R.filter(r=>!r.fuera&&(r.url||(r.juegosPub||{}).hub)).length)}}; }
 const crIc=v=>{ const s=document.querySelector(`.side-nav .tab[data-view="${v}"] svg`); return s?s.outerHTML:CR_IC[v]||""; };
 async function crInit(){ crCss(); const v=document.getElementById("view-crear"); if(!v) return; if(!v.dataset.ok){ v.dataset.ok=1; v.innerHTML=`<div class="view-h"><div><h1>Crear materiales</h1><p class="lead">Todas tus herramientas en orden, desde la idea hasta que el material está en tu web.</p></div></div><div id="tmxUl"></div><div id="tmxHe"></div><section id="tmxAn" class="tmx-an"><p class="muted">Mirando qué tenés de cada efeméride…</p></section>`; }
   crHerr(); try{ CRX.F=await crDatos(); }catch(e){ console.warn("crear",e); document.getElementById("tmxAn").innerHTML=""; return; } if(currentView!=="crear") return; crHerr(); crUlt(); crAnio(); }
@@ -44883,7 +44880,7 @@ function prdCss(){ if(document.getElementById("prd-css")) return; modCss(); cons
 @media(max-width:900px){.prd-t{border:0;overflow:visible;display:grid;gap:12px}.prd-c{display:none}.prd-r{border:1px solid var(--line)!important;border-radius:18px;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);padding:14px}.prd-n{grid-column:2/-1}.prd-i{grid-column:auto}.prd-r>.prd-i:nth-of-type(2){grid-column:1/3}.prd-i>span{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}.prd-g{grid-column:1/-1}.prd-em{grid-column:1/-1}.prd-em:empty,.prd-g+span{display:none}.prd-em:not(:empty)::before{content:"En Empretienda: ";color:var(--muted)}.prd-sw{grid-column:1/3}.prd-sw span{display:inline}.prd-r>.btn{justify-self:end;min-height:44px;padding:0 18px}.prd-d{grid-template-columns:minmax(0,1fr);padding:12px 0 0}.prd-pie{bottom:calc(80px + env(safe-area-inset-bottom,0px));margin-right:74px;padding:10px 10px 10px 18px;border-radius:24px}.prd-pie.so{margin-right:0}.prd-pie>div{margin-left:0;flex:1 1 100%}.prd-pie>div .btn{flex:1 1 auto;padding:0 12px;font-size:14px}.prd-e .btn,.prd-b .btn,.prd-b select{flex:1 1 150px}.prd-f{flex-wrap:nowrap;overflow-x:auto;margin-inline:-4px;padding:4px}.prd-f button{flex:none}}`; document.head.appendChild(s); }
 
 // ===================== El panel siempre en su última versión: una pestaña vieja no publica con reglas viejas =====================
-const VER={v:"317d89e3d9a7",nueva:"",t:0}, verOn=()=>MODE.supa&&/^[0-9a-f]{6,}$/.test(VER.v);
+const VER={v:"8367d192b322",nueva:"",t:0}, verOn=()=>MODE.supa&&/^[0-9a-f]{6,}$/.test(VER.v);
 async function verVieja(fz){ if(!verOn()) return false; if(!fz&&Date.now()-VER.t<20000) return !!VER.nueva; const c=new AbortController(), t=setTimeout(()=>c.abort(),6000); try{ const r=await fetch(new URL("version.json",location.href.split("#")[0])+"?t="+Date.now(),{cache:"no-store",signal:c.signal}); if(!r.ok) return false; const v=(await r.json()).v; VER.t=Date.now(); VER.nueva=v&&v!==VER.v?v:""; }catch{ return !!VER.nueva; } finally{ clearTimeout(t); } return !!VER.nueva; }
 function verBarra(){ let b=document.getElementById("verB"); if(!VER.nueva||PUB.on){ if(b) b.remove(); return; } if(b) return; if(!document.getElementById("verCss")){ const s=document.createElement("style"); s.id="verCss"; s.textContent=`#verB{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:400;display:flex;align-items:center;gap:14px;max-width:min(560px,calc(100vw - 24px));padding:12px 12px 12px 18px;border-radius:18px;background:#12305E;color:#fff;box-shadow:0 14px 40px rgba(8,20,45,.35);font:600 14.5px/1.35 var(--f-body)}#verB b{display:block;font:700 15.5px/1.25 var(--f-brand)}#verB .btn{background:#FFC93C;color:#2B1C00;border:0;flex:none}@media(max-width:560px){#verB{left:12px;right:12px;transform:none;bottom:calc(84px + env(safe-area-inset-bottom,0px))}}`; document.head.appendChild(s); }
   b=document.createElement("div"); b.id="verB"; b.setAttribute("role","status"); b.innerHTML=`<span><b>Hay una versión nueva del panel</b>Tarda unos segundos y no perdés nada.</span><button type="button" class="btn" data-ver>Actualizar</button>`; document.body.appendChild(b); }
@@ -46786,6 +46783,63 @@ function artCss(){ if($("#artCss")) return; const s=document.createElement("styl
 #artG{display:grid;gap:10px;margin:12px 0}.art-d,.art-q{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:12px 14px}.art-d>summary,.art-q>summary,.art-e>summary{cursor:pointer;min-height:28px;font-size:14.5px;font-weight:700}.art-d>summary b{font:600 16.5px var(--f-brand);margin-right:10px}.art-d>p{margin:8px 0 10px;font-size:14px;line-height:1.45}.art-d textarea,.art-e textarea{box-sizing:border-box;width:100%;min-height:120px;line-height:1.5;font-size:14.5px}
 .art-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.art-b span{font-size:14px;font-weight:700}.art-v{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0;padding:10px 14px;border-radius:13px;background:color-mix(in srgb,#FFC93C 20%,transparent);font-size:14.5px;font-weight:650;line-height:1.4}
 .art-q ul{margin:8px 0 0;padding:0 0 0 18px;display:grid;gap:6px;font-size:14px;line-height:1.4}.art-e{display:block}.art-e textarea{margin:8px 0}.art-d summary:focus-visible,.art-q summary:focus-visible,.art-e summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}`; document.head.appendChild(s); }
+
+// =====================================================================
+// CREAR MATERIALES · MÁS SIMPLE (autorizado por Alejandro el 29/12/2026)
+// salieron: Lanzamientos, Planificaciones, el portal de roscos y «Sumar a una plataforma».
+// «Ideas 2.º ciclo» y «Segundo ciclo 2027» son una sola herramienta con dos pestañas.
+// nada guardado se borra: los textos de venta quedan en Mensajes y la planificación, en Datos.
+// =====================================================================
+const LIM={planif:null};
+// ---------- menú, buscador y accesos ----------
+["lanzamientos","planif","segundo"].forEach(v=>document.querySelectorAll(`.tab[data-view="${v}"]`).forEach(t=>{ const n=t.querySelector("#nLanz"); if(n){ n.hidden=true; document.body.appendChild(n); } t.remove(); }));
+try{ NAV_GRUPOS.forEach(g=>{ g[2]=g[2].filter(v=>!["lanzamientos","planif"].includes(v)); }); }catch(e){ console.warn(e); }
+pfNav=()=>{};
+{ const i=CMD_VIEWS.findIndex(x=>x[0]==="lanzamientos"); if(i>=0) CMD_VIEWS.splice(i,1); CR_ET.forEach(e=>e[5].forEach(t=>{ if(!CMD_VIEWS.some(x=>x[0]===t[0])) CMD_VIEWS.push([t[0],t[1]]); })); const j=CMD_ACTIONS.findIndex(x=>x[0]==="Nueva idea de lanzamiento"); if(j>=0) CMD_ACTIONS.splice(j,1,["Escribir los textos de venta de un material",()=>lkAbrir(null)]); const k=LK_PASOS.findIndex(x=>x[0]==="tablero"); if(k>=0) LK_PASOS.splice(k,1); }
+try{ const F=orFavs(), G=[...new Set(F.map(v=>v==="segundo"?"ideas2":v))].filter(v=>!["lanzamientos","planif"].includes(v)); if(G.join()!==F.join()) localStorage.setItem("cofre-navfav",JSON.stringify(G)); orFavPintar(); }catch{}
+{ const m=document.getElementById("moLanz"); if(m) m.remove(); }
+// un enlace viejo a una sección que ya no está lleva a donde quedó lo suyo
+{ const _s=showView; showView=function(v,...r){ if(v==="lanzamientos") v="mensajes"; if(v==="planif"&&!LIM.planif) v="crear"; const x=_s.call(this,v,...r); if(v!=="planif") LIM.planif=null; if(v==="mensajes") limTextos(); return x; }; }
+setTimeout(()=>{ if(currentView==="lanzamientos"||currentView==="planif"&&!LIM.planif) showView(currentView); if(currentView==="mensajes") limTextos(); },80);
+
+// ---------- segundo ciclo: el banco y los cuadernillos, juntos ----------
+const limBanco=k=>{ const E=SC2_EFES.find(x=>x.fecha===k); return E?ideas2.ALL.filter(a=>a.ef.id===E.id):[]; };
+const limSel=k=>{ const I=ideas2.S.sel; return limBanco(k).filter(a=>I.includes(a.id)).sort((a,b)=>I.indexOf(a.id)-I.indexOf(b.id)); };
+function limBarra(){ let n=document.getElementById("limSc"); const v=currentView, en=v==="ideas2"||v==="segundo"; if(!n){ if(!en) return; limCss(); n=document.createElement("nav"); n.id="limSc"; n.className="wrap"; n.setAttribute("aria-label","Segundo ciclo"); } n.hidden=!en; if(!en) return;
+  n.innerHTML=[["ideas2","Banco de actividades",ideas2.ALL.length],["segundo","Cuadernillos 2027",S2.length]].map(([k,t,c])=>`<button type="button" data-limsc="${k}"${k===v?' aria-current="page"':""}>${t} <span>${c}</span></button>`).join(""); const w=document.getElementById("view-"+v); if(w&&n.nextElementSibling!==w) w.parentNode.insertBefore(n,w); }
+{ const _b=crBarra; crBarra=function(v){ const r=_b.call(this,v); if(v==="segundo"){ const n=document.getElementById("tmxSub"); if(n) n.querySelectorAll('[data-tmx="ideas2"]').forEach(b=>b.setAttribute("aria-current","page")); } limBarra(); return r; }; }
+document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-limsc]"); if(!b) return; const a=b.dataset.limsc;
+  // al cambiar de pestaña se sigue en la misma efeméride
+  if(a!==currentView||b.dataset.k){ if(a==="segundo"){ const E=SC2_EFES.find(x=>x.id===ideas2.S.efe); if(E&&S2.some(x=>x.id===E.fecha)){ S2st.sel=E.fecha; S2st.msg={}; } } else { const E=SC2_EFES.find(x=>x.fecha===S2st.sel); if(E){ ideas2.S.efe=E.id; ideas2.S.q=""; ideas2.S.grupo="todos"; ideas2.S.modo="tarjetas"; } } showView(a); if(a==="segundo"&&S2st.on) s2Pintar(); } });
+{ const _d=s2Det; s2Det=function(){ const r=_d.apply(this,arguments); try{ const k=S2st.sel, B=limBanco(k), L=limSel(k), z=document.querySelector("#s2Det .s2-cols ol"); if(z&&B.length) z.insertAdjacentHTML("afterend",`<div class="lim-bk">${L.length?`<p><b>Del banco elegiste ${L.length===1?"una actividad":`${L.length} actividades`}.</b> Van primero en el cuadernillo.</p><ul>${L.map(a=>`<li>${esc(a.t)}</li>`).join("")}</ul>`:`<p>El banco tiene <b>${B.length} actividades</b> para esta fecha. Las que marques con ☆ entran en el cuadernillo.</p>`}<button type="button" class="btn small" data-limsc="ideas2" data-k="1">${L.length?"Cambiar la selección":"Elegir del banco"}</button></div>`); }catch(e){ console.warn(e); } return r; }; }
+{ const _b=s2Brief; s2Brief=function(e,p,a){ const L=limSel(e.id).map(x=>`${x.t}: ${artCorta(x.c,170)}`); return _b.call(this,L.length?{...e,a:L.concat(e.a)}:e,p,a); }; }
+
+// ---------- los textos de venta guardados, en Mensajes ----------
+function limTextos(){ const s=document.querySelector("#view-mensajes .lz"); if(!s) return; limCss(); let c=document.getElementById("limTx"); if(!c){ c=document.createElement("section"); c.id="limTx"; c.className="card"; s.after(c); } if(c.querySelector("details[open]")&&c.dataset.n===String(lanz.length)) return; c.dataset.n=lanz.length;
+  const L=lanz.slice().sort((a,b)=>String(b.updated||"").localeCompare(String(a.updated||""))), f=x=>x?new Date(x).toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"}):"";
+  c.innerHTML=`<div class="sec-h" style="margin:0"><h2>Textos de venta de un material</h2><button type="button" class="btn small primary" data-limas="">Escribir textos nuevos</button></div><p class="sub">Tienda, web, Instagram, Pinterest, correo y WhatsApp, a partir del nombre del material y lo que incluye.</p>${L.length?`<h3>Guardados</h3>${L.map(l=>`<details class="lim-t"><summary><b>${esc(l.titulo||"Sin nombre")}</b><small>${esc([l.nivel,f(l.updated)].filter(Boolean).join(", "))}</small></summary>${l.nota?`<pre>${esc(l.nota)}</pre>`:`<p class="muted">Solo tiene el nombre.</p>`}<div class="actions">${l.nota?`<button type="button" class="btn small primary" data-limcp="${esc(l.id)}">Copiar todo</button>`:""}<button type="button" class="btn small" data-limas="${esc(l.id)}">Abrir en el asistente</button><button type="button" class="btn small ghost" data-limdel="${esc(l.id)}">Eliminar</button></div></details>`).join("")}`:""}`; }
+document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.closest("[data-limas],[data-limcp],[data-limdel],[data-limpf]"); if(!b) return; const d=b.dataset, de=k=>lanz.find(x=>x.id===k);
+  if("limas" in d) return lkAbrir(d.limas?de(d.limas)||null:null);
+  if(d.limcp){ const l=de(d.limcp); return l&&copyText(b,l.nota,"Copiar todo"); }
+  if(d.limdel){ if(!needDb()) return; if(!await pcConfirm("Se borran estos textos guardados. No se puede deshacer.",{titulo:"¿Eliminar los textos?",ok:"Sí, eliminar"})) return; try{ await db.collection("lanzamientos").doc(d.limdel).delete(); const i=lanz.findIndex(x=>x.id===d.limdel); if(i>=0) lanz.splice(i,1); const c=document.getElementById("limTx"); if(c) c.dataset.n=""; limTextos(); }catch{ toast("No se pudo eliminar.","warn"); } return; }
+  if(d.limpf){ LIM.planif=d.limpf; showView("planif"); const v=document.getElementById("view-planif"), x=document.createElement("button"); x.type="button"; x.hidden=true; x.dataset.pfabrir=d.limpf; v.appendChild(x); x.click(); x.remove(); return; } });
+
+// ---------- las planificaciones ya hechas, en Datos ----------
+async function limArchivo(){ const v=document.getElementById("view-datos"); if(!v||!MODE.cloud) return; if(db&&!(PF.lista||[]).length) await pfCargarLista(); const L=PF.lista||[]; let c=document.getElementById("limPf"); if(!L.length){ if(c) c.remove(); return; } limCss(); if(!c){ c=document.createElement("section"); c.id="limPf"; c.className="card"; v.appendChild(c); }
+  c.innerHTML=`<h3>Planificaciones guardadas</h3><p class="sub">La herramienta ya no está en Crear materiales. Las que hiciste quedan acá para abrirlas y descargarlas.</p>${L.map(x=>`<div class="lim-p"><div><b>${esc((x.datos&&x.datos.material)||(x.plan&&x.plan.titulo)||x.id)}</b><small>${esc([x.datos&&x.datos.grado,x.fecha?new Date(x.fecha).toLocaleDateString("es-AR"):""].filter(Boolean).join(", "))}</small></div><button type="button" class="btn small" data-limpf="${esc(x.id)}">Abrir</button></div>`).join("")}`; }
+{ const _s=showView; showView=function(v){ const r=_s.apply(this,arguments); if(currentView==="datos") limArchivo().catch(e=>console.warn("archivo",e)); return r; }; }
+
+// ---------- una efeméride sin material, desde el calendario del año: directo a crearlo ----------
+async function limCrear(e){ showView("motor"); await crEsp(()=>document.getElementById("moEfe")); try{ mzWizOpen(); mzElegirFecha(e[0],e[1]); mzPaso(2); }catch(x){ console.warn(x); } }
+
+// ---------- Publicar: sin el portal ni «Sumar a una plataforma» ----------
+{ const _i=pzInit; pzInit=async function(){ const r=await _i.apply(this,arguments); ["pzPortalGo","pzPlat"].forEach(id=>{ const b=document.getElementById(id), c=b&&b.closest(".pz-acts"); if(c) c.remove(); }); return r; }; }
+function limCss(){ if(document.getElementById("limCss")) return; const s=document.createElement("style"); s.id="limCss"; s.textContent=`
+#limSc.wrap{display:flex;gap:6px;padding-top:12px;padding-bottom:0;margin-bottom:0}#limSc.wrap[hidden]{display:none}#limSc button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:14px;font:700 15px var(--f-body);color:var(--muted);border:1px solid var(--line);background:var(--surface)}#limSc button span{font-size:13px;font-weight:700;opacity:.75}#limSc button:hover{color:var(--ink);border-color:var(--blue)}#limSc button[aria-current]{background:var(--ink);color:var(--solid,#fff);border-color:var(--ink)}#limSc button:focus-visible,.lim-t summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.lim-bk{margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}.lim-bk p{margin:0 0 8px;font-size:14px;line-height:1.45}.lim-bk ul{margin:0 0 10px;padding-left:18px;font-size:14px;line-height:1.5}
+#limTx{display:grid;gap:12px}#limTx h3{margin:4px 0 0}#limTx .sub{margin:0}.lim-t{border:1px solid var(--line);border-radius:14px;background:var(--surface-2);padding:12px 14px}.lim-t summary{cursor:pointer;min-height:28px}.lim-t summary small{margin-left:10px;color:var(--muted);font-size:13px}.lim-t pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 var(--f-body);margin:12px 0;max-height:420px;overflow:auto}
+.lim-p{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.lim-p small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+@media(max-width:640px){#limSc button{flex:1;justify-content:center;padding:8px 10px;font-size:14px}.lim-t summary small{display:block;margin:3px 0 0}#limTx .sec-h{flex-wrap:wrap;gap:8px}}`; document.head.appendChild(s); }
 </script>
 
 
