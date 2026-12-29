@@ -1,0 +1,2 @@
+Modelo Silueta (U2-Net reducido), de Xuebin Qin y otros (https://github.com/xuebinqin/U-2-Net), publicado por rembg (https://github.com/danielgatis/rembg).
+Licencia Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0
