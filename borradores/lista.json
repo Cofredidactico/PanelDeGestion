@@ -62,5 +62,45 @@
     "opc": true
    }
   ]
+ },
+ {
+  "id": "web-3",
+  "titulo": "La sala de los roscos y tres letras para probar",
+  "fecha": "2026-12-31",
+  "path": "roscos.html",
+  "archivo": "web3-roscos.html",
+  "base": null,
+  "sha": "c1b5907cb3652717c44a34cf35b946cf8f95c54d",
+  "ancla": "",
+  "incluye": "la página nueva «Roscos», la ficha de cada cuadernillo que trae rosco y un acceso desde Interactivos",
+  "detalle": [
+   "Página nueva: cada rosco es un disco con la rueda de su fecha. Al tocarlo gira y se prueban tres letras.",
+   "En la ficha de cada cuadernillo que trae rosco, tres letras para jugar ahí mismo.",
+   "En Interactivos, un acceso a la sala.",
+   "Cuando publicás un rosco nuevo desde el panel, se suma solo."
+  ],
+  "con": [
+   {
+    "path": "index.html",
+    "archivo": "web3-index.html",
+    "base": "edcbc075f83d688aa6f8715a9d565bd6ae0bef3f",
+    "sha": "0df8938264383153bfd4dd59869fa46f1586ca80",
+    "ancla": "#detail-rosco",
+    "hash": "#/producto/10-de-noviembre-dia-de-la-tradicion"
+   },
+   {
+    "path": "interactivos.html",
+    "archivo": "web3-interactivos.html",
+    "base": "022dbef3970238957052aa5260de6b1f122cde04",
+    "sha": "84b4a3f1d6233b53ab3dd06a63f1fb707b74a248",
+    "ancla": ".sr-l"
+   },
+   {
+    "path": "plataformas/sala/roscos.json",
+    "archivo": "web3-roscos.json",
+    "base": null,
+    "sha": "e0dfa927e201cdb7e3ddda87e84c1f71b9604dfc"
+   }
+  ]
  }
 ]
