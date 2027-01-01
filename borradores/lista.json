@@ -70,7 +70,7 @@
   "path": "roscos.html",
   "archivo": "web3-roscos.html",
   "base": null,
-  "sha": "c1b5907cb3652717c44a34cf35b946cf8f95c54d",
+  "sha": "55e5b797b229a21cb7a274733b1b4c3cdec3c008",
   "ancla": "",
   "incluye": "la página nueva «Roscos», la ficha de cada cuadernillo que trae rosco y un acceso desde Interactivos",
   "detalle": [
@@ -84,7 +84,7 @@
     "path": "index.html",
     "archivo": "web3-index.html",
     "base": "edcbc075f83d688aa6f8715a9d565bd6ae0bef3f",
-    "sha": "0df8938264383153bfd4dd59869fa46f1586ca80",
+    "sha": "c51b362aa907ecfddb04f34f067019f018a37456",
     "ancla": "#detail-rosco",
     "hash": "#/producto/10-de-noviembre-dia-de-la-tradicion"
    },
@@ -99,7 +99,7 @@
     "path": "plataformas/sala/roscos.json",
     "archivo": "web3-roscos.json",
     "base": null,
-    "sha": "e0dfa927e201cdb7e3ddda87e84c1f71b9604dfc"
+    "sha": "7d69565452079ab18fa6666ccec4eee87624172d"
    }
   ]
  }
